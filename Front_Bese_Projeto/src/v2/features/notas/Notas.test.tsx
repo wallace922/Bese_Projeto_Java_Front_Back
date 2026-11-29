@@ -8,6 +8,17 @@ import Notas from './Notas';
 vi.mock('../../../services/api', () => ({
   getAllNp: vi.fn(),
   findNpByNumeroEAno: vi.fn(),
+  findEmpresaByCnpj: vi.fn(),
+  getOpcoesReceitaPorEfd: vi.fn(),
+  saveEmpresa: vi.fn(),
+  saveEmpenho: vi.fn(),
+  previewPaymentNote: vi.fn(),
+  savePaymentNote: vi.fn(),
+  updatePaymentNote: vi.fn(),
+  findEmpenhoByNumeroEAno: vi.fn(),
+  findFinancialPlanningByNumber: vi.fn(),
+  savePaymentEmpenho: vi.fn(),
+  updatePaymentEmpenho: vi.fn(),
 }));
 
 vi.mock('../../../contexts/ToastContext', () => ({
@@ -62,6 +73,16 @@ function renderPage(entry = '/v2/notas') {
 describe('Notas (lista e visualização)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(api.getOpcoesReceitaPorEfd).mockResolvedValue({
+      data: [],
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.findEmpresaByCnpj).mockResolvedValue({
+      data: nota.empresa,
+      status: 200,
+      errorMessage: null,
+    });
     vi.mocked(api.getAllNp).mockResolvedValue({
       data: {
         content: [nota],
@@ -113,6 +134,73 @@ describe('Notas (lista e visualização)', () => {
     expect(screen.getByText('Serviço consultoria')).toBeInTheDocument();
     expect(screen.getByText('Cód. EFD')).toBeInTheDocument();
     expect(screen.getByText('IR')).toBeInTheDocument();
+  });
+
+  it('abre o formulário de nova nota a partir da lista', async () => {
+    await act(async () => {
+      renderPage();
+    });
+    await screen.findByText('Empresa Teste');
+
+    fireEvent.click(screen.getByRole('button', { name: /nova nota/i }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Nova Nota de Pagamento');
+  });
+
+  it('abre o formulário de edição a partir do drawer de visualização', async () => {
+    await act(async () => {
+      renderPage();
+    });
+    await screen.findByText('Empresa Teste');
+
+    fireEvent.click(screen.getByText('100'));
+    fireEvent.click(await screen.findByRole('button', { name: /editar nota/i }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Editar Nota de Pagamento');
+    expect(screen.getByDisplayValue('DOC')).toBeInTheDocument();
+  });
+
+  it('após criar nota, abre vínculo pré-preenchido com Nº/Ano', async () => {
+    vi.mocked(api.savePaymentNote).mockResolvedValue({
+      data: { ...nota, status: 'A_PAGAR', datePayment: null },
+      status: 201,
+      errorMessage: null,
+    });
+
+    await act(async () => {
+      renderPage();
+    });
+    await screen.findByText('Empresa Teste');
+
+    fireEvent.click(screen.getByRole('button', { name: /nova nota/i }));
+    await screen.findByRole('dialog');
+
+    fireEvent.change(document.getElementById('nota-numero')!, { target: { value: '100' } });
+    fireEvent.change(document.getElementById('nota-data-liquidacao')!, { target: { value: '2025-01-15' } });
+    fireEvent.change(document.getElementById('nota-doc-origem')!, { target: { value: 'DOC' } });
+
+    const cnpj = screen.getByLabelText(/cnpj da empresa/i);
+    await act(async () => {
+      fireEvent.change(cnpj, { target: { value: '11222333000145' } });
+      fireEvent.blur(cnpj);
+    });
+    await act(async () => {
+      fireEvent.change(document.getElementById('item-valor-0')!, { target: { value: '1500,00' } });
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    });
+    expect(await screen.findByText(/backend recalculará os impostos/i)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/cadastrada com sucesso/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /criar vínculo desta np/i }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Novo Vínculo');
+    expect(screen.getAllByLabelText(/número np/i)[0]).toHaveValue(100);
+    expect(screen.getAllByLabelText(/ano np/i)[0]).toHaveValue(2025);
   });
 
   it('abre o drawer via deep link ?abrir=nº-ano', async () => {

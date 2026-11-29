@@ -9,6 +9,7 @@ export interface NotaViewDrawerProps {
   isOpen: boolean;
   record: PaymentNoteDto | null;
   onClose: () => void;
+  onEditar?: () => void;
 }
 
 /** Grupos de imposto: formato `taxes` tem precedência sobre `tax` (legado). */
@@ -28,7 +29,7 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
 }
 
 /** Drawer de visualização de Nota de Pagamento (§8.4). */
-export function NotaViewDrawer({ isOpen, record, onClose }: NotaViewDrawerProps) {
+export function NotaViewDrawer({ isOpen, record, onClose, onEditar }: NotaViewDrawerProps) {
   if (!record) return null;
 
   const total = record.value ?? record.items.reduce((sum, item) => sum + item.value, 0);
@@ -121,7 +122,16 @@ export function NotaViewDrawer({ isOpen, record, onClose }: NotaViewDrawerProps)
         })}
       </div>
 
-      <div className="flex justify-end mt-6">
+      <div className="flex justify-end gap-2 mt-6">
+        {onEditar && (
+          <button
+            type="button"
+            onClick={onEditar}
+            className="px-4 py-2 rounded-ui-md bg-ui-primary text-ui-on-primary hover:bg-ui-primary-hover focus-visible:ring-2 focus-visible:ring-ui-ring"
+          >
+            Editar nota
+          </button>
+        )}
         <button
           type="button"
           onClick={onClose}

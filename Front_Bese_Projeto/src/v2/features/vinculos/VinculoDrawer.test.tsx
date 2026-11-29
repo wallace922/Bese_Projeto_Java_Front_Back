@@ -13,6 +13,7 @@ vi.mock('../../../services/api', () => ({
   findNpByNumeroEAno: vi.fn(),
   findEmpenhoByNumeroEAno: vi.fn(),
   findFinancialPlanningByNumber: vi.fn(),
+  saveEmpenho: vi.fn(),
 }));
 
 function renderWithProviders(component: React.ReactNode) {
@@ -98,6 +99,45 @@ describe('VinculoDrawer', () => {
     await waitFor(() => {
       expect(vi.mocked(api.savePaymentEmpenho)).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('pré-preenche Nº/Ano da NP e cria empenho rápido sem sair do vínculo', async () => {
+    vi.mocked(api.saveEmpenho).mockResolvedValue({
+      data: { numero: 42, ano: 2025 } as any,
+      status: 201,
+      errorMessage: null,
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <VinculoDrawer
+          isOpen={true}
+          mode="novo"
+          record={null}
+          prefill={{ numeroNp: 100, anoNp: 2025 }}
+          onClose={vi.fn()}
+          onSuccess={vi.fn()}
+        />
+      );
+    });
+
+    expect(screen.getAllByLabelText(/número np/i)[0]).toHaveValue(100);
+    expect(screen.getAllByLabelText(/ano np/i)[0]).toHaveValue(2025);
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar empenho rápido/i }));
+    await act(async () => {
+      fireEvent.change(document.getElementById('quick-empenho-numero')!, { target: { value: '42' } });
+      fireEvent.change(document.getElementById('quick-empenho-ano')!, { target: { value: '2025' } });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Cadastrar empenho' }));
+    });
+
+    await waitFor(() => {
+      expect(api.saveEmpenho).toHaveBeenCalledWith(expect.objectContaining({ numero: 42, ano: 2025 }));
+    });
+    expect(screen.getAllByLabelText(/número empenho/i)[0]).toHaveValue(42);
+    expect(screen.getAllByLabelText(/ano empenho/i)[0]).toHaveValue(2025);
   });
 
   it('exibe erro quando NP não é encontrada', async () => {

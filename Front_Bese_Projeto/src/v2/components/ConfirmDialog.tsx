@@ -1,3 +1,4 @@
+import { Alert } from './Alert';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
@@ -7,6 +8,7 @@ export function ConfirmDialog({
   onClose,
   onConfirm,
   title = 'Confirmar',
+  warning,
   message,
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
@@ -17,6 +19,8 @@ export function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
   title?: string;
+  /** Aviso em destaque (equivalente ao `warning` do ConfirmSaveModal da v1). */
+  warning?: string;
   message?: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -27,6 +31,7 @@ export function ConfirmDialog({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
+      {warning && <Alert variant="warning">{warning}</Alert>}
       {message && <p className="text-ui-text">{message}</p>}
       <div className="flex justify-end gap-2 mt-4">
         <Button

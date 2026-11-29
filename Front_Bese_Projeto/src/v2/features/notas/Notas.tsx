@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
 import { PageHeader } from '../../components/PageHeader';
@@ -13,7 +14,9 @@ import { findNpByNumeroEAno, getAllNp } from '../../../services/api';
 import { formatCurrency, formatDate } from '../../../lib/utils';
 import type { PaymentNoteDto } from '../../../types';
 import NotaViewDrawer from './NotaViewDrawer';
+import NotaForm from './NotaForm';
 import PaymentStatusBadgeV2 from './PaymentStatusBadgeV2';
+import { VinculoDrawer } from '../vinculos/VinculoDrawer';
 
 /** Extrai o ano da data da NP (dd/MM/yyyy ou yyyy-MM-dd). */
 export function extractNpYear(data: string): number {
@@ -30,6 +33,8 @@ export default function Notas() {
   const [numeroBusca, setNumeroBusca] = useState('');
   const [anoBusca, setAnoBusca] = useState('');
   const [buscando, setBuscando] = useState(false);
+  const [successNote, setSuccessNote] = useState<PaymentNoteDto | null>(null);
+  const [vinculoPrefill, setVinculoPrefill] = useState<{ numeroNp: number; anoNp: number } | null>(null);
 
   const fetchPage = useCallback(
     async (page: number, size: number) => {
@@ -59,7 +64,8 @@ export default function Notas() {
     refresh,
   } = useListPage<PaymentNoteDto>(fetchPage, 50);
 
-  const { record, isOpen, openVer, fechar } = useDrawerRoute<PaymentNoteDto>();
+  const { mode, record, isOpen, openNovo, openEditar, openVer, fechar } =
+    useDrawerRoute<PaymentNoteDto>();
 
   const abrirNota = useCallback(
     async (numeroNp: number, ano: number) => {
@@ -134,8 +140,44 @@ export default function Notas() {
       <PageHeader
         title="Notas de Pagamento"
         description="Consulta de notas, itens e tributação"
-        actions={<Button variant="secondary" onClick={refresh} disabled={loading}>Atualizar</Button>}
+        actions={
+          <div className="flex gap-2">
+            <Button variant="primary" onClick={() => { setSuccessNote(null); openNovo(); }}>
+              + Nova Nota
+            </Button>
+            <Button variant="secondary" onClick={refresh} disabled={loading}>Atualizar</Button>
+          </div>
+        }
       />
+
+      {successNote && (
+        <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-ui-success">
+              ✔ Nota de Pagamento nº {successNote.numeroNp} cadastrada com sucesso!
+            </p>
+            <p className="text-xs text-ui-muted">
+              Deseja vincular esta nota a um empenho?
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="primary"
+              onClick={() =>
+                setVinculoPrefill({
+                  numeroNp: successNote.numeroNp,
+                  anoNp: extractNpYear(successNote.dataLiquidacao),
+                })
+              }
+            >
+              Criar vínculo desta NP
+            </Button>
+            <Button variant="ghost" onClick={() => setSuccessNote(null)}>
+              Dispensar
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <form onSubmit={handleBuscar} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-ui-muted">
@@ -195,8 +237,45 @@ export default function Notas() {
         </>
       )}
 
-      {isOpen && record && (
-        <NotaViewDrawer isOpen={isOpen} record={record} onClose={fechar} />
+      {isOpen && mode === 'ver' && record && (
+        <NotaViewDrawer
+          isOpen={isOpen}
+          record={record}
+          onClose={fechar}
+          onEditar={() => record && openEditar(record)}
+        />
+      )}
+
+      {isOpen && (mode === 'novo' || mode === 'editar') && (
+        <NotaForm
+          key={mode === 'editar' ? `editar-${record?.id ?? record?.numeroNp}` : 'novo'}
+          isOpen={isOpen}
+          mode={mode}
+          record={mode === 'editar' ? record : null}
+          onClose={fechar}
+          onSuccess={(saved, savedMode) => {
+            fechar();
+            if (savedMode === 'novo') {
+              setSuccessNote(saved);
+            } else {
+              void refresh();
+            }
+          }}
+        />
+      )}
+
+      {vinculoPrefill && (
+        <VinculoDrawer
+          isOpen
+          mode="novo"
+          record={null}
+          prefill={vinculoPrefill}
+          onClose={() => setVinculoPrefill(null)}
+          onSuccess={() => {
+            setVinculoPrefill(null);
+            void refresh();
+          }}
+        />
       )}
     </div>
   );

@@ -1,0 +1,207 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import * as api from '../../../services/api';
+import type { PaymentNoteDto } from '../../../types';
+import NotaForm, { type NotaFormProps } from './NotaForm';
+
+vi.mock('../../../services/api', () => ({
+  findEmpresaByCnpj: vi.fn(),
+  getOpcoesReceitaPorEfd: vi.fn(),
+  saveEmpresa: vi.fn(),
+  saveEmpenho: vi.fn(),
+  previewPaymentNote: vi.fn(),
+  savePaymentNote: vi.fn(),
+  updatePaymentNote: vi.fn(),
+}));
+
+vi.mock('../../../contexts/ToastContext', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }),
+}));
+
+const nota: PaymentNoteDto = {
+  id: 7,
+  numeroNp: 100,
+  dataLiquidacao: '15/01/2025',
+  empresa: { nome: 'Empresa Teste', cnpj: '11222333000145' },
+  docOrigin: 'DOC-001',
+  status: 'A_PAGAR',
+  items: [{ description: 'Serviço', value: 1500, taxes: [{ tipo: 'OPTANTE', codEfd: null }] }],
+  datePayment: null,
+};
+
+function renderForm(overrides: Partial<NotaFormProps> = {}) {
+  const props: NotaFormProps = {
+    isOpen: true,
+    mode: 'novo',
+    record: null,
+    onClose: vi.fn(),
+    onSuccess: vi.fn(),
+    ...overrides,
+  };
+  return { props, ...render(<div className="ui-v2"><NotaForm {...props} /></div>) };
+}
+
+async function preencherCamposObrigatorios() {
+  fireEvent.change(screen.getByLabelText(/^nº np/i), { target: { value: '100' } });
+  fireEvent.change(screen.getByLabelText(/data de liquidação/i), { target: { value: '2025-01-15' } });
+  fireEvent.change(screen.getByLabelText(/doc\. origem/i), { target: { value: 'DOC-001' } });
+
+  const cnpjInput = screen.getByLabelText(/cnpj da empresa/i);
+  await act(async () => {
+    fireEvent.change(cnpjInput, { target: { value: '11222333000145' } });
+    fireEvent.blur(cnpjInput);
+  });
+  expect(api.findEmpresaByCnpj).toHaveBeenCalledWith('11222333000145');
+  expect(screen.getAllByText(/empresa teste/i).length).toBeGreaterThan(0);
+
+  // Cada alteração precisa de um flush: o editor é controlado e usa o item
+  // da renderização atual para montar o próximo estado.
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(/tipo de tributação/i), { target: { value: 'NAO_OPTANTE' } });
+  });
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(/cód\. efd/i), { target: { value: '1708' } });
+  });
+  await act(async () => {
+    fireEvent.change(document.getElementById('item-valor-0')!, { target: { value: '1500,00' } });
+  });
+}
+
+describe('NotaForm (novo/editar)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.getOpcoesReceitaPorEfd).mockResolvedValue({
+      data: [{
+        id: 1,
+        codEfd: 1708,
+        codigoReceita: 1234,
+        description: 'IRPJ',
+        dataInicioVigencia: '2025-01-01',
+        dataFimVigencia: null,
+        items: [],
+      }],
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.findEmpresaByCnpj).mockResolvedValue({
+      data: { nome: 'Empresa Teste', cnpj: '11222333000145' },
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.previewPaymentNote).mockResolvedValue({
+      data: {
+        ...nota,
+        id: undefined,
+        items: [{
+          value: 1500,
+          taxes: [{ tipo: 'NAO_OPTANTE', codEfd: 1708, calculatedItems: [{ taxType: 'IR', rate: 0.012, amount: 18 }] }],
+        }],
+      },
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.savePaymentNote).mockResolvedValue({ data: nota, status: 201, errorMessage: null });
+    vi.mocked(api.updatePaymentNote).mockResolvedValue({ data: nota, status: 200, errorMessage: null });
+  });
+
+  it('bloqueia salvamento sem campos obrigatórios', async () => {
+    renderForm();
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+
+    expect(await screen.findByText(/preencha todos os campos obrigatórios/i)).toBeInTheDocument();
+    expect(api.savePaymentNote).not.toHaveBeenCalled();
+  });
+
+  it('rejeita data de liquidação futura', async () => {
+    renderForm();
+    const amanha = new Date();
+    amanha.setDate(amanha.getDate() + 1);
+    const valor = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, '0')}-${String(amanha.getDate()).padStart(2, '0')}`;
+
+    fireEvent.change(screen.getByLabelText(/^nº np/i), { target: { value: '100' } });
+    fireEvent.change(screen.getByLabelText(/data de liquidação/i), { target: { value: valor } });
+    fireEvent.change(screen.getByLabelText(/doc\. origem/i), { target: { value: 'DOC-001' } });
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+
+    expect(await screen.findByText(/não pode ser no futuro/i)).toBeInTheDocument();
+  });
+
+  it('calcula prévia, confirma o aviso de recálculo e cadastra a nota', async () => {
+    const { props } = renderForm();
+    await preencherCamposObrigatorios();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /calcular prévia/i }));
+    });
+    await waitFor(() => expect(api.previewPaymentNote).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('IR')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    expect(await screen.findByText(/backend recalculará os impostos/i)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+    expect(api.savePaymentNote).toHaveBeenCalledWith(expect.objectContaining({
+      numeroNp: 100,
+      dataLiquidacao: '2025-01-15',
+      docOrigin: 'DOC-001',
+      empresa: { nome: 'Empresa Teste', cnpj: '11222333000145' },
+    }));
+    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'novo');
+  });
+
+  it('cadastra empresa rápida e preenche o CNPJ da nota', async () => {
+    vi.mocked(api.saveEmpresa).mockResolvedValue({
+      data: { nome: 'Empresa Nova', cnpj: '11222333000145' },
+      status: 201,
+      errorMessage: null,
+    });
+    renderForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar empresa/i }));
+    const quickCnpj = document.getElementById('quick-empresa-cnpj')!;
+    await act(async () => {
+      fireEvent.change(quickCnpj, { target: { value: '1122233300014' } });
+    });
+    expect(quickCnpj).toHaveValue('11.222.333/0001-4');
+
+    await act(async () => {
+      fireEvent.change(quickCnpj, { target: { value: '11222333000145' } });
+      fireEvent.change(document.getElementById('quick-empresa-nome')!, {
+        target: { value: 'Empresa Nova' },
+      });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Cadastrar empresa' }));
+    });
+
+    await waitFor(() => {
+      expect(api.saveEmpresa).toHaveBeenCalledWith({
+        nome: 'Empresa Nova',
+        cnpj: '11222333000145',
+      });
+    });
+    expect(screen.getByLabelText(/cnpj da empresa/i)).toHaveValue('11.222.333/0001-45');
+    expect(screen.getAllByText(/empresa nova/i).length).toBeGreaterThan(0);
+  });
+
+  it('preserva o id no modo editar', async () => {
+    const { props } = renderForm({ mode: 'editar', record: nota });
+    fireEvent.change(screen.getByLabelText(/doc\. origem/i), { target: { value: 'DOC-002' } });
+    fireEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
+    expect(await screen.findByText(/deseja mesmo atualizar/i)).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.updatePaymentNote).toHaveBeenCalledTimes(1));
+    expect(api.updatePaymentNote).toHaveBeenCalledWith(expect.objectContaining({
+      id: 7,
+      docOrigin: 'DOC-002',
+      dataLiquidacao: '2025-01-15',
+    }));
+    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'editar');
+  });
+});

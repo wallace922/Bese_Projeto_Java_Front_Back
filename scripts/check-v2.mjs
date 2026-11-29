@@ -5,7 +5,9 @@
  * 1. Classes de paleta proibidas (§3.3 do PLANO_UI_V2.md), incluindo variantes com opacidade
  *    (ex.: text-white, text-white/50, bg-white, etc.)
  * 2. Uso de localStorage com chaves contendo cpf/cnpj (D-12, §11)
- * 3. Imports relativos de src/pages/** ou src/components/** (exceto PrivateRoute/AdminRoute)
+ * 3. Imports relativos de src/pages/** ou src/components/**
+ *    (exceto PrivateRoute/AdminRoute e os helpers fiscais congelados de NpItemEditor,
+ *    explicitamente importados pela v2 conforme PLANO_UI_V2.md §5.4)
  *
  * Execução: node scripts/check-v2.mjs
  * Saída: exit 0 se limpo, exit 1 se houver violações
@@ -94,15 +96,18 @@ function checkLocalStoragePII(content, filePath) {
 // ── Imports proibidos ───────────────────────────────────────────────────────
 
 // Detecta imports relativos de src/pages/** ou src/components/**
-// Permitidos: PrivateRoute, AdminRoute (e qualquer arquivo que não esteja nessas pastas)
+// Permitidos: PrivateRoute, AdminRoute, helpers fiscais congelados (§5.4)
+// e qualquer arquivo que não esteja nessas pastas
 const IMPORT_REGEX = /import\s+(?:[^"';\n]*\s+from\s+)?["'](\.\.\/|\.\/)[^"']*["']/g;
 
 function isAllowedImport(importPath) {
   // Normaliza o caminho
   const normalized = importPath.replace(/^\.\.\//, '').replace(/^\.\//, '');
-  // Permitido: PrivateRoute, AdminRoute (arquivos específicos)
+  // Permitido: PrivateRoute, AdminRoute (arquivos específicos) e os helpers
+  // fiscais congelados que a v2 deve importar sem copiar (PLANO §5.4).
   if (normalized.includes('components/PrivateRoute') ||
       normalized.includes('components/AdminRoute') ||
+      normalized.includes('components/NpItemEditor') ||
       normalized.includes('contexts/AuthContext') ||
       normalized.includes('contexts/ToastContext') ||
       normalized.includes('services/api') ||

@@ -5,6 +5,7 @@ import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { Alert } from '../../components/Alert';
 import { useToast } from '../../../contexts/ToastContext';
+import QuickFormEmpenhoV2 from '../notas/QuickFormEmpenhoV2';
 import {
   updatePaymentEmpenho,
   savePaymentEmpenho,
@@ -20,6 +21,8 @@ export interface VinculoDrawerProps {
   record: PaymentNoteEmpenhoBasicDto | null;
   onClose: () => void;
   onSuccess: () => void;
+  /** Pós-criação de NP (§8.4): Nº/Ano para pré-preencher o vínculo. */
+  prefill?: { numeroNp: number; anoNp: number } | null;
 }
 
 /** Drawer de Vínculo — novo/editar (§8.5). */
@@ -29,10 +32,13 @@ export function VinculoDrawer({
   record,
   onClose,
   onSuccess,
+  prefill,
 }: VinculoDrawerProps) {
   const { success, error: toastError } = useToast();
-  const [numeroNp, setNumeroNp] = useState(record?.paymentNoteBasicDto?.numeroNp?.toString() ?? '');
-  const [anoNp, setAnoNp] = useState('');
+  const [numeroNp, setNumeroNp] = useState(
+    record?.paymentNoteBasicDto?.numeroNp?.toString() ?? prefill?.numeroNp?.toString() ?? ''
+  );
+  const [anoNp, setAnoNp] = useState(prefill?.anoNp?.toString() ?? '');
   const [numeroEmpenho, setNumeroEmpenho] = useState(record?.empenhoDto?.numero?.toString() ?? '');
   const [anoEmpenho, setAnoEmpenho] = useState(record?.empenhoDto?.ano?.toString() ?? '');
   const [numeroPF, setNumeroPF] = useState('');
@@ -41,6 +47,7 @@ export function VinculoDrawer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [encontrados, setEncontrados] = useState<{ np?: boolean; empenho?: boolean; pf?: boolean }>({});
+  const [quickEmpenhoOpen, setQuickEmpenhoOpen] = useState(false);
 
   const modoEdicao = mode === 'editar';
 
@@ -190,6 +197,14 @@ export function VinculoDrawer({
           disabled={modoEdicao && !!record}
         />
       </Field>
+      <button
+        type="button"
+        onClick={() => setQuickEmpenhoOpen(true)}
+        className="mb-3 text-xs text-ui-link hover:text-ui-text"
+      >
+        + Cadastrar empenho rápido
+      </button>
+
       <Field label="Número PF" hint="Número do Planejamento (opcional)">
         <Input
           type="number"
@@ -254,6 +269,16 @@ export function VinculoDrawer({
           {modoEdicao ? 'Salvar alterações' : 'Criar vínculo'}
         </Button>
       </div>
+
+      <QuickFormEmpenhoV2
+        isOpen={quickEmpenhoOpen}
+        onClose={() => setQuickEmpenhoOpen(false)}
+        onCreated={(numero, ano) => {
+          setNumeroEmpenho(String(numero));
+          setAnoEmpenho(String(ano));
+          setQuickEmpenhoOpen(false);
+        }}
+      />
     </Drawer>
   );
 }
