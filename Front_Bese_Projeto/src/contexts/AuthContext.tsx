@@ -13,6 +13,7 @@ interface AuthUser {
 interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
+  loading: boolean;
   login: (cpf: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -26,10 +27,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     setIsAuthenticated(false);
     setUser(null);
+    setLoading(true);
 
     // Recupera o perfil do usuário autenticado via cookie HttpOnly.
     // Se o cookie jwt_token estiver presente, o navegador o enviará automaticamente
@@ -42,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         setIsAuthenticated(false);
         setUser(null);
+      } finally {
+        setLoading(false);
       }
     };
     loadSession();
@@ -71,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,11 +1,12 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import Button from '../components/Button';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
@@ -14,9 +15,10 @@ export default function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      const from = location.state?.from?.pathname ?? '/';
+      navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, location.state]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,7 +32,6 @@ export default function Login() {
     setLoading(true);
     try {
       await login(cpf.trim(), password);
-      navigate('/', { replace: true });
     } catch {
       setError('CPF ou senha inválidos. Verifique e tente novamente.');
     } finally {
