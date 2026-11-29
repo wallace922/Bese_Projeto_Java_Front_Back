@@ -4,6 +4,7 @@ import { ThemeProvider } from './theme/ThemeProvider';
 import { AppShell } from './layout/AppShell';
 import InicioV2 from './pages/InicioV2';
 import NotFoundV2 from './pages/NotFoundV2';
+import Empresas from './features/empresas/Empresas';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -29,7 +30,7 @@ export default function V2App() {
           <Route path="relatorios/darf" element={<V2Placeholder title="DARF Mensal" />} />
 
           {/* CADASTROS */}
-          <Route path="empresas" element={<V2Placeholder title="Empresas" />} />
+          <Route path="empresas" element={<Empresas />} />
           <Route path="empenhos" element={<V2Placeholder title="Empenhos" />} />
           <Route path="planejamentos" element={<V2Placeholder title="Planejamento Financeiro" />} />
           <Route path="regras-imposto" element={<V2Placeholder title="Regras de Imposto" />} />

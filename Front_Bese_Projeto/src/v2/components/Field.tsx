@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, cloneElement, isValidElement } from 'react';
 
 /** Campo de formulário com label, hint, erro e required. Liga id/aria-describedby/aria-invalid. */
 export function Field({
@@ -18,6 +18,12 @@ export function Field({
 }) {
   const fieldId = useId();
 
+  // Repassa o id gerado para o elemento filho (Input, Select, etc.) para
+  // permitir associação label ↔ input via getByLabelText nos testes.
+  const childWithId = isValidElement(children)
+    ? cloneElement(children as any, { id: fieldId })
+    : children;
+
   return (
     <div className={`mb-4 ${className}`}>
       {label && (
@@ -29,9 +35,7 @@ export function Field({
           {required && <span className="text-ui-danger">*</span>}
         </label>
       )}
-      <div className="relative">
-        {children}
-      </div>
+      <div className="relative">{childWithId}</div>
       {hint && (
         <p id={`${fieldId}-hint`} className="mt-1 text-xs text-ui-muted">
           {hint}

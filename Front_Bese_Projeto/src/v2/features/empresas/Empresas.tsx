@@ -1,0 +1,133 @@
+import { useState, useCallback } from 'react';
+import { PageHeader } from '../../components/PageHeader';
+import { DataTable } from '../../components/DataTable';
+import { Pagination } from '../../components/Pagination';
+import { Button } from '../../components/Button';
+import { EmptyState } from '../../components/EmptyState';
+import { useListPage } from '../../hooks/useListPage';
+import { useDrawerRoute } from '../../hooks/useDrawerRoute';
+import { EmpresaDrawer } from './EmpresaDrawer';
+import type { EmpresaDto } from '../../../types';
+import { getAllEmpresa } from '../../../services/api';
+import { formatCNPJ } from '../../../lib/utils';
+
+/** Tela de Empresas — padrão lista+drawer (D-03, §8.5). */
+export default function Empresas() {
+  const [termoBusca, setTermoBusca] = useState('');
+
+  const fetchPage = useCallback(
+    async (page: number, size: number) => {
+      const result = await getAllEmpresa(page, size);
+      if (result.data) {
+        // Filtro de texto é apenas "Filtrar nesta página" (cliente)
+        const filtrado = termoBusca
+          ? result.data.content.filter(
+              (e: EmpresaDto) =>
+                e.nome.toLowerCase().includes(termoBusca.toLowerCase()) ||
+                e.cnpj.includes(termoBusca)
+            )
+          : result.data.content;
+        return {
+          data: { ...result.data, content: filtrado },
+          errorMessage: null,
+        };
+      }
+      return result;
+    },
+    [termoBusca]
+  );
+
+  const {
+    data,
+    pageNumber,
+    totalPages,
+    totalElements,
+    loading,
+    error,
+    goToPage,
+    refresh,
+  } = useListPage<EmpresaDto>(fetchPage, 50);
+
+  const { mode, record, isOpen, openNovo, openVer, fechar } =
+    useDrawerRoute<EmpresaDto>();
+
+  const handleNovo = useCallback(() => openNovo(), [openNovo]);
+  const handleVer = useCallback((item: EmpresaDto) => openVer(item), [openVer]);
+
+  const columns = [
+    { key: 'cnpj', label: 'CNPJ', render: (row: EmpresaDto) => formatCNPJ(row.cnpj) },
+    { key: 'nome', label: 'Nome', render: (row: EmpresaDto) => row.nome },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Empresas"
+        description="Cadastro e busca de empresas (CNPJ + Nome)"
+        actions={
+          <Button variant="primary" onClick={handleNovo} disabled={loading}>
+            + Novo
+          </Button>
+        }
+      />
+
+      {/* Barra de busca/filtro (cliente) */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          placeholder="Filtrar nesta página (nome ou CNPJ)..."
+          value={termoBusca}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setTermoBusca(e.target.value)
+          }
+          className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+        />
+      </div>
+
+      {/* Lista */}
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        </div>
+      )}
+
+      {!loading && data.length === 0 && (
+        <EmptyState
+          title="Nenhuma empresa encontrada"
+          hint={error || 'Não há empresas cadastradas.'}
+          actionLabel="+ Nova empresa"
+          onAction={handleNovo}
+        />
+      )}
+
+      {!loading && data.length > 0 && (
+        <>
+          <DataTable
+            columns={columns}
+            data={data}
+            density="comfortable"
+            onRowClick={handleVer}
+          />
+          <Pagination
+            pageNumber={pageNumber}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            onPageChange={goToPage}
+            loading={loading}
+          />
+        </>
+      )}
+
+      {/* Drawer de novo/editar/ver */}
+      {isOpen && record && (
+        <EmpresaDrawer
+          isOpen={isOpen}
+          mode={mode as 'novo' | 'editar' | 'ver'}
+          record={record}
+          onClose={fechar}
+          onSuccess={refresh}
+        />
+      )}
+    </div>
+  );
+}
