@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import ToastViewport from './components/ToastViewport';
@@ -11,6 +11,7 @@ import Cadastro from './pages/Cadastro';
 import Busca from './pages/Busca';
 import PFNRDashboard from './pages/PFNRDashboard';
 import Admin from './pages/Admin';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
@@ -30,8 +31,8 @@ export default function App() {
           {/* Rota exclusiva de ADMIN */}
           <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
 
-        {/* Fallback: redireciona para login */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        {/* Fallback: página 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <ToastViewport />
       </BrowserRouter>
