@@ -9,6 +9,7 @@ import Empenhos from './features/empenhos/Empenhos';
 import Planejamentos from './features/planejamentos/Planejamentos';
 import Pendencias from './features/pendencias/Pendencias';
 import Vinculos from './features/vinculos/Vinculos';
+import Darf from './features/darf/Darf';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -31,7 +32,7 @@ export default function V2App() {
           <Route path="notas" element={<V2Placeholder title="Notas de Pagamento" />} />
 
           {/* RELATÓRIOS */}
-          <Route path="relatorios/darf" element={<V2Placeholder title="DARF Mensal" />} />
+          <Route path="relatorios/darf" element={<Darf />} />
 
           {/* CADASTROS */}
           <Route path="empresas" element={<Empresas />} />
