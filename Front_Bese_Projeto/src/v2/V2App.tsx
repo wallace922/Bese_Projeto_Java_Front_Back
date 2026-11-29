@@ -7,6 +7,8 @@ import NotFoundV2 from './pages/NotFoundV2';
 import Empresas from './features/empresas/Empresas';
 import Empenhos from './features/empenhos/Empenhos';
 import Planejamentos from './features/planejamentos/Planejamentos';
+import Pendencias from './features/pendencias/Pendencias';
+import Vinculos from './features/vinculos/Vinculos';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -24,8 +26,8 @@ export default function V2App() {
           <Route index element={<InicioV2 />} />
 
           {/* OPERAÇÃO */}
-          <Route path="vinculos" element={<V2Placeholder title="Vínculos" />} />
-          <Route path="pendencias" element={<V2Placeholder title="Pendências PF (PFNR)" />} />
+          <Route path="vinculos" element={<Vinculos />} />
+          <Route path="pendencias" element={<Pendencias />} />
           <Route path="notas" element={<V2Placeholder title="Notas de Pagamento" />} />
 
           {/* RELATÓRIOS */}
