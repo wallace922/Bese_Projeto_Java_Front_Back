@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:v2": "node ../scripts/check-v2.mjs",
-    "verify": "npm run build && npm test && npm run check:v2"
+    "check:contrast": "node ../scripts/check-contrast.mjs",
+    "verify": "npm run build && npm test && npm run check:v2 && npm run check:contrast"
   },
   "dependencies": {
     "axios": "^1.7.2",

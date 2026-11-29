@@ -1,0 +1,84 @@
+/**
+ * ui-v2.css — Tokens de design da Interface v2 (Sistema Tesouraria BESE)
+ *
+ * Tokens definidos como variáveis CSS em canais RGB, escopados sob .ui-v2.
+ * Importado exclusivamente por V2App.tsx (T3.1).
+ */
+
+/* ── Tema claro (padrão, D-05) ── */
+.ui-v2 {
+  --ui-bg: 248 250 252;
+  --ui-surface: 255 255 255;
+  --ui-surface-2: 241 245 249;
+  --ui-border: 226 232 240;
+  --ui-border-strong: 203 213 225;
+  --ui-text: 15 23 42;
+  --ui-muted: 71 85 105;
+  --ui-primary: 37 99 235;
+  --ui-primary-hover: 29 78 216;
+  --ui-on-primary: 255 255 255;
+  --ui-primary-soft: 239 246 255;
+  --ui-primary-soft-text: 29 78 216;
+  --ui-success: 4 120 87;
+  --ui-success-soft: 236 253 245;
+  --ui-warning: 180 83 9;
+  --ui-warning-soft: 255 251 235;
+  --ui-danger: 185 28 28;
+  --ui-danger-soft: 254 242 242;
+  --ui-info: 3 105 161;
+  --ui-info-soft: 240 249 255;
+  --ui-ring: 59 130 246;
+
+  /* Tokens adicionais (T-20, T-22) */
+  --ui-link: 29 78 216;
+  --ui-overlay: 15 23 42 / 60%;
+  --ui-danger-solid: 185 28 28;
+  --ui-on-danger: 255 255 255;
+}
+
+/* ── Tema escuro ── */
+.ui-v2[data-theme="dark"] {
+  --ui-bg: 11 18 32;
+  --ui-surface: 17 24 39;
+  --ui-surface-2: 30 41 59;
+  --ui-border: 39 52 73;
+  --ui-border-strong: 71 85 105;
+  --ui-text: 226 232 240;
+  --ui-muted: 148 163 184;
+  --ui-primary: 37 99 235;
+  --ui-primary-hover: 29 78 216;
+  --ui-on-primary: 255 255 255;
+  --ui-primary-soft: 23 37 84;
+  --ui-primary-soft-text: 147 197 253;
+  --ui-success: 110 231 183;
+  --ui-success-soft: 6 40 32;
+  --ui-warning: 252 211 77;
+  --ui-warning-soft: 58 42 5;
+  --ui-danger: 252 165 165;
+  --ui-danger-soft: 59 13 13;
+  --ui-info: 125 211 252;
+  --ui-info-soft: 8 47 73;
+  --ui-ring: 96 165 250;
+
+  /* Tokens adicionais (T-20, T-22) */
+  --ui-link: 147 197 253;
+  --ui-overlay: 0 0 0 / 70%;
+  --ui-danger-solid: 252 165 165;
+  --ui-on-danger: 15 23 42;
+}
+
+/* ── Scrollbar da v2 ── */
+.ui-v2 ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ui-v2 ::-webkit-scrollbar-track {
+  background: rgb(var(--ui-surface));
+}
+.ui-v2 ::-webkit-scrollbar-thumb {
+  background: rgb(var(--ui-border-strong));
+  border-radius: 3px;
+}
+.ui-v2 ::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--ui-muted));
+}
