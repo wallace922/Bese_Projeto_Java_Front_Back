@@ -1,0 +1,192 @@
+import { useState, useCallback } from 'react';
+import { Drawer } from '../../components/Drawer';
+import { Field } from '../../components/Field';
+import { Input } from '../../components/Input';
+import { Button } from '../../components/Button';
+import { Alert } from '../../components/Alert';
+import type { EmpenhoDto } from '../../../types';
+import { saveEmpenho, updateEmpenho } from '../../../services/api';
+
+export interface EmpenhoDrawerProps {
+  isOpen: boolean;
+  mode: 'novo' | 'editar' | 'ver';
+  record: EmpenhoDto | null;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+/** Drawer de Empenho — novo/editar/ver (§8.6). */
+export function EmpenhoDrawer({
+  isOpen,
+  mode,
+  record,
+  onClose,
+  onSuccess,
+}: EmpenhoDrawerProps) {
+  const [numero, setNumero] = useState(record?.numero?.toString() ?? '');
+  const [ano, setAno] = useState(record?.ano?.toString() ?? '');
+  const [planoInterno, setPlanoInterno] = useState(record?.internalPlan ?? '');
+  const [natureza, setNatureza] = useState(record?.nature?.toString() ?? '');
+  const [fonteOrigem, setFonteOrigem] = useState(record?.fontDeOrigin?.toString() ?? '');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const modoEdicao = mode === 'editar';
+  const modoVisualizacao = mode === 'ver';
+
+  const handleSalvar = useCallback(async () => {
+    const numeroNum = parseInt(numero, 10);
+    const anoNum = parseInt(ano, 10);
+    const naturezaNum = parseInt(natureza, 10);
+
+    if (!numeroNum || numeroNum <= 0) {
+      setError('Número do empenho deve ser maior que zero.');
+      return;
+    }
+    if (!anoNum || anoNum < 1900 || anoNum > 2050) {
+      setError('Ano deve estar entre 1900 e 2050.');
+      return;
+    }
+    if (!naturezaNum) {
+      setError('Natureza é obrigatória.');
+      return;
+    }
+    if (!planoInterno.trim()) {
+      setError('Plano interno é obrigatório.');
+      return;
+    }
+    if (planoInterno.trim().length > 11) {
+      setError('Plano interno deve ter no máximo 11 caracteres.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const dto: EmpenhoDto = {
+        numero: numeroNum,
+        ano: anoNum,
+        internalPlan: planoInterno.trim().toUpperCase(),
+        nature: naturezaNum,
+        fontDeOrigin: fonteOrigem ? parseInt(fonteOrigem, 10) : undefined,
+      };
+
+      if (modoEdicao && record) {
+        await updateEmpenho({ ...dto, id: record.id });
+      } else {
+        await saveEmpenho(dto);
+      }
+      onSuccess();
+      onClose();
+    } catch (e: any) {
+      setError(e?.response?.status === 429
+        ? 'Muitas tentativas. Aguarde um minuto.'
+        : 'Erro ao salvar empenho.');
+    } finally {
+      setLoading(false);
+    }
+  }, [numero, ano, planoInterno, natureza, fonteOrigem, modoEdicao, record, onSuccess, onClose]);
+
+  return (
+    <Drawer
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        modoEdicao ? 'Editar Empenho' : modoVisualizacao ? 'Visualizar Empenho' : 'Novo Empenho'
+      }
+      size="md"
+    >
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {!modoVisualizacao && (
+        <>
+          <Field label="Número" required hint="Deve ser maior que zero">
+            <Input
+              type="number"
+              value={numero}
+              onChange={(e) => setNumero(e.target.value)}
+              disabled={modoEdicao && !!record}
+            />
+          </Field>
+          <Field label="Ano" required hint="1900 a 2050">
+            <Input
+              type="number"
+              value={ano}
+              onChange={(e) => setAno(e.target.value)}
+              disabled={modoEdicao && !!record}
+            />
+          </Field>
+          <Field label="Plano Interno" required hint="≤ 11 caracteres, convertido para maiúsculas">
+            <Input
+              value={planoInterno}
+              onChange={(e) => setPlanoInterno(e.target.value)}
+              maxLength={11}
+              disabled={modoVisualizacao}
+            />
+          </Field>
+          <Field label="Natureza" required hint="Código numérico da natureza">
+            <Input
+              type="number"
+              value={natureza}
+              onChange={(e) => setNatureza(e.target.value)}
+              disabled={modoVisualizacao}
+            />
+          </Field>
+          <Field label="Fonte de Origem" hint="Opcional">
+            <Input
+              type="number"
+              value={fonteOrigem}
+              onChange={(e) => setFonteOrigem(e.target.value)}
+              disabled={modoVisualizacao}
+            />
+          </Field>
+        </>
+      )}
+
+      {modoVisualizacao && !!record && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Número</span>
+            <span className="font-mono text-ui-text">{record.numero}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Ano</span>
+            <span className="font-mono text-ui-text">{record.ano}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Plano Interno</span>
+            <span className="text-ui-text">{record.internalPlan}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Natureza</span>
+            <span className="font-mono text-ui-text">{record.nature}</span>
+          </div>
+          {record.fontDeOrigin && (
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase tracking-widest text-ui-muted">Fonte Origem</span>
+              <span className="font-mono text-ui-text">{record.fontDeOrigin}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!modoVisualizacao && (
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={onClose} disabled={loading}>
+            Cancelar
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleSalvar}
+            loading={loading}
+          >
+            {modoEdicao ? 'Salvar alterações' : 'Criar empenho'}
+          </Button>
+        </div>
+      )}
+    </Drawer>
+  );
+}
+
+export default EmpenhoDrawer;
