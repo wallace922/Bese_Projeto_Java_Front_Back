@@ -1,30 +1,200 @@
-import { useState } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/Input';
+import { parseSearchQuery, type SearchCandidate } from '../lib/search-parser';
+import {
+  findNpByNumeroEAno,
+  findEmpenhoByNumeroEAno,
+  findFinancialPlanningByNumber,
+  findEmpresaByCnpj,
+  getUserByCpf,
+  getAllTaxRules,
+} from '../../services/api';
+
+const CACHE_TTL_MS = 30_000;
 
 /** Busca global (Ctrl/⌘+K ou /). Dispara só ao pressionar Enter. */
 export function GlobalSearch() {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [resultados, setResultados] = useState<SearchCandidate[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
+
+  const cache = useRef<Map<string, { results: SearchCandidate[]; timestamp: number }>>(
+    new Map()
+  );
+  const requestId = useRef(0);
+
+  const limparBusca = useCallback(() => {
+    setQuery('');
+    setResultados(null);
+    setErro(null);
+    setFocused(false);
+  }, []);
+
+  const executarBusca = useCallback(
+    async (q: string, currentRequestId: number) => {
+      const cacheKey = q.toLowerCase();
+      const agora = Date.now();
+
+      // Cache em memória 30s
+      const entry = cache.current.get(cacheKey);
+      if (entry && agora - entry.timestamp < CACHE_TTL_MS) {
+        if (currentRequestId === requestId.current) {
+          setResultados(entry.results);
+        }
+        return;
+      }
+
+      setCarregando(true);
+      setErro(null);
+
+      const candidatos = parseSearchQuery(q, 'USER');
+      const resultados: SearchCandidate[] = [];
+
+      for (const cand of candidatos) {
+        if (cand.type === 'sintaxe') {
+          resultados.push(cand);
+          continue;
+        }
+
+        try {
+          let encontrado = false;
+
+          if (cand.type === 'np' || cand.type === 'empenho' || cand.type === 'planejamento') {
+            const numero = cand.numero;
+            const ano = cand.ano;
+            let data: any = null;
+            if (cand.type === 'np') {
+              data = await findNpByNumeroEAno(numero, ano);
+            } else if (cand.type === 'empenho') {
+              data = await findEmpenhoByNumeroEAno(numero, ano);
+            } else {
+              data = await findFinancialPlanningByNumber(numero, ano);
+            }
+            if (data && data.data) {
+              encontrado = true;
+            }
+          } else if (cand.type === 'empresa') {
+            const data = await findEmpresaByCnpj(cand.cnpj);
+            if (data && data.data) {
+              encontrado = true;
+              resultados.push(cand);
+            }
+          } else if (cand.type === 'usuario') {
+            const data = await getUserByCpf(cand.cpf);
+            if (data && data.data) {
+              encontrado = true;
+              resultados.push(cand);
+            }
+          } else if (cand.type === 'taxrule') {
+            const data = await getAllTaxRules();
+            if (data && data.data) {
+              const filtrado = (data.data as any[]).filter(
+                (r: any) => r.codEfd === cand.codEfd
+              );
+              if (filtrado.length > 0) {
+                encontrado = true;
+                resultados.push(cand);
+              }
+            }
+          } else if (cand.type === 'ambiguo') {
+            await Promise.all([
+              findNpByNumeroEAno(cand.numero, cand.ano),
+              findEmpenhoByNumeroEAno(cand.numero, cand.ano),
+              findFinancialPlanningByNumber(cand.numero, cand.ano),
+            ]);
+            resultados.push(cand);
+            continue;
+          }
+
+          if (!encontrado) {
+            resultados.push({
+              ...cand,
+              type: 'sintaxe',
+              mensagem: 'Não encontrado.',
+            } as SearchCandidate);
+          }
+        } catch (e: any) {
+          if (e?.response?.status === 429) {
+            setErro('Muitas tentativas. Aguarde um minuto e tente novamente.');
+          } else {
+            resultados.push({
+              ...cand,
+              type: 'sintaxe',
+              mensagem: 'Não encontrado.',
+            } as SearchCandidate);
+          }
+        }
+      }
+
+      // Ignorar respostas obsoletas
+      if (currentRequestId === requestId.current) {
+        cache.current.set(cacheKey, { results: resultados, timestamp: agora });
+        setResultados(resultados);
+        setCarregando(false);
+      }
+    },
+    []
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
     if (!q) {
-      setFocused(false);
+      limparBusca();
       return;
     }
-    // Navega com a consulta (o parseSearchQuery será consumido pelas telas)
-    navigate(`/busca?q=${encodeURIComponent(q)}`, { replace: true });
-    setFocused(false);
+    requestId.current += 1;
+    const myId = requestId.current;
+    setCarregando(true);
+    setErro(null);
+    executarBusca(q, myId);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
       setFocused(false);
+      limparBusca();
     }
   };
+
+  const navegarPara = useCallback((cand: SearchCandidate) => {
+    if (cand.type === 'sintaxe') {
+      limparBusca();
+      return;
+    }
+
+    const numero = (cand as Extract<SearchCandidate, { type: 'np' | 'empenho' | 'planejamento' | 'ambiguo' }>).numero;
+    const ano = (cand as Extract<SearchCandidate, { type: 'np' | 'empenho' | 'planejamento' | 'ambiguo' }>).ano;
+    const cnpj = (cand as Extract<SearchCandidate, { type: 'empresa' }>).cnpj;
+    const cpf = (cand as Extract<SearchCandidate, { type: 'usuario' }>).cpf;
+    const codEfd = (cand as Extract<SearchCandidate, { type: 'taxrule' }>).codEfd;
+
+    switch (cand.type) {
+      case 'np':
+      case 'empenho':
+      case 'planejamento':
+        navigate(`/v2/busca?abrir=${numero}-${ano}`, { replace: true });
+        break;
+      case 'empresa':
+      case 'usuario':
+        navigate(`/v2/busca`, {
+          replace: true,
+          state: { from: { tipo: cand.type, identificador: cnpj ?? cpf ?? '' } },
+        });
+        break;
+      case 'taxrule':
+        navigate(`/v2/regras-imposto?efd=${codEfd}`, { replace: true });
+        break;
+      case 'ambiguo':
+        navigate(`/v2/busca?q=${numero}/${ano}`, { replace: true });
+        break;
+    }
+    setFocused(false);
+  }, [navigate, limparBusca]);
 
   return (
     <div className="relative">
@@ -37,7 +207,7 @@ export function GlobalSearch() {
       </button>
 
       {focused && (
-        <div className="absolute top-full left-0 mt-2 w-64 bg-ui-surface border border-ui-border rounded-lg shadow-ui-md z-50">
+        <div className="absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-lg shadow-ui-md z-50">
           <form onSubmit={handleSubmit} className="p-3">
             <Input
               label="Buscar (ex.: NP 123/2025, emp 45/2025, pf 10/2025)"
@@ -46,9 +216,40 @@ export function GlobalSearch() {
               onKeyDown={handleKeyDown}
               className="w-full"
             />
-            <p className="mt-1 text-[10px] text-ui-muted">
-              Pressione Enter para buscar. Esc para fechar.
-            </p>
+            {carregando && <p className="mt-1 text-xs text-ui-muted">Buscando...</p>}
+            {erro && <p className="mt-1 text-xs text-ui-danger">{erro}</p>}
+            {resultados && resultados.length > 0 && (
+              <div className="mt-2 max-h-48 overflow-y-auto">
+                {resultados.map((cand, i) => {
+                  const label =
+                    cand.type === 'sintaxe'
+                      ? cand.mensagem
+                      : `${cand.type.toUpperCase()} ${
+                          'numero' in cand
+                            ? cand.numero
+                            : 'cnpj' in cand
+                              ? cand.cnpj
+                              : 'cpf' in cand
+                                ? cand.cpf
+                                : 'codEfd' in cand
+                                  ? cand.codEfd
+                                  : ''
+                        }`;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => navegarPara(cand)}
+                      className="w-full text-left px-3 py-2 text-sm text-ui-text hover:bg-ui-surface-2 transition-colors border-b border-ui-border/50 last:border-0"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {!resultados && !carregando && !erro && resultados !== null && (
+              <p className="mt-2 text-[10px] text-ui-muted">Digite algo para buscar.</p>
+            )}
           </form>
         </div>
       )}
