@@ -151,25 +151,6 @@ export default function RegraImpostoDrawer({
         </>
       )}
 
-      {!modoEdicao && (
-        <>
-          <Field label="Código de Receita" required hint="Selecione o código de receita vigente">
-            <select
-              value={codigoReceita}
-              onChange={(e) => setCodigoReceita(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
-            >
-              <option value="">Selecione o código de receita</option>
-              {opcoes.map((o) => (
-                <option key={o.codigoReceita} value={o.codigoReceita.toString()}>
-                  {o.codigoReceita} — {o.description}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </>
-      )}
-
       <Field label="Descrição" required hint="Descrição da regra (máx. 300 caracteres)">
         <Input
           type="text"
