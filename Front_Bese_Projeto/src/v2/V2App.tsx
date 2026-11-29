@@ -9,6 +9,7 @@ import Empenhos from './features/empenhos/Empenhos';
 import Planejamentos from './features/planejamentos/Planejamentos';
 import Pendencias from './features/pendencias/Pendencias';
 import Vinculos from './features/vinculos/Vinculos';
+import RegrasImpostos from './features/regras-imposto/RegrasImpostos';
 import Darf from './features/darf/Darf';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
@@ -38,7 +39,7 @@ export default function V2App() {
           <Route path="empresas" element={<Empresas />} />
           <Route path="empenhos" element={<Empenhos />} />
           <Route path="planejamentos" element={<Planejamentos />} />
-          <Route path="regras-imposto" element={<V2Placeholder title="Regras de Imposto" />} />
+          <Route path="regras-imposto" element={<RegrasImpostos />} />
 
           {/* ADMINISTRAÇÃO (role ADMIN) */}
           <Route path="usuarios" element={<V2Placeholder title="Usuários" />} />
