@@ -5,6 +5,8 @@ import { AppShell } from './layout/AppShell';
 import InicioV2 from './pages/InicioV2';
 import NotFoundV2 from './pages/NotFoundV2';
 import Empresas from './features/empresas/Empresas';
+import Empenhos from './features/empenhos/Empenhos';
+import Planejamentos from './features/planejamentos/Planejamentos';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -31,8 +33,8 @@ export default function V2App() {
 
           {/* CADASTROS */}
           <Route path="empresas" element={<Empresas />} />
-          <Route path="empenhos" element={<V2Placeholder title="Empenhos" />} />
-          <Route path="planejamentos" element={<V2Placeholder title="Planejamento Financeiro" />} />
+          <Route path="empenhos" element={<Empenhos />} />
+          <Route path="planejamentos" element={<Planejamentos />} />
           <Route path="regras-imposto" element={<V2Placeholder title="Regras de Imposto" />} />
 
           {/* ADMINISTRAÇÃO (role ADMIN) */}

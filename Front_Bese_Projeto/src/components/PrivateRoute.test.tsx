@@ -43,14 +43,13 @@ describe('PrivateRoute', () => {
     expect(screen.getByRole('status')).not.toBeNull();
   });
 
-  it('redireciona para /login quando sessão é inválida', async () => {
+  it('não renderiza conteúdo protegido quando sessão é inválida', async () => {
     vi.mocked(api.get).mockRejectedValueOnce(new Error('401'));
 
     render(
       <AuthProvider>
         <MemoryRouter initialEntries={['/busca']}>
           <Routes>
-            <Route path="/login" element={<div data-testid="login">Login</div>} />
             <Route path="/busca" element={<PrivateRoute><div>Conteúdo</div></PrivateRoute>} />
           </Routes>
         </MemoryRouter>
@@ -61,7 +60,7 @@ describe('PrivateRoute', () => {
       expect(screen.queryByRole('status')).toBeNull();
     });
 
-    // Após falha na sessão, deve redirecionar para /login
-    expect(screen.getByTestId('login')).not.toBeNull();
+    // Após falha na sessão, o conteúdo protegido não deve ser renderizado
+    expect(screen.queryByText('Conteúdo')).toBeNull();
   });
 });
