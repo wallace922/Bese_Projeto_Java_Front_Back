@@ -11,6 +11,7 @@ import Pendencias from './features/pendencias/Pendencias';
 import Vinculos from './features/vinculos/Vinculos';
 import RegrasImpostos from './features/regras-imposto/RegrasImpostos';
 import Darf from './features/darf/Darf';
+import Usuarios from './features/usuarios/Usuarios';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -42,7 +43,7 @@ export default function V2App() {
           <Route path="regras-imposto" element={<RegrasImpostos />} />
 
           {/* ADMINISTRAÇÃO (role ADMIN) */}
-          <Route path="usuarios" element={<V2Placeholder title="Usuários" />} />
+          <Route path="usuarios" element={<Usuarios />} />
 
           {/* Catálogo de componentes (dev only) */}
           <Route path="_catalogo" element={<V2Placeholder title="Catálogo" />} />
