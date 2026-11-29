@@ -39,7 +39,7 @@ Bese_Projeto_Java_Front_Back/
 
 Antes de iniciar, certifique-se de ter instalado em sua máquina:
 - **Java JDK 21** (obrigatório — versões diferentes quebram o build/Lombok)
-- **Node.js** (v18 ou superior) e **npm**
+- **Node.js** (≥ 20.19 ou ≥ 22.12, exigido pelo Vite 8) e **npm**
 - **MySQL Server 8** rodando localmente ou via container Docker
 - **Git**
 
@@ -49,7 +49,7 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
 
 ### 1. Banco de Dados MySQL — criar database + usuário com permissão
 
-> ⚠️ Não crie tabelas na mão: o Flyway cria tudo sozinho no primeiro boot (`V0__baseline.sql` → `V8`). O banco precisa existir **vazio** e o usuário precisa de `GRANT` — sem isso o boot falha com `Access denied ... 1044`.
+> ⚠️ Não crie tabelas na mão: o Flyway cria tudo sozinho no primeiro boot (`V0__baseline.sql` → `V11`). O banco precisa existir **vazio** e o usuário precisa de `GRANT` — sem isso o boot falha com `Access denied ... 1044`.
 
 Conecte como `root` e rode:
 ```sql
@@ -152,7 +152,7 @@ VALUES ('Administrador', '11144477735', '$2b$10$A3fx7fqPXBVACLti4CXEAOvAzib8I7SX
    ```
    * O Frontend estará acessível em: `http://localhost:5173`
 
-> ⚠️ A URL da API está fixa em `src/services/api.ts` (`baseURL: 'http://localhost:8080'`). Se o backend estiver em outra máquina/host, ajuste esse arquivo e rode `npm run dev` de novo. Em produção, use HTTPS (o cookie de sessão exige canal seguro).
+> ⚠️ A URL da API é lida da variável de ambiente `VITE_API_URL` (arquivo `.env.example` na raiz do frontend). Se o backend estiver em outra máquina/host, ajuste o valor de `VITE_API_URL` e rode `npm run dev` de novo. Em produção, use HTTPS (o cookie de sessão exige canal seguro).
 
 ---
 

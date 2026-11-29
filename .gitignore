@@ -52,3 +52,5 @@ Front_Bese_Projeto/coverage/
 Front_Bese_Projeto/npm-debug.log*
 Front_Bese_Projeto/yarn-debug.log*
 Front_Bese_Projeto/yarn-error.log*
+Front_Bese_Projeto/playwright-report/
+Front_Bese_Projeto/test-results/
