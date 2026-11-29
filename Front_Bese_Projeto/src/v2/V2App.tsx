@@ -1,6 +1,9 @@
 import { lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { AppShell } from './layout/AppShell';
+import InicioV2 from './pages/InicioV2';
+import NotFoundV2 from './pages/NotFoundV2';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -13,31 +16,33 @@ export default function V2App() {
   return (
     <ThemeProvider>
       <Routes>
-        {/* Página inicial da v2 (D-14) */}
-        <Route path="/" element={<V2Placeholder title="Início" />} />
+        <Route element={<AppShell />}>
+          {/* Página inicial da v2 (D-14) */}
+          <Route index element={<InicioV2 />} />
 
-        {/* OPERAÇÃO */}
-        <Route path="/vinculos" element={<V2Placeholder title="Vínculos" />} />
-        <Route path="/pendencias" element={<V2Placeholder title="Pendências PF (PFNR)" />} />
-        <Route path="/notas" element={<V2Placeholder title="Notas de Pagamento" />} />
+          {/* OPERAÇÃO */}
+          <Route path="vinculos" element={<V2Placeholder title="Vínculos" />} />
+          <Route path="pendencias" element={<V2Placeholder title="Pendências PF (PFNR)" />} />
+          <Route path="notas" element={<V2Placeholder title="Notas de Pagamento" />} />
 
-        {/* RELATÓRIOS */}
-        <Route path="/relatorios/darf" element={<V2Placeholder title="DARF Mensal" />} />
+          {/* RELATÓRIOS */}
+          <Route path="relatorios/darf" element={<V2Placeholder title="DARF Mensal" />} />
 
-        {/* CADASTROS */}
-        <Route path="/empresas" element={<V2Placeholder title="Empresas" />} />
-        <Route path="/empenhos" element={<V2Placeholder title="Empenhos" />} />
-        <Route path="/planejamentos" element={<V2Placeholder title="Planejamento Financeiro" />} />
-        <Route path="/regras-imposto" element={<V2Placeholder title="Regras de Imposto" />} />
+          {/* CADASTROS */}
+          <Route path="empresas" element={<V2Placeholder title="Empresas" />} />
+          <Route path="empenhos" element={<V2Placeholder title="Empenhos" />} />
+          <Route path="planejamentos" element={<V2Placeholder title="Planejamento Financeiro" />} />
+          <Route path="regras-imposto" element={<V2Placeholder title="Regras de Imposto" />} />
 
-        {/* ADMINISTRAÇÃO (role ADMIN) */}
-        <Route path="/usuarios" element={<V2Placeholder title="Usuários" />} />
+          {/* ADMINISTRAÇÃO (role ADMIN) */}
+          <Route path="usuarios" element={<V2Placeholder title="Usuários" />} />
 
-        {/* Catálogo de componentes (dev only) */}
-        <Route path="/_catalogo" element={<V2Placeholder title="Catálogo" />} />
+          {/* Catálogo de componentes (dev only) */}
+          <Route path="_catalogo" element={<V2Placeholder title="Catálogo" />} />
 
-        {/* Fallback da v2 */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Fallback 404 da v2 */}
+          <Route path="*" element={<NotFoundV2 />} />
+        </Route>
       </Routes>
     </ThemeProvider>
   );
