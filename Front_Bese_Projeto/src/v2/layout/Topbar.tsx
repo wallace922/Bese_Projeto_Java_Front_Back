@@ -17,7 +17,7 @@ const NEW_ITEMS = [
 
 /** Topbar com toggle de sidebar, breadcrumbs, busca global, "+ Novo", tema e UserMenu. */
 export function Topbar() {
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [newMenuOpen, setNewMenuOpen] = useState(false);
 
   // Monta breadcrumbs simples (estático por enquanto)
@@ -32,6 +32,7 @@ export function Topbar() {
         <button
           className="w-8 h-8 rounded-lg border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring mr-2"
           aria-label="Alternar sidebar"
+          onClick={() => window.dispatchEvent(new Event('ui-v2:toggle-sidebar'))}
         >
           ☰
         </button>
@@ -70,6 +71,7 @@ export function Topbar() {
         <IconButton
           ariaLabel={theme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro'}
           variant="default"
+          onClick={toggleTheme}
         >
           {theme === 'dark' ? '☀' : '☾'}
         </IconButton>

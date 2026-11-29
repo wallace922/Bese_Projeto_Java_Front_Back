@@ -81,6 +81,13 @@ export function Sidebar() {
     if (mode !== 'drawer') setIsDrawerOpen(false);
   }, [mode]);
 
+  // Botão "Alternar sidebar" da Topbar (componentes sem estado compartilhado).
+  useEffect(() => {
+    const handler = () => toggleMode();
+    window.addEventListener('ui-v2:toggle-sidebar', handler);
+    return () => window.removeEventListener('ui-v2:toggle-sidebar', handler);
+  }, [toggleMode]);
+
   return (
     <>
       {/* Botão de toggle (mobile/desktop) */}
@@ -93,14 +100,25 @@ export function Sidebar() {
       </button>
 
       {/* Overlay do drawer mobile */}
-      {/* Sidebar */}
+      {mode === 'drawer' && isDrawerOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-ui-bg/60 backdrop-blur-sm"
+          onClick={() => setIsDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar: no desktop fica no fluxo (não cobre o conteúdo);
+          no mobile vira drawer fixo. */}
       <nav
-        className={`fixed top-0 left-0 h-full z-50 border-r border-ui-border bg-ui-surface transition-transform duration-300 ${
+        className={`border-r border-ui-border bg-ui-surface transition-transform duration-300 ${
           mode === 'drawer'
-            ? `w-full transform ${isDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`
-            : mode === 'collapsed'
-            ? 'w-16'
-            : 'w-64'
+            ? `fixed top-0 left-0 z-50 h-full w-full transform ${
+                isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+              }`
+            : `relative h-screen shrink-0 ${
+                mode === 'collapsed' ? 'w-16' : 'w-64'
+              }`
         }`}
       >
         <div className="flex flex-col h-full">
@@ -172,6 +190,7 @@ export function Sidebar() {
               <IconButton
                 ariaLabel={mode === 'expanded' ? 'Ocultar menu' : 'Exibir menu'}
                 variant="default"
+                onClick={toggleMode}
                 className="w-full text-[10px] text-ui-muted"
               >
                 {mode === 'expanded' ? '◀' : '▶'}

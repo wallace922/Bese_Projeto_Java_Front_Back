@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import './styles/ui-v2.css';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { AppShell } from './layout/AppShell';
 import InicioV2 from './pages/InicioV2';
@@ -24,37 +25,40 @@ const V2Placeholder = lazy(() =>
 export default function V2App() {
   return (
     <ThemeProvider>
-      <Routes>
-        <Route element={<AppShell />}>
-          {/* Página inicial da v2 (D-14) */}
-          <Route index element={<InicioV2 />} />
+      {/* Raiz dos tokens ui-*: o CSS e o ThemeProvider dependem de .ui-v2. */}
+      <div className="ui-v2">
+        <Routes>
+          <Route element={<AppShell />}>
+            {/* Página inicial da v2 (D-14) */}
+            <Route index element={<InicioV2 />} />
 
-          {/* OPERAÇÃO */}
-          <Route path="vinculos" element={<Vinculos />} />
-          <Route path="pendencias" element={<Pendencias />} />
-          <Route path="notas" element={<Notas />} />
-          {/* D-13: deep links da busca global (/v2/busca?abrir=nº-ano) */}
-          <Route path="busca" element={<Notas />} />
+            {/* OPERAÇÃO */}
+            <Route path="vinculos" element={<Vinculos />} />
+            <Route path="pendencias" element={<Pendencias />} />
+            <Route path="notas" element={<Notas />} />
+            {/* D-13: deep links da busca global (/v2/busca?abrir=nº-ano) */}
+            <Route path="busca" element={<Notas />} />
 
-          {/* RELATÓRIOS */}
-          <Route path="relatorios/darf" element={<Darf />} />
+            {/* RELATÓRIOS */}
+            <Route path="relatorios/darf" element={<Darf />} />
 
-          {/* CADASTROS */}
-          <Route path="empresas" element={<Empresas />} />
-          <Route path="empenhos" element={<Empenhos />} />
-          <Route path="planejamentos" element={<Planejamentos />} />
-          <Route path="regras-imposto" element={<RegrasImpostos />} />
+            {/* CADASTROS */}
+            <Route path="empresas" element={<Empresas />} />
+            <Route path="empenhos" element={<Empenhos />} />
+            <Route path="planejamentos" element={<Planejamentos />} />
+            <Route path="regras-imposto" element={<RegrasImpostos />} />
 
-          {/* ADMINISTRAÇÃO (role ADMIN) */}
-          <Route path="usuarios" element={<Usuarios />} />
+            {/* ADMINISTRAÇÃO (role ADMIN) */}
+            <Route path="usuarios" element={<Usuarios />} />
 
-          {/* Catálogo de componentes (dev only) */}
-          <Route path="_catalogo" element={<V2Placeholder title="Catálogo" />} />
+            {/* Catálogo de componentes (dev only) */}
+            <Route path="_catalogo" element={<V2Placeholder title="Catálogo" />} />
 
-          {/* Fallback 404 da v2 */}
-          <Route path="*" element={<NotFoundV2 />} />
-        </Route>
-      </Routes>
+            {/* Fallback 404 da v2 */}
+            <Route path="*" element={<NotFoundV2 />} />
+          </Route>
+        </Routes>
+      </div>
     </ThemeProvider>
   );
 }

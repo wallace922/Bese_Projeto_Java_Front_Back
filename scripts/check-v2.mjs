@@ -8,6 +8,8 @@
  * 3. Imports relativos de src/pages/** ou src/components/**
  *    (exceto PrivateRoute/AdminRoute e os helpers fiscais congelados de NpItemEditor,
  *    explicitamente importados pela v2 conforme PLANO_UI_V2.md §5.4)
+ * 4. Raiz da v2: V2App deve importar ui-v2.css e renderizar dentro de .ui-v2
+ *    (sem isso os tokens --ui-* e o ThemeProvider não funcionam)
  *
  * Execução: node scripts/check-v2.mjs
  * Saída: exit 0 se limpo, exit 1 se houver violações
@@ -137,6 +139,29 @@ function checkForbiddenImports(content, filePath) {
   }
 }
 
+// ── Raiz da v2 (tokens/tema) ────────────────────────────────────────────────
+
+function checkV2Root() {
+  const v2App = join(SRC_V2, 'V2App.tsx');
+  const content = readFileSync(v2App, 'utf8');
+
+  if (!/import\s+['"]\.\/styles\/ui-v2\.css['"]/.test(content)) {
+    VIOLATIONS.push({
+      file: v2App.replace(ROOT, '.'),
+      rule: 'V2App deve importar ./styles/ui-v2.css',
+      detail: 'os tokens --ui-* não são carregados sem esse import',
+    });
+  }
+
+  if (!/className="ui-v2"/.test(content)) {
+    VIOLATIONS.push({
+      file: v2App.replace(ROOT, '.'),
+      rule: 'V2App deve renderizar dentro de .ui-v2',
+      detail: 'os tokens e o ThemeProvider dependem da classe .ui-v2',
+    });
+  }
+}
+
 // ── Varredura de arquivos ───────────────────────────────────────────────────
 
 const ALLOWED_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css']);
@@ -169,6 +194,8 @@ function main() {
     checkLocalStoragePII(content, file);
     checkForbiddenImports(content, file);
   }
+
+  checkV2Root();
 
   if (VIOLATIONS.length > 0) {
     console.error(`\n❌ check:v2 falhou — ${VIOLATIONS.length} violação(ões) encontrada(s):\n`);
