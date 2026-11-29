@@ -1,0 +1,203 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Alert } from '../../components/Alert';
+import { Button } from '../../components/Button';
+import { DataTable } from '../../components/DataTable';
+import { EmptyState } from '../../components/EmptyState';
+import { PageHeader } from '../../components/PageHeader';
+import { Pagination } from '../../components/Pagination';
+import { useDrawerRoute } from '../../hooks/useDrawerRoute';
+import { useListPage } from '../../hooks/useListPage';
+import { useToast } from '../../../contexts/ToastContext';
+import { findNpByNumeroEAno, getAllNp } from '../../../services/api';
+import { formatCurrency, formatDate } from '../../../lib/utils';
+import type { PaymentNoteDto } from '../../../types';
+import NotaViewDrawer from './NotaViewDrawer';
+import PaymentStatusBadgeV2 from './PaymentStatusBadgeV2';
+
+/** Extrai o ano da data da NP (dd/MM/yyyy ou yyyy-MM-dd). */
+export function extractNpYear(data: string): number {
+  const partes = data.includes('/') ? data.split('/') : data.split('-');
+  const ano = data.includes('/') ? partes[partes.length - 1] : partes[0];
+  return parseInt(ano, 10);
+}
+
+/** Tela de Notas de Pagamento — lista e visualização (§8.4, T4.9). */
+export default function Notas() {
+  const { error: toastError } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filtro, setFiltro] = useState('');
+  const [numeroBusca, setNumeroBusca] = useState('');
+  const [anoBusca, setAnoBusca] = useState('');
+  const [buscando, setBuscando] = useState(false);
+
+  const fetchPage = useCallback(
+    async (page: number, size: number) => {
+      const result = await getAllNp(page, size);
+      if (!result.data) return result;
+      const termo = filtro.trim().toLowerCase();
+      const content = termo
+        ? result.data.content.filter(
+            (np) =>
+              String(np.numeroNp).includes(termo) ||
+              (np.empresa?.nome ?? '').toLowerCase().includes(termo)
+          )
+        : result.data.content;
+      return { data: { ...result.data, content }, errorMessage: null };
+    },
+    [filtro]
+  );
+
+  const {
+    data,
+    pageNumber,
+    totalPages,
+    totalElements,
+    loading,
+    error,
+    goToPage,
+    refresh,
+  } = useListPage<PaymentNoteDto>(fetchPage, 50);
+
+  const { record, isOpen, openVer, fechar } = useDrawerRoute<PaymentNoteDto>();
+
+  const abrirNota = useCallback(
+    async (numeroNp: number, ano: number) => {
+      setBuscando(true);
+      const result = await findNpByNumeroEAno(numeroNp, ano);
+      setBuscando(false);
+      if (result.data) {
+        openVer(result.data);
+      } else {
+        toastError(result.errorMessage ?? 'Nota não encontrada.');
+      }
+    },
+    [openVer, toastError]
+  );
+
+  // Deep link (D-13): /v2/notas?abrir=nº-ano
+  useEffect(() => {
+    const abrir = searchParams.get('abrir');
+    if (!abrir) return;
+    const [numero, ano] = abrir.split('-').map((parte) => parseInt(parte, 10));
+    if (numero && ano) {
+      void abrirNota(numero, ano);
+    }
+    setSearchParams({}, { replace: true });
+  }, [abrirNota, searchParams, setSearchParams]);
+
+  const handleBuscar = useCallback(
+    (event: React.FormEvent) => {
+      event.preventDefault();
+      const numero = parseInt(numeroBusca, 10);
+      const ano = parseInt(anoBusca, 10);
+      if (!numero || !ano) {
+        toastError('Informe Nº NP e Ano.');
+        return;
+      }
+      void abrirNota(numero, ano);
+    },
+    [abrirNota, anoBusca, numeroBusca, toastError]
+  );
+
+  const columns = [
+    { key: 'numeroNp', label: 'Nº NP', render: (row: PaymentNoteDto) => <span className="font-mono">{row.numeroNp}</span> },
+    { key: 'dataLiquidacao', label: 'Data Liq.', render: (row: PaymentNoteDto) => formatDate(row.dataLiquidacao) },
+    { key: 'empresa', label: 'Empresa', render: (row: PaymentNoteDto) => row.empresa?.nome ?? '—' },
+    {
+      key: 'valor',
+      label: 'Valor Total',
+      render: (row: PaymentNoteDto) =>
+        formatCurrency(row.value ?? row.items.reduce((soma, item) => soma + item.value, 0)),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (row: PaymentNoteDto) => (
+        <div className="space-y-0.5">
+          <PaymentStatusBadgeV2 status={row.status} />
+          {row.status === 'PAGA' && row.datePayment && (
+            <div className="text-xs text-ui-muted">pago em {formatDate(row.datePayment)}</div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'itens',
+      label: 'Itens',
+      render: (row: PaymentNoteDto) => `${row.items?.length ?? 0} item(s)`,
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Notas de Pagamento"
+        description="Consulta de notas, itens e tributação"
+        actions={<Button variant="secondary" onClick={refresh} disabled={loading}>Atualizar</Button>}
+      />
+
+      <form onSubmit={handleBuscar} className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-xs text-ui-muted">
+          Nº NP
+          <input
+            aria-label="Nº NP"
+            inputMode="numeric"
+            value={numeroBusca}
+            onChange={(e) => setNumeroBusca(e.target.value.replace(/\D/g, ''))}
+            placeholder="2024001"
+            className="px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-ui-muted">
+          Ano
+          <input
+            aria-label="Ano"
+            inputMode="numeric"
+            value={anoBusca}
+            onChange={(e) => setAnoBusca(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            placeholder="2024"
+            className="px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+          />
+        </label>
+        <Button type="submit" variant="primary" loading={buscando}>Buscar</Button>
+        <span className="pb-2 text-xs text-ui-muted">Busca exata pelo servidor (Nº + Ano).</span>
+      </form>
+
+      <input
+        type="text"
+        aria-label="Filtrar notas nesta página"
+        placeholder="Filtrar nesta página (nº NP ou empresa)..."
+        value={filtro}
+        onChange={(e) => setFiltro(e.target.value)}
+        className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+      />
+
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {!loading && data.length === 0 && (
+        <EmptyState
+          title="Nenhuma nota encontrada"
+          hint={error || 'Não há notas de pagamento cadastradas.'}
+        />
+      )}
+
+      {data.length > 0 && (
+        <>
+          <DataTable columns={columns} data={data} density="comfortable" onRowClick={openVer} />
+          <Pagination
+            pageNumber={pageNumber}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            onPageChange={goToPage}
+            loading={loading}
+          />
+        </>
+      )}
+
+      {isOpen && record && (
+        <NotaViewDrawer isOpen={isOpen} record={record} onClose={fechar} />
+      )}
+    </div>
+  );
+}

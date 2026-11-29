@@ -12,6 +12,7 @@ import Vinculos from './features/vinculos/Vinculos';
 import RegrasImpostos from './features/regras-imposto/RegrasImpostos';
 import Darf from './features/darf/Darf';
 import Usuarios from './features/usuarios/Usuarios';
+import Notas from './features/notas/Notas';
 
 /** Placeholder para telas da v2 ainda não implementadas (Fase 4). */
 const V2Placeholder = lazy(() =>
@@ -31,7 +32,9 @@ export default function V2App() {
           {/* OPERAÇÃO */}
           <Route path="vinculos" element={<Vinculos />} />
           <Route path="pendencias" element={<Pendencias />} />
-          <Route path="notas" element={<V2Placeholder title="Notas de Pagamento" />} />
+          <Route path="notas" element={<Notas />} />
+          {/* D-13: deep links da busca global (/v2/busca?abrir=nº-ano) */}
+          <Route path="busca" element={<Notas />} />
 
           {/* RELATÓRIOS */}
           <Route path="relatorios/darf" element={<Darf />} />
