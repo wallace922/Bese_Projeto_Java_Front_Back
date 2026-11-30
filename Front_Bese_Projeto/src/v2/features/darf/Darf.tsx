@@ -7,13 +7,8 @@ import type { PaymentNoteVinculacaoDto } from '../../../types';
 import { getPaymentEmpenhoByMesAno } from '../../../services/api';
 import { formatCurrency, formatCNPJ } from '../../../lib/utils';
 
-/** Retorna o último dia do mês para a data de pagamento DARF */
-function lastDayOfMonth(mes: number, ano: number): string {
-  const d = new Date(ano, mes, 0);
-  return `${String(d.getDate()).padStart(2, '0')}/${String(mes).padStart(2, '0')}`;
-}
-
-/** Componente para renderizar uma empresa dentro de um grupo DARF */
+/** Componente para renderizar uma empresa dentro de um grupo DARF.
+ * Cada empresa vira um "bloco" separado: linha vazia + borda dupla antes. */
 function EmpresaLinhas({
   emp,
   NUM_COLS,
@@ -22,6 +17,7 @@ function EmpresaLinhas({
   hasPis,
   hasRetAgr,
   hasDarfCol,
+  isFirst = false,
 }: {
   emp: any;
   NUM_COLS: number;
@@ -30,12 +26,23 @@ function EmpresaLinhas({
   hasPis: boolean;
   hasRetAgr: boolean;
   hasDarfCol: boolean;
+  isFirst?: boolean;
 }) {
   return (
     <>
-      <tr key={`emp-${emp.cnpj}`} className="bg-ui-surface-2 border-t border-ui-border">
-        <td colSpan={NUM_COLS} className="px-3 py-1">
-          <span className="text-ui-primary font-bold text-[11px] uppercase tracking-wide">{emp.nome}</span>
+      {!isFirst && (
+        <tr aria-hidden="true" className="bg-ui-bg">
+          <td colSpan={NUM_COLS} className="p-1.5 border-0" />
+        </tr>
+      )}
+      <tr key={`emp-${emp.cnpj}`} className={`${isFirst ? 'border-t' : 'border-t-2'} border-ui-border-strong bg-ui-surface-2`}>
+        <td colSpan={NUM_COLS} className="px-3 py-2.5">
+          <span
+            title={emp.nome}
+            className="inline-block max-w-[340px] truncate align-bottom text-ui-primary font-bold text-[12px] uppercase tracking-wide"
+          >
+            {emp.nome}
+          </span>
           <span className="text-ui-muted font-mono text-[11px] ml-2">{formatCNPJ(emp.cnpj)}</span>
         </td>
       </tr>
@@ -54,8 +61,8 @@ function EmpresaLinhas({
           {hasDarfCol && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'DARF' ? s + c.amount : s, 0))}</td>}
         </tr>
       ))}
-      <tr className="bg-ui-surface-2 border-t border-dashed border-ui-border">
-        <td colSpan={6} className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
+      <tr className="bg-ui-surface-2 border-t border-dashed border-ui-border-strong">
+        <td colSpan={6} className="px-3 py-2 text-[11px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBruto)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBaseCalculo)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalIr)}</td>
@@ -72,7 +79,8 @@ function EmpresaLinhas({
 /** Tela de DARF Mensal (§8.9, D-10). */
 function Darf() {
   const [mes, setMes] = useState('');
-  const [ano, setAno] = useState('');
+  // Ano vem por padrão como o ano corrente (ex.: 2026); o usuário pode trocar.
+  const [ano, setAno] = useState(() => String(new Date().getFullYear()));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<PaymentNoteVinculacaoDto[]>([]);
@@ -113,11 +121,6 @@ function Darf() {
 
   const mesNum = parseInt(mes, 10);
   const anoNum = parseInt(ano, 10);
-  const mesLabel = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-  ][(mesNum || 1) - 1];
-  const dataPag = mesNum && anoNum ? lastDayOfMonth(mesNum, anoNum) : '—';
 
   const temResultado = mesNum && anoNum;
 
@@ -224,16 +227,6 @@ function Darf() {
                 <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Soma dos Impostos</p>
                 <p className="text-ui-primary font-black text-xl">{formatCurrency(totalImpostos)}</p>
               </div>
-              <div className="text-center">
-                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Período</p>
-                <p className="text-ui-muted font-black text-2xl">
-                  {mesLabel?.substring(0, 3).toUpperCase()}/{String(anoNum).slice(2)}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Data de Pagamento</p>
-                <p className="text-ui-muted font-black text-xl">{dataPag}</p>
-              </div>
             </div>
           </div>
           <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-4">
@@ -250,7 +243,7 @@ function Darf() {
               ))}
             </div>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-6">
             {groups.map((g, gIdx) => {
               return (
                 <div key={`grupo-${gIdx}`} className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm overflow-hidden">
@@ -292,7 +285,7 @@ function Darf() {
                         </tr>
                       </thead>
                       <tbody>
-                        {g.empresas.map((emp) => (
+                        {g.empresas.map((emp, empIdx) => (
                           <EmpresaLinhas
                             key={emp.cnpj}
                             emp={emp}
@@ -302,6 +295,7 @@ function Darf() {
                             hasPis={hasPis}
                             hasRetAgr={hasRetAgr}
                             hasDarfCol={hasDarfCol}
+                            isFirst={empIdx === 0}
                           />
                         ))}
                         <tr className="bg-ui-surface-2 border-t-2 border-ui-primary/40">

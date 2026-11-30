@@ -38,12 +38,13 @@
 
   /* ── Camadas de UI (T-30): triplets puros (alpha via <alpha-value> no Tailwind
      ou rgb(var(--x) / <alpha>) nas regras CSS abaixo) ── */
-  --ui-sidebar-bg: 15 23 42;
-  --ui-sidebar-border: 30 41 59;
-  --ui-sidebar-text: 148 163 184;
+  /* Tema claro: sidebar claro (acompanha o tema, não fica escuro) */
+  --ui-sidebar-bg: 255 255 255;
+  --ui-sidebar-border: 226 232 240;
+  --ui-sidebar-text: 71 85 105;
   --ui-sidebar-active-bg: 37 99 235;
-  --ui-sidebar-active-text: 147 197 253;
-  --ui-sidebar-icon: 148 163 184;
+  --ui-sidebar-active-text: 29 78 216;
+  --ui-sidebar-icon: 100 116 139;
 
   --ui-topbar-bg: 248 250 252;
   --ui-topbar-border: 226 232 240;

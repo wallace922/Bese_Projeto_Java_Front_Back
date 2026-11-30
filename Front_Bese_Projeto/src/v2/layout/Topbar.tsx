@@ -1,21 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { GlobalSearch } from './GlobalSearch';
 import { UserMenu } from './UserMenu';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { Button } from '../components/Button';
 import { IconButton } from '../components/IconButton';
 import { useTheme } from '../theme/ThemeProvider';
 import { NAVIGATION } from '../navigation';
-
-const NEW_ITEMS = [
-  { label: 'Nova Nota de Pagamento', path: '/v2/notas' },
-  { label: 'Novo Vínculo', path: '/v2/vinculos' },
-  { label: 'Nova Empresa', path: '/v2/empresas' },
-  { label: 'Novo Empenho', path: '/v2/empenhos' },
-  { label: 'Novo Planejamento', path: '/v2/planejamentos' },
-  { label: 'Nova Regra de Imposto', path: '/v2/regras-imposto' },
-];
 
 /** Resolve o rótulo da rota atual a partir do menu declarativo. */
 function useCurrentLabel(pathname: string): string {
@@ -29,13 +18,11 @@ function useCurrentLabel(pathname: string): string {
   return 'Página';
 }
 
-/** Topbar com toggle de sidebar, breadcrumbs, busca global, "+ Novo", tema e UserMenu. */
+/** Topbar com toggle de sidebar, breadcrumbs, busca global, tema e UserMenu.
+ * (Sem "+ Novo" global: cada tela tem sua própria ação primária contextual.) */
 export function Topbar() {
   const { theme, toggleTheme } = useTheme();
-  const [newMenuOpen, setNewMenuOpen] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
-  const newMenuRef = useRef<HTMLDivElement>(null);
 
   const currentLabel = useCurrentLabel(location.pathname);
   const breadcrumbItems = [
@@ -44,28 +31,6 @@ export function Topbar() {
       ? [{ label: currentLabel }]
       : []),
   ];
-
-  // Fecha o menu "+ Novo" ao clicar fora
-  useEffect(() => {
-    if (!newMenuOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
-        setNewMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [newMenuOpen]);
-
-  // Fecha o menu ao trocar de rota
-  useEffect(() => {
-    setNewMenuOpen(false);
-  }, [location.pathname]);
-
-  const handleNovo = (path: string) => {
-    setNewMenuOpen(false);
-    navigate(path);
-  };
 
   return (
     <header className="ui-layer-topbar sticky top-0 z-40">
@@ -87,36 +52,6 @@ export function Topbar() {
         {/* Busca global */}
         <div className="hidden md:flex flex-1 max-w-lg mx-4 justify-center">
           <GlobalSearch />
-        </div>
-
-        {/* Botão "+ Novo" */}
-        <div className="relative" ref={newMenuRef}>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setNewMenuOpen((p) => !p)}
-            aria-expanded={newMenuOpen}
-            aria-haspopup="menu"
-          >
-            + Novo
-          </Button>
-          {newMenuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 mt-2 w-56 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50 py-1"
-            >
-              {NEW_ITEMS.map((item) => (
-                <button
-                  key={item.path}
-                  role="menuitem"
-                  onClick={() => handleNovo(item.path)}
-                  className="w-full text-left px-4 py-2 text-sm text-ui-text hover:bg-ui-surface-2 transition-colors"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Tema */}

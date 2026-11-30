@@ -277,15 +277,28 @@ export function Sidebar() {
         <div className="flex flex-col h-full">
           {/* Logo / marca */}
           <div className={`p-4 border-b border-ui-sidebar-border ${
-            mode === 'expanded' ? 'flex items-center gap-2' : 'flex justify-center'
+            mode === 'expanded' ? 'flex items-center gap-2.5' : 'flex justify-center'
           }`}>
             {mode === 'expanded' ? (
               <>
-                <span className="text-lg font-bold leading-none tracking-tight text-ui-sidebar-active-text">BESE</span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ui-sidebar-text">Tesouraria v2</span>
+                <img
+                  src="/brasao.png"
+                  alt="Brasão da Seção de Tesouraria"
+                  className="h-9 w-9 shrink-0 object-contain"
+                />
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[15px] font-bold tracking-tight text-ui-sidebar-active-text">BESE</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ui-sidebar-text">
+                    Tesouraria v2
+                  </span>
+                </div>
               </>
             ) : (
-              <span className="text-lg font-bold leading-none tracking-tight text-ui-sidebar-active-text">B</span>
+              <img
+                src="/brasao.png"
+                alt="Brasão da Seção de Tesouraria"
+                className="h-8 w-8 object-contain"
+              />
             )}
           </div>
 

@@ -123,6 +123,7 @@ export default function Empresas() {
             data={data}
             density="comfortable"
             onRowClick={handleVer}
+            className="w-fit max-w-full"
           />
           <Pagination
             pageNumber={pageNumber}

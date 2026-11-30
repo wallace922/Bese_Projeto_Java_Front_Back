@@ -148,6 +148,7 @@ export default function Planejamentos() {
             data={data}
             density="comfortable"
             onRowClick={handleVer}
+            className="w-fit max-w-full"
           />
           <Pagination
             pageNumber={pageNumber}
