@@ -96,10 +96,25 @@ export default function Empenhos() {
         </div>
       )}
 
-      {!loading && data.length === 0 && (
+      {!loading && error && (
+        <div className="rounded-ui-lg border border-ui-danger bg-ui-danger-soft p-5 text-center shadow-ui-sm">
+          <p className="text-[15px] font-bold text-ui-danger">
+            Erro ao carregar empenhos
+          </p>
+          <p className="mt-1 text-[13px] text-ui-danger">{error}</p>
+          <button
+            onClick={refresh}
+            className="mt-3 rounded-ui-md border border-ui-danger px-3.5 py-2 text-[13px] font-medium text-ui-danger transition-colors hover:bg-ui-danger/10"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {!loading && data.length === 0 && !error && (
         <EmptyState
           title="Nenhum empenho encontrado"
-          hint={error || 'Não há empenhos cadastrados.'}
+          hint='Não há empenhos cadastrados.'
           actionLabel="+ Novo empenho"
           onAction={handleNovo}
         />

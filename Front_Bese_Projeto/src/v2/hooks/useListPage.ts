@@ -20,16 +20,23 @@ export function useListPage<T>(
     async (page: number) => {
       setLoading(true);
       setError(null);
-      const result = await fetchPage(page, pageSize);
-      if (result.data) {
-        setData(result.data.content);
-        setPageNumber(result.data.pageNumber);
-        setTotalElements(result.data.totalElements);
-        setTotalPages(result.data.totalPages);
-      } else {
-        setError(result.errorMessage ?? 'Erro ao carregar lista.');
+      try {
+        const result = await fetchPage(page, pageSize);
+        if (result.data) {
+          setData(result.data.content);
+          setPageNumber(result.data.pageNumber);
+          setTotalElements(result.data.totalElements);
+          setTotalPages(result.data.totalPages);
+        } else {
+          setError(result.errorMessage ?? 'Erro ao carregar lista.');
+        }
+      } catch (e: any) {
+        setError(e?.response?.status === 429
+          ? 'Muitas tentativas. Aguarde um minuto.'
+          : 'Erro inesperado ao carregar a lista.');
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     },
     [fetchPage, pageSize]
   );
