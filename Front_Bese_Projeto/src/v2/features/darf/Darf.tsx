@@ -36,7 +36,7 @@ function EmpresaLinhas({
       <tr key={`emp-${emp.cnpj}`} className="bg-ui-surface-2 border-t border-ui-border">
         <td colSpan={NUM_COLS} className="px-3 py-1">
           <span className="text-ui-primary font-bold text-[11px] uppercase tracking-wide">{emp.nome}</span>
-          <span className="text-ui-muted font-mono text-[9px] ml-2">{formatCNPJ(emp.cnpj)}</span>
+          <span className="text-ui-muted font-mono text-[11px] ml-2">{formatCNPJ(emp.cnpj)}</span>
         </td>
       </tr>
       {emp.rows.map((row: any) => (
@@ -55,7 +55,7 @@ function EmpresaLinhas({
         </tr>
       ))}
       <tr className="bg-ui-surface-2 border-t border-dashed border-ui-border">
-        <td colSpan={6} className="px-3 py-1.5 text-[9px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
+        <td colSpan={6} className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBruto)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBaseCalculo)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalIr)}</td>
@@ -271,17 +271,17 @@ function Darf() {
                     <table className="w-full min-w-full border-collapse text-ui-text">
                       <thead className="border-b border-ui-border bg-ui-surface-2">
                         <tr className="border-b border-ui-border bg-ui-surface-2 sticky top-0 z-10">
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">CNPJ</th>
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">Beneficiário</th>
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">Nº NP</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Valor Bruto</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Valor Item</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">IR</th>
-                          {hasCsll && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">CSLL</th>}
-                          {hasCofins && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">COFINS</th>}
-                          {hasPis && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">PIS/PASEP</th>}
-                          {hasRetAgr && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Ret. Agr.</th>}
-                          {hasDarfCol && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">DARF</th>}
+                          <th className="px-3 py-2 text-left text-[11px] uppercase tracking-wider font-bold text-ui-muted">CNPJ</th>
+                          <th className="px-3 py-2 text-left text-[11px] uppercase tracking-wider font-bold text-ui-muted">Beneficiário</th>
+                          <th className="px-3 py-2 text-left text-[11px] uppercase tracking-wider font-bold text-ui-muted">Nº NP</th>
+                          <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Valor Bruto</th>
+                          <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Valor Item</th>
+                          <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">IR</th>
+                          {hasCsll && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">CSLL</th>}
+                          {hasCofins && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">COFINS</th>}
+                          {hasPis && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">PIS/PASEP</th>}
+                          {hasRetAgr && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Ret. Agr.</th>}
+                          {hasDarfCol && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">DARF</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -298,7 +298,7 @@ function Darf() {
                           />
                         ))}
                         <tr className="bg-ui-surface-2 border-t-2 border-ui-primary/40">
-                          <td colSpan={NUM_COLS} className="px-3 py-2 text-[9px] uppercase tracking-wider text-ui-primary font-black">Total Geral — Cód. {g.codigoReceita ?? '—'}</td>
+                          <td colSpan={NUM_COLS} className="px-3 py-2 text-[11px] uppercase tracking-wider text-ui-primary font-black">Total Geral — Cód. {g.codigoReceita ?? '—'}</td>
                           <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs font-mono">{formatCurrency(g.totalBruto)}</td>
                           <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs font-mono">{formatCurrency(g.totalBaseCalculo)}</td>
                           <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalIr, 0))}</td>

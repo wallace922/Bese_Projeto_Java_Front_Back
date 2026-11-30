@@ -92,7 +92,7 @@ export default function Empresas() {
       {/* Lista */}
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
@@ -124,7 +124,7 @@ export default function Empresas() {
       )}
 
       {/* Drawer de novo/editar/ver */}
-      {isOpen && record && (
+      {isOpen && (
         <EmpresaDrawer
           isOpen={isOpen}
           mode={mode as 'novo' | 'editar' | 'ver'}

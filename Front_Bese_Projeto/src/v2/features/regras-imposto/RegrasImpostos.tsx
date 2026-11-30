@@ -128,7 +128,7 @@ export default function RegrasImpostos() {
         </>
       )}
 
-      {isOpen && record && (
+      {isOpen && (
         <RegraImpostoDrawer
           isOpen={isOpen}
           mode={mode as 'novo' | 'editar'}

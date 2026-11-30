@@ -247,7 +247,6 @@ export default function Usuarios() {
             columns={columns}
             data={exibidos}
             density="comfortable"
-            onRowClick={handleEditar}
           />
           {!usuarioBuscado && (
             <Pagination

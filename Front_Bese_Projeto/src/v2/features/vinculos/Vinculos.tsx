@@ -7,20 +7,21 @@ import { EmptyState } from '../../components/EmptyState';
 import { IconButton } from '../../components/IconButton';
 import { Badge } from '../../components/Badge';
 import { Alert } from '../../components/Alert';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { VinculoDrawer } from './VinculoDrawer';
 import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
-import { getAllPaymentEmpenhos } from '../../../services/api';
+import { getAllPaymentEmpenhos, deletePaymentEmpenho } from '../../../services/api';
 import { formatCurrency } from '../../../lib/utils';
 
 /** Status badge com cor semântica. */
 function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
+  const variants: Record<string, 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info'> = {
     PAGA: 'success',
     A_PAGAR: 'warning',
     CANCELADA: 'danger',
   };
   const variant = variants[status] ?? 'default';
-  return <Badge variant={variant as any}>{status}</Badge>;
+  return <Badge variant={variant}>{status}</Badge>;
 }
 
 /** Ícone de ação (editar/excluir) com aria-label. */
@@ -124,14 +125,23 @@ export default function Vinculos() {
     setDrawerOpen(true);
   };
 
-  const handleExcluir = async (row: PaymentNoteEmpenhoBasicDto) => {
-    const np = row.paymentNoteBasicDto?.numeroNp ?? row.id ?? '';
-    if (!window.confirm(`Confirmar exclusão do vínculo NP ${np}?`)) return;
-    try {
-      // A exclusão de vínculo é administrativa; se não houver endpoint, avisa.
-      setError('Exclusão de vínculo será implementada na próxima etapa.');
-    } catch (e) {
-      setError('Erro ao excluir vínculo.');
+  const [excluindo, setExcluindo] = useState<PaymentNoteEmpenhoBasicDto | null>(null);
+  const [excluindoLoading, setExcluindoLoading] = useState(false);
+
+  const handleExcluir = (row: PaymentNoteEmpenhoBasicDto) => {
+    setExcluindo(row);
+  };
+
+  const confirmarExclusao = async () => {
+    if (!excluindo?.id) return;
+    setExcluindoLoading(true);
+    const result = await deletePaymentEmpenho(excluindo.id);
+    setExcluindoLoading(false);
+    setExcluindo(null);
+    if (result.status === 200 || result.status === 204) {
+      loadPage(pageNumber);
+    } else {
+      setError(result.errorMessage ?? 'Erro ao excluir vínculo.');
     }
   };
 
@@ -263,7 +273,7 @@ export default function Vinculos() {
             pageNumber={pageNumber}
             totalPages={totalPages}
             totalElements={totalElements}
-            onPageChange={setPageNumber}
+            onPageChange={loadPage}
             loading={loading}
           />
         </>
@@ -281,6 +291,16 @@ export default function Vinculos() {
           onSuccess={handleSucesso}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={excluindo !== null}
+        onClose={() => setExcluindo(null)}
+        onConfirm={() => void confirmarExclusao()}
+        title="Excluir vínculo"
+        message={`Deseja realmente excluir o vínculo NP ${excluindo?.paymentNoteBasicDto?.numeroNp ?? excluindo?.id ?? ''}? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        loading={excluindoLoading}
+      />
     </div>
   );
 }

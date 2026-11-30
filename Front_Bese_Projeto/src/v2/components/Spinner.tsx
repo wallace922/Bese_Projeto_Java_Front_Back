@@ -7,7 +7,7 @@ export function Spinner({ className = '', size = 'md', ariaLabel = 'Carregando' 
       aria-label={ariaLabel}
       className={`flex items-center justify-center ${className}`}
     >
-      <div className={`animate-spin rounded-full border-b-2 border-blue-600 ${sizes[size]}`} />
+      <div className={`animate-spin rounded-full border-b-2 border-ui-primary ${sizes[size]}`} />
     </div>
   );
 }

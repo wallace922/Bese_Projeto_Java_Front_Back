@@ -112,7 +112,7 @@ describe('Empresas', () => {
       fireEvent.click(screen.getByText(/^\+ Novo$/));
     });
 
-    expect(screen.getByText(/nova empresa/i)).not.toBeNull();
+    expect(screen.getAllByText(/nova empresa/i).length).toBeGreaterThan(0);
   });
 
   it('filtra empresas por nome na página', async () => {

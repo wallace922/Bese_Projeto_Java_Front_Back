@@ -144,7 +144,7 @@ export default function Planejamentos() {
         </>
       )}
 
-      {isOpen && record && (
+      {isOpen && (
         <PlanejamentoDrawer
           isOpen={isOpen}
           mode={mode as 'novo' | 'editar' | 'ver'}

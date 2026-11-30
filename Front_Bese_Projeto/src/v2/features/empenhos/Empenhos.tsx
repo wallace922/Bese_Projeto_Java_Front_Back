@@ -149,7 +149,7 @@ export default function Empenhos() {
         </>
       )}
 
-      {isOpen && record && (
+      {isOpen && (
         <EmpenhoDrawer
           isOpen={isOpen}
           mode={mode as 'novo' | 'editar' | 'ver'}

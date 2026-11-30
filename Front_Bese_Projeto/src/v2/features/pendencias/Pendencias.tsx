@@ -113,8 +113,16 @@ export default function Pendencias() {
     {
       key: 'acao',
       label: 'Ação',
-      render: (_row: PaymentNoteEmpenhoBasicDto) => (
-        <Button variant="ghost" size="sm" className="text-[13px]">
+      render: (row: PaymentNoteEmpenhoBasicDto) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-[13px]"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleAssociarPF(row);
+          }}
+        >
           Associar PF
         </Button>
       ),
@@ -128,11 +136,6 @@ export default function Pendencias() {
       <PageHeader
         title="Pendências de PF (PFNR)"
         description="Vínculos sem Planejamento Financeiro associado — associar um Planejamento para regularizar"
-        actions={
-          <Button variant="primary" disabled={loading || data.length === 0}>
-            Associar PF selecionado
-          </Button>
-        }
       />
 
       {loading && (
@@ -164,7 +167,7 @@ export default function Pendencias() {
             pageNumber={pageNumber}
             totalPages={totalPages}
             totalElements={totalElements}
-            onPageChange={setPageNumber}
+            onPageChange={loadPage}
             loading={loading}
           />
         </>
