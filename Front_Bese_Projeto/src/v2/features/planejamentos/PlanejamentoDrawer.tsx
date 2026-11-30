@@ -13,6 +13,8 @@ export interface PlanejamentoDrawerProps {
   record: FinancialPlanningDto | null;
   onClose: () => void;
   onSuccess: () => void;
+  /** No modo "ver", mostra botão que abre o modo edição. */
+  onEditar?: () => void;
 }
 
 /** Drawer de Planejamento Financeiro — novo/editar/ver (§8.7). */
@@ -22,6 +24,7 @@ export function PlanejamentoDrawer({
   record,
   onClose,
   onSuccess,
+  onEditar,
 }: PlanejamentoDrawerProps) {
   const [numero, setNumero] = useState(record?.numero?.toString() ?? '');
   const [data, setData] = useState(record?.data ?? '');
@@ -70,27 +73,24 @@ export function PlanejamentoDrawer({
     setLoading(true);
     setError(null);
 
-    try {
-      const dto: FinancialPlanningDto = {
-        numero: numeroNum,
-        data,
-        vinculation: vincNum,
-        origin: origNum,
-      };
+    const dto: FinancialPlanningDto = {
+      numero: numeroNum,
+      data,
+      vinculation: vincNum,
+      origin: origNum,
+    };
 
-      if (modoEdicao && record) {
-        await updateFinancialPlanning({ ...dto, id: record.id });
-      } else {
-        await saveFinancialPlanning(dto);
-      }
+    const result = modoEdicao && record
+      ? await updateFinancialPlanning({ ...dto, id: record.id })
+      : await saveFinancialPlanning(dto);
+
+    setLoading(false);
+
+    if (result.data) {
       onSuccess();
       onClose();
-    } catch (e: any) {
-      setError(e?.response?.status === 429
-        ? 'Muitas tentativas. Aguarde um minuto.'
-        : 'Erro ao salvar planejamento.');
-    } finally {
-      setLoading(false);
+    } else {
+      setError(result.errorMessage ?? 'Erro ao salvar planejamento.');
     }
   }, [numero, data, vinculacao, origem, modoEdicao, record, onSuccess, onClose]);
 
@@ -166,6 +166,17 @@ export function PlanejamentoDrawer({
             <span className="text-[11px] uppercase tracking-wider text-ui-muted">Origem</span>
             <span className="font-mono text-ui-text">{record.origin}</span>
           </div>
+        </div>
+      )}
+
+      {modoVisualizacao && onEditar && (
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={onClose}>
+            Fechar
+          </Button>
+          <Button variant="primary" onClick={onEditar}>
+            Editar
+          </Button>
         </div>
       )}
 

@@ -15,6 +15,8 @@ export interface EmpresaDrawerProps {
   record: EmpresaDto | null;
   onClose: () => void;
   onSuccess: () => void;
+  /** No modo "ver", mostra botão que abre o modo edição (como NotaViewDrawer). */
+  onEditar?: () => void;
 }
 
 /** Drawer de Empresa — novo/editar/ver (§8.5). */
@@ -24,6 +26,7 @@ export function EmpresaDrawer({
   record,
   onClose,
   onSuccess,
+  onEditar,
 }: EmpresaDrawerProps) {
   const [cnpj, setCnpj] = useState(record?.cnpj ?? '');
   const [nome, setNome] = useState(record?.nome ?? '');
@@ -48,21 +51,18 @@ export function EmpresaDrawer({
     setLoading(true);
     setError(null);
 
-    try {
-      if (modoEdicao && record) {
-        // D-09: aviso sobre alterar CNPJ (efeito no backend não renomeia efetivamente)
-        await updateEmpresa({ ...record, nome: nome.trim(), cnpj: cnpjDigitos });
-      } else {
-        await saveEmpresa({ cnpj: cnpjDigitos, nome: nome.trim() });
-      }
+    // D-09: aviso sobre alterar CNPJ (o backend resolve pela chave natural)
+    const result = modoEdicao && record
+      ? await updateEmpresa({ ...record, nome: nome.trim(), cnpj: cnpjDigitos })
+      : await saveEmpresa({ cnpj: cnpjDigitos, nome: nome.trim() });
+
+    setLoading(false);
+
+    if (result.data) {
       onSuccess();
       onClose();
-    } catch (e: any) {
-      setError(e?.response?.status === 429
-        ? 'Muitas tentativas. Aguarde um minuto.'
-        : 'Erro ao salvar empresa.');
-    } finally {
-      setLoading(false);
+    } else {
+      setError(result.errorMessage ?? 'Erro ao salvar empresa.');
     }
   }, [cnpj, nome, modoEdicao, record, onSuccess, onClose]);
 
@@ -126,6 +126,17 @@ export function EmpresaDrawer({
             <span className="text-[11px] uppercase tracking-wider text-ui-muted">Nome</span>
             <span className="text-ui-text">{record.nome}</span>
           </div>
+        </div>
+      )}
+
+      {modoVisualizacao && onEditar && (
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={onClose}>
+            Fechar
+          </Button>
+          <Button variant="primary" onClick={onEditar}>
+            Editar
+          </Button>
         </div>
       )}
 

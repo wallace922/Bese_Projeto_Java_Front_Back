@@ -13,6 +13,8 @@ export interface EmpenhoDrawerProps {
   record: EmpenhoDto | null;
   onClose: () => void;
   onSuccess: () => void;
+  /** No modo "ver", mostra botão que abre o modo edição. */
+  onEditar?: () => void;
 }
 
 /** Drawer de Empenho — novo/editar/ver (§8.6). */
@@ -22,6 +24,7 @@ export function EmpenhoDrawer({
   record,
   onClose,
   onSuccess,
+  onEditar,
 }: EmpenhoDrawerProps) {
   const [numero, setNumero] = useState(record?.numero?.toString() ?? '');
   const [ano, setAno] = useState(record?.ano?.toString() ?? '');
@@ -63,28 +66,25 @@ export function EmpenhoDrawer({
     setLoading(true);
     setError(null);
 
-    try {
-      const dto: EmpenhoDto = {
-        numero: numeroNum,
-        ano: anoNum,
-        internalPlan: planoInterno.trim().toUpperCase(),
-        nature: naturezaNum,
-        fontDeOrigin: fonteOrigem ? parseInt(fonteOrigem, 10) : undefined,
-      };
+    const dto: EmpenhoDto = {
+      numero: numeroNum,
+      ano: anoNum,
+      internalPlan: planoInterno.trim().toUpperCase(),
+      nature: naturezaNum,
+      fontDeOrigin: fonteOrigem ? parseInt(fonteOrigem, 10) : undefined,
+    };
 
-      if (modoEdicao && record) {
-        await updateEmpenho({ ...dto, id: record.id });
-      } else {
-        await saveEmpenho(dto);
-      }
+    const result = modoEdicao && record
+      ? await updateEmpenho({ ...dto, id: record.id })
+      : await saveEmpenho(dto);
+
+    setLoading(false);
+
+    if (result.data) {
       onSuccess();
       onClose();
-    } catch (e: any) {
-      setError(e?.response?.status === 429
-        ? 'Muitas tentativas. Aguarde um minuto.'
-        : 'Erro ao salvar empenho.');
-    } finally {
-      setLoading(false);
+    } else {
+      setError(result.errorMessage ?? 'Erro ao salvar empenho.');
     }
   }, [numero, ano, planoInterno, natureza, fonteOrigem, modoEdicao, record, onSuccess, onClose]);
 
@@ -162,12 +162,23 @@ export function EmpenhoDrawer({
             <span className="text-[11px] uppercase tracking-wider text-ui-muted">Natureza</span>
             <span className="font-mono text-ui-text">{record.nature}</span>
           </div>
-          {record.fontDeOrigin && (
+          {record.fontDeOrigin != null && (
             <div className="flex items-center gap-2">
               <span className="text-[11px] uppercase tracking-wider text-ui-muted">Fonte Origem</span>
               <span className="font-mono text-ui-text">{record.fontDeOrigin}</span>
             </div>
           )}
+        </div>
+      )}
+
+      {modoVisualizacao && onEditar && (
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={onClose}>
+            Fechar
+          </Button>
+          <Button variant="primary" onClick={onEditar}>
+            Editar
+          </Button>
         </div>
       )}
 

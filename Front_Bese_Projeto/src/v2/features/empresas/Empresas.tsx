@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
+import { ActionIcon, EditIcon } from '../../components/ActionIcon';
 import { EmpresaDrawer } from './EmpresaDrawer';
 import type { EmpresaDto } from '../../../types';
 import { getAllEmpresa, findEmpresaByCnpj } from '../../../services/api';
@@ -50,7 +51,7 @@ export default function Empresas() {
     refresh,
   } = useListPage<EmpresaDto>(fetchPage, 50);
 
-  const { mode, record, isOpen, openNovo, openVer, fechar } =
+  const { mode, record, isOpen, openNovo, openEditar, openVer, fechar } =
     useDrawerRoute<EmpresaDto>();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -107,6 +108,19 @@ export default function Empresas() {
       className: 'w-[190px] shrink-0 font-mono text-[14px]',
     },
     { key: 'nome', label: 'Nome', render: (row: EmpresaDto) => row.nome ?? '—' },
+    {
+      key: 'acoes',
+      label: 'Ações',
+      stickyRight: true,
+      render: (row: EmpresaDto) => (
+        <ActionIcon
+          label={`Editar empresa ${row.nome ?? row.cnpj}`}
+          onClick={() => openEditar(row)}
+          svg={EditIcon}
+        />
+      ),
+      className: 'w-[70px] shrink-0',
+    },
   ];
 
   return (
@@ -207,6 +221,7 @@ export default function Empresas() {
           record={record}
           onClose={fechar}
           onSuccess={refresh}
+          onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
     </div>

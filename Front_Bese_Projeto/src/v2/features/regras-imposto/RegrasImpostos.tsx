@@ -86,6 +86,15 @@ export default function RegrasImpostos() {
       render: (row: TaxRuleDto) => row.description,
     },
     {
+      key: 'impostos',
+      label: 'Impostos',
+      className: 'w-[140px] shrink-0',
+      render: (row: TaxRuleDto) =>
+        row.items && row.items.length > 0
+          ? row.items.map((it) => `${it.taxType} ${(it.rate * 100).toFixed(2)}%`).join(', ')
+          : '—',
+    },
+    {
       key: 'dataInicioVigencia',
       label: 'Início Vigência',
       className: 'w-[120px] shrink-0',

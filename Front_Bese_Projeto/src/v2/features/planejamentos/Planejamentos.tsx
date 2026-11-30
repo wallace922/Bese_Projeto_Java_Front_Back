@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
+import { ActionIcon, EditIcon } from '../../components/ActionIcon';
 import { PlanejamentoDrawer } from './PlanejamentoDrawer';
 import type { FinancialPlanningDto } from '../../../types';
 import { getAllFinancialPlanning, findFinancialPlanningByNumber } from '../../../services/api';
@@ -51,7 +52,7 @@ export default function Planejamentos() {
     refresh,
   } = useListPage<FinancialPlanningDto>(fetchPage, 50);
 
-  const { mode, record, isOpen, openNovo, openVer, fechar } =
+  const { mode, record, isOpen, openNovo, openEditar, openVer, fechar } =
     useDrawerRoute<FinancialPlanningDto>();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -131,6 +132,19 @@ export default function Planejamentos() {
       numeric: true,
       className: 'w-[100px] shrink-0 font-mono text-[14px]',
       render: (row: FinancialPlanningDto) => (row.origin != null ? String(row.origin) : '—'),
+    },
+    {
+      key: 'acoes',
+      label: 'Ações',
+      stickyRight: true,
+      render: (row: FinancialPlanningDto) => (
+        <ActionIcon
+          label={`Editar planejamento ${row.numero ?? ''}`}
+          onClick={() => openEditar(row)}
+          svg={EditIcon}
+        />
+      ),
+      className: 'w-[70px] shrink-0',
     },
   ];
 
@@ -243,6 +257,7 @@ export default function Planejamentos() {
           record={record}
           onClose={fechar}
           onSuccess={refresh}
+          onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
     </div>

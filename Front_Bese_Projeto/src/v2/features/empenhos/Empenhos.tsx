@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
+import { ActionIcon, EditIcon } from '../../components/ActionIcon';
 import { EmpenhoDrawer } from './EmpenhoDrawer';
 import type { EmpenhoDto } from '../../../types';
 import { getAllEmpenho, findEmpenhoByNumeroEAno } from '../../../services/api';
@@ -51,7 +52,7 @@ export default function Empenhos() {
     refresh,
   } = useListPage<EmpenhoDto>(fetchPage, 50);
 
-  const { mode, record, isOpen, openNovo, openVer, fechar } =
+  const { mode, record, isOpen, openNovo, openEditar, openVer, fechar } =
     useDrawerRoute<EmpenhoDto>();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -136,6 +137,19 @@ export default function Empenhos() {
       label: 'Fonte Origem',
       numeric: true,
       render: (row: EmpenhoDto) => (row.fontDeOrigin != null ? String(row.fontDeOrigin) : '—'),
+    },
+    {
+      key: 'acoes',
+      label: 'Ações',
+      stickyRight: true,
+      render: (row: EmpenhoDto) => (
+        <ActionIcon
+          label={`Editar empenho ${row.numero ?? ''}/${row.ano ?? ''}`}
+          onClick={() => openEditar(row)}
+          svg={EditIcon}
+        />
+      ),
+      className: 'w-[70px] shrink-0',
     },
   ];
 
@@ -248,6 +262,7 @@ export default function Empenhos() {
           record={record}
           onClose={fechar}
           onSuccess={refresh}
+          onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
     </div>

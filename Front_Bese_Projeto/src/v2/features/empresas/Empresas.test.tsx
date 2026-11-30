@@ -115,6 +115,93 @@ describe('Empresas', () => {
     expect(screen.getAllByText(/nova empresa/i).length).toBeGreaterThan(0);
   });
 
+  it('botão Editar na linha abre drawer em modo edição e salva via updateEmpresa', async () => {
+    vi.mocked(api.getAllEmpresa).mockResolvedValue({
+      data: {
+        content: [empresaMock],
+        pageNumber: 0,
+        pageSize: 50,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+    vi.mocked(api.updateEmpresa).mockResolvedValue({
+      data: { ...empresaMock, nome: 'Empresa Editada LTDA' },
+      status: 202,
+      errorMessage: null,
+    } as any);
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/v2/empresas']}>
+          <Empresas />
+        </MemoryRouter>
+      );
+    });
+
+    // Coluna AÇÕES: botão de editar por linha
+    const btnEditar = await screen.findByRole('button', { name: /editar empresa empresa teste ltda/i });
+    act(() => {
+      fireEvent.click(btnEditar);
+    });
+
+    // Drawer abriu em modo edição
+    expect(await screen.findByText(/editar empresa/i)).toBeInTheDocument();
+
+    const nomeInput = screen.getByLabelText(/nome razão social/i);
+    fireEvent.change(nomeInput, { target: { value: 'Empresa Editada LTDA' } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
+    });
+
+    await waitFor(() => expect(api.updateEmpresa).toHaveBeenCalledTimes(1));
+    expect(api.updateEmpresa).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, nome: 'Empresa Editada LTDA', cnpj: '11222333000145' })
+    );
+  });
+
+  it('no modo ver, botão Editar troca para o modo edição', async () => {
+    vi.mocked(api.getAllEmpresa).mockResolvedValue({
+      data: {
+        content: [empresaMock],
+        pageNumber: 0,
+        pageSize: 50,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/v2/empresas']}>
+          <Empresas />
+        </MemoryRouter>
+      );
+    });
+
+    // Clica na linha → modo ver
+    await waitFor(() => expect(screen.getByText('Empresa Teste LTDA')).toBeInTheDocument());
+    act(() => {
+      fireEvent.click(screen.getByText('Empresa Teste LTDA'));
+    });
+
+    expect(await screen.findByText(/visualizar empresa/i)).toBeInTheDocument();
+
+    // Botão Editar dentro do modo ver abre o formulário
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^editar$/i }));
+    });
+    expect(await screen.findByText(/editar empresa/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /salvar alterações/i })).toBeInTheDocument();
+  });
+
   it('filtra empresas por nome na página', async () => {
     vi.mocked(api.getAllEmpresa).mockResolvedValue({
       data: {
