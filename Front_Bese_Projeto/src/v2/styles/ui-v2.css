@@ -283,6 +283,15 @@ html[data-ui-theme='dark'] {
   flex-shrink: 0;
   color: rgb(var(--ui-sidebar-icon));
 }
+
+/* Ícone de ação (tabelas, botões) — SVG inline precisa de tamanho explícito,
+   senão o viewBox sozinho não define a caixa e o ícone não aparece. */
+.ui-v2 .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
 .ui-v2 .ui-sidebar-item-active .ui-sidebar-icon {
   color: rgb(var(--ui-sidebar-active-text));
 }

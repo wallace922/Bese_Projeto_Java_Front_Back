@@ -85,6 +85,40 @@ describe('Vinculos', () => {
     expect(screen.getByText('10/2025')).not.toBeNull();
   });
 
+  it('coluna AÇÕES renderiza botões com ícone visível (svg com tamanho)', async () => {
+    // Regressão: os <svg> de ação não tinham classe de tamanho e a célula
+    // parecia vazia no navegador. O botão precisa existir e o svg ter .ui-icon.
+    vi.mocked(api.getAllPaymentEmpenhos).mockResolvedValue({
+      data: {
+        content: [vinculoMock],
+        pageNumber: 0,
+        pageSize: 50,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/v2/vinculos']}>
+        <Vinculos />
+      </MemoryRouter>
+    );
+
+    const editar = await screen.findByRole('button', { name: /editar vínculo/i });
+    const excluir = screen.getByRole('button', { name: /excluir vínculo/i });
+
+    // Cada botão deve conter um svg com a classe de tamanho definida no CSS
+    expect(editar.querySelector('svg.ui-icon')).not.toBeNull();
+    expect(excluir.querySelector('svg.ui-icon')).not.toBeNull();
+
+    // A célula sticky de ações deve estar na última coluna da linha
+    const celulaAcoes = editar.closest('td');
+    expect(celulaAcoes?.className).toContain('sticky');
+  });
+
   it('exibe EmptyState quando não há vínculos', async () => {
     vi.mocked(api.getAllPaymentEmpenhos).mockResolvedValue({
       data: {

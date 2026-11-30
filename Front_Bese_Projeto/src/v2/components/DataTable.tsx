@@ -39,6 +39,11 @@ export function DataTable<T>({
   const rowDensity = density === 'compact' ? 'text-[13px]' : 'text-[15px]';
   const cellPadding = density === 'compact' ? 'px-3 py-2.5' : 'px-4 py-3.5';
 
+  // Colunas sticky à direita ficam em right-0; se há coluna extra de "selecionar
+  // linha" (chevron, w-8) no fim, as colunas sticky deslocam para right-8 para
+  // não ficarem encobertas pela célula do chevron (mesmo z-index, ordem do DOM).
+  const stickyRightPos = onRowClick ? 'right-8' : 'right-0';
+
   const handleRowClick = useCallback(
     (row: T) => {
       if (onRowClick) onRowClick(row);
@@ -108,7 +113,7 @@ export function DataTable<T>({
                     col.numeric ? 'text-right' : ''
                   } ${
                     col.stickyRight
-                      ? 'sticky right-0 z-10 bg-ui-surface-2 border-l border-ui-border'
+                      ? `sticky ${stickyRightPos} z-10 bg-ui-surface-2 border-l border-ui-border`
                       : ''
                   } ${col.className || ''}`}
                 >
@@ -151,7 +156,7 @@ export function DataTable<T>({
                           isNumeric ? 'ui-table-cell-numeric font-mono' : ''
                         } ${
                           col.stickyRight
-                            ? 'sticky right-0 z-10 bg-ui-surface border-l border-ui-border'
+                            ? `sticky ${stickyRightPos} z-10 bg-ui-surface border-l border-ui-border`
                             : ''
                         } ${col.className || ''}`}
                       >

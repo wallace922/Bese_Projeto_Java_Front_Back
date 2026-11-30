@@ -68,6 +68,22 @@ describe('Usuários', () => {
     expect(screen.getAllByText('ADMIN').length).toBeGreaterThan(0);
   });
 
+  it('coluna AÇÕES renderiza botões com ícone visível (svg com tamanho)', async () => {
+    // Regressão: os <svg> de ação não tinham classe de tamanho e a célula
+    // parecia vazia no navegador. O botão precisa existir e o svg ter .ui-icon.
+    renderPage();
+
+    const editar = await screen.findAllByRole('button', { name: /editar usuário/i });
+    const excluir = screen.getAllByRole('button', { name: /^excluir$/i });
+    expect(editar.length).toBe(2);
+    expect(excluir.length).toBe(2);
+
+    for (const btn of [...editar, ...excluir]) {
+      expect(btn.querySelector('svg.ui-icon')).not.toBeNull();
+      expect(btn.closest('td')?.className).toContain('sticky');
+    }
+  });
+
   it('busca usuário por CPF', async () => {
     vi.mocked(api.getUserByCpf).mockResolvedValue({
       data: usuarios[1],
