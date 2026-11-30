@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllPaymentEmpenhos } from '../../services/api';
-import { getPaymentEmpenhoSemPlanejamento } from '../../services/api';
+import { getPaymentEmpenhoSemPlanejamento, countNpByStatus, NP_STATUS_CHANGED_EVENT } from '../../services/api';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
 import { formatCurrency } from '../../lib/utils';
@@ -20,6 +20,7 @@ export default function InicioV2() {
   const navigate = useNavigate();
   const [totalVinculos, setTotalVinculos] = useState<number | null>(null);
   const [pfnrTotal, setPfnrTotal] = useState<number | null>(null);
+  const [aPagarTotal, setAPagarTotal] = useState<number | null>(null);
   const [ultimosVinculos, setUltimosVinculos] = useState<PaymentNoteEmpenhoDto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -45,11 +46,18 @@ export default function InicioV2() {
           setPfnrTotal(r2.data.totalElements ?? 0);
         }
 
-        // Requisição 3: últimos 5 vínculos
-        const r3 = await getAllPaymentEmpenhos(0, 5);
+        // Requisição 3: notas com status A_PAGAR (badge do menu + card)
+        const r3 = await countNpByStatus('A_PAGAR');
         reqCount++;
         if (!cancelado && r3.data) {
-          setUltimosVinculos(r3.data.content ?? []);
+          setAPagarTotal(r3.data.total);
+        }
+
+        // Requisição 4: últimos 5 vínculos
+        const r4 = await getAllPaymentEmpenhos(0, 5);
+        reqCount++;
+        if (!cancelado && r4.data) {
+          setUltimosVinculos(r4.data.content ?? []);
         }
 
         if (!cancelado) setCarregando(false);
@@ -64,7 +72,18 @@ export default function InicioV2() {
     }
 
     carregar();
-    return () => { cancelado = true; };
+
+    // Atualiza o card de A_PAGAR quando uma NP é criada/atualizada em outra tela
+    const onNpChanged = () => {
+      countNpByStatus('A_PAGAR').then((r) => {
+        if (!cancelado && r.data) setAPagarTotal(r.data.total);
+      });
+    };
+    window.addEventListener(NP_STATUS_CHANGED_EVENT, onNpChanged);
+    return () => {
+      cancelado = true;
+      window.removeEventListener(NP_STATUS_CHANGED_EVENT, onNpChanged);
+    };
   }, []);
 
   const atalhos = [
@@ -76,7 +95,7 @@ export default function InicioV2() {
   return (
     <div className="space-y-6">
       {/* Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 text-center">
           <p className="text-[11px] uppercase tracking-wider text-ui-muted">Total de Vínculos</p>
           <p className="text-3xl font-bold text-ui-text">
@@ -94,6 +113,24 @@ export default function InicioV2() {
             )}
           </div>
         </Card>
+        {/* Card destaque: notas A_PAGAR — clicável leva às Notas de Pagamento */}
+        <button
+          type="button"
+          onClick={() => navigate('/v2/notas')}
+          title="Ver Notas de Pagamento"
+          className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-5 text-center transition-colors hover:border-ui-warning hover:bg-ui-warning-soft/60 focus-visible:ring-2 focus-visible:ring-ui-ring"
+        >
+          <p className="text-[11px] uppercase tracking-wider text-ui-muted">Notas a Pagar (A_PAGAR)</p>
+          <div className="flex items-center justify-center gap-2">
+            <span className={`text-3xl font-bold ${aPagarTotal != null && aPagarTotal > 0 ? 'text-ui-warning' : 'text-ui-text'}`}>
+              {aPagarTotal === null ? (carregando ? '—' : '0') : aPagarTotal}
+            </span>
+            {aPagarTotal != null && aPagarTotal > 0 && (
+              <Badge variant="warning" className="text-[11px]">{aPagarTotal}</Badge>
+            )}
+          </div>
+          <p className="mt-1 text-[11px] text-ui-primary">Ir para Notas de Pagamento →</p>
+        </button>
         <Card className="p-5 text-center">
           <p className="text-[11px] uppercase tracking-wider text-ui-muted">Últimos Vínculos</p>
           <p className="text-3xl font-bold text-ui-text">

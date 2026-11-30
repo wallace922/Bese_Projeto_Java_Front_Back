@@ -275,6 +275,30 @@ export async function getAllNp(
   } catch (e) { return handleError(e); }
 }
 
+/** Resposta de GET /API/Np/count?status=... */
+export interface NpStatusCount {
+  status: string;
+  total: number;
+}
+
+/**
+ * GET /API/Np/count?status=A_PAGAR — contagem exata de notas por status
+ * (COUNT no banco). Usado pelo badge da sidebar e pelo card da tela Início.
+ */
+export async function countNpByStatus(
+  status: 'A_PAGAR' | 'PAGA' | 'CANCELADA'
+): Promise<ApiResult<NpStatusCount>> {
+  try {
+    const res = await api.get<NpStatusCount>('/API/Np/count', {
+      params: { status },
+    });
+    return { data: res.data, status: res.status, errorMessage: null };
+  } catch (e) { return handleError(e); }
+}
+
+/** Evento disparado quando uma NP é criada/atualizada — atualiza os badges de A_PAGAR. */
+export const NP_STATUS_CHANGED_EVENT = 'ui-v2:np-status-changed';
+
 /**
  * POST /API/Np
  * Cria uma nova PaymentNote com items[].

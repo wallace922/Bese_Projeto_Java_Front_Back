@@ -5,7 +5,7 @@ export interface NavItem {
   icon?: string;
   role?: 'ADMIN' | 'USER';
   group?: string;
-  badge?: 'pfnr';
+  badge?: 'pfnr' | 'a_pagar';
   children?: NavItem[];
 }
 
@@ -23,7 +23,7 @@ export const NAVIGATION: NavItem[] = [
     children: [
       { label: 'Vínculos', path: '/v2/vinculos', icon: 'Link' },
       { label: 'Pendências de PF (PFNR)', path: '/v2/pendencias', icon: 'AlertCircle', badge: 'pfnr' },
-      { label: 'Notas de Pagamento', path: '/v2/notas', icon: 'FileText' },
+      { label: 'Notas de Pagamento', path: '/v2/notas', icon: 'FileText', badge: 'a_pagar' },
     ],
   },
   {

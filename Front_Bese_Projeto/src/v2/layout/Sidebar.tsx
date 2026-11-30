@@ -4,7 +4,7 @@ import { Badge } from '../components/Badge';
 import { IconButton } from '../components/IconButton';
 import { NAVIGATION, type NavItem } from '../navigation';
 import { useAuth } from '../../contexts/AuthContext';
-import { getPaymentEmpenhoSemPlanejamento } from '../../services/api';
+import { getPaymentEmpenhoSemPlanejamento, countNpByStatus, NP_STATUS_CHANGED_EVENT } from '../../services/api';
 
 const SIDEBAR_KEY = 'ui-v2:sidebar';
 const BREAKPOINT_EXPANDED = 1280;
@@ -179,15 +179,31 @@ export function Sidebar() {
   const { user } = useAuth();
   const [mode, setMode] = useState<SidebarMode>(getInitialMode);
   const [pfnrTotal, setPfnrTotal] = useState<number | null>(null);
+  const [aPagarTotal, setAPagarTotal] = useState<number | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // Busca badge PFNR ao montar (§7.1: sem polling)
+  // Busca badges ao montar (§7.1: sem polling) — PFNR e notas A_PAGAR.
+  // Recarrega o contador de A_PAGAR quando uma NP é criada/atualizada
+  // (evento ui-v2:np-status-changed disparado pela tela de Notas).
   useEffect(() => {
-    getPaymentEmpenhoSemPlanejamento(0, 1).then((result) => {
-      if (result.data) {
-        setPfnrTotal(result.data.totalElements ?? 0);
-      }
-    });
+    const buscarPfnr = () => {
+      getPaymentEmpenhoSemPlanejamento(0, 1).then((result) => {
+        if (result.data) {
+          setPfnrTotal(result.data.totalElements ?? 0);
+        }
+      });
+    };
+    const buscarAPagar = () => {
+      countNpByStatus('A_PAGAR').then((result) => {
+        if (result.data) {
+          setAPagarTotal(result.data.total);
+        }
+      });
+    };
+    buscarPfnr();
+    buscarAPagar();
+    window.addEventListener(NP_STATUS_CHANGED_EVENT, buscarAPagar);
+    return () => window.removeEventListener(NP_STATUS_CHANGED_EVENT, buscarAPagar);
   }, []);
 
   useEffect(() => {
@@ -351,6 +367,11 @@ export function Sidebar() {
                       const pfnrBadge = child.badge === 'pfnr' && pfnrTotal != null && pfnrTotal > 0 ? (
                         <Badge variant="danger" className="ml-auto text-[10px]">{pfnrTotal}</Badge>
                       ) : null;
+                      const aPagarBadge = child.badge === 'a_pagar' && aPagarTotal != null && aPagarTotal > 0 ? (
+                        <Badge variant="warning" className="ml-auto text-[10px]">
+                          {aPagarTotal}
+                        </Badge>
+                      ) : null;
                       return (
                         <NavLink
                           key={child.path}
@@ -379,6 +400,7 @@ export function Sidebar() {
                             <>
                               <span className="truncate">{child.label}</span>
                               {pfnrBadge}
+                              {aPagarBadge}
                             </>
                           )}
                         </NavLink>

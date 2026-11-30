@@ -10,7 +10,7 @@ import { Pagination } from '../../components/Pagination';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { useListPage } from '../../hooks/useListPage';
 import { useToast } from '../../../contexts/ToastContext';
-import { findNpByNumeroEAno, getAllNp } from '../../../services/api';
+import { findNpByNumeroEAno, getAllNp, NP_STATUS_CHANGED_EVENT } from '../../../services/api';
 import { formatCurrency, formatDate } from '../../../lib/utils';
 import type { PaymentNoteDto } from '../../../types';
 import NotaViewDrawer from './NotaViewDrawer';
@@ -277,6 +277,8 @@ export default function Notas() {
           onClose={fechar}
           onSuccess={(saved, savedMode, vinculo) => {
             fechar();
+            // NP criada/atualizada pode mudar o status → atualiza badge A_PAGAR da sidebar
+            window.dispatchEvent(new Event(NP_STATUS_CHANGED_EVENT));
             if (savedMode === 'novo') {
               setSuccessNote(saved);
               setPendingVinculo(vinculo ?? null);

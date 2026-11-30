@@ -46,6 +46,14 @@ public class PaymentNoteService {
         return paymentNoteRepository.findAllByOrderByIdDesc(PageRequest.of(page, size));
     }
 
+    /**
+     * Conta notas por status com COUNT no banco (não carrega entidades).
+     * Usado pelo contador de notas A_PAGAR no menu/dashboard.
+     */
+    public long countByStatus(StatusPaymentNote status) {
+        return paymentNoteRepository.countByStatus(status);
+    }
+
     @Transactional
     public PaymentNote saveNp(PaymentNote paymentNote) {
         if (paymentNote.getDataLiquidacao() != null && paymentNoteRepository.existsByNumeroNpAndYear(

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.bese.tesouraria.entity.PaymentNote;
+import com.bese.tesouraria.enun.StatusPaymentNote;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -24,6 +25,9 @@ public interface PaymentNoteRepository extends JpaRepository<PaymentNote, Long>{
     boolean existsByNumeroNpAndYear(@Param("numero") Integer numero, @Param("ano") Integer ano);
 
     Page<PaymentNote> findAllByOrderByIdDesc(Pageable pageable);
+
+    /** Contagem direta no banco (COUNT) — não carrega entidades. Usada pelo badge de notas A_PAGAR. */
+    long countByStatus(StatusPaymentNote status);
 
     boolean existsByEmpresaId(Long empresaId);
 

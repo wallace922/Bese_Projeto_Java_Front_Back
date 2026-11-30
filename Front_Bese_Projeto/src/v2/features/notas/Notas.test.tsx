@@ -19,6 +19,8 @@ vi.mock('../../../services/api', () => ({
   findFinancialPlanningByNumber: vi.fn(),
   savePaymentEmpenho: vi.fn(),
   updatePaymentEmpenho: vi.fn(),
+  countNpByStatus: vi.fn(),
+  NP_STATUS_CHANGED_EVENT: 'ui-v2:np-status-changed',
 }));
 
 vi.mock('../../../contexts/ToastContext', () => ({

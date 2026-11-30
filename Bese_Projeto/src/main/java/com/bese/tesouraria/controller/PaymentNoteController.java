@@ -15,6 +15,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.bese.tesouraria.dto.PaymentNoteBasicDto;
+import com.bese.tesouraria.dto.PaymentNoteStatusCountDto;
+import com.bese.tesouraria.enun.StatusPaymentNote;
 import com.bese.tesouraria.service.PaymentNoteService;
 
 import org.slf4j.Logger;
@@ -90,6 +92,21 @@ public class PaymentNoteController {
 	public ResponseEntity<PaymentNoteBasicDto> findByNumeroNp(@Valid @PathVariable @NotNull Integer numero,
 			@Valid @PathVariable @NotNull Integer date) {
 		return ResponseEntity.status(200).body(mapper.toDto(service.findByNumeroNpForYear(numero, date)));
+	}
+
+	/**
+	 * GET /API/Np/count?status=A_PAGAR — retorna a quantidade exata de Notas de
+	 * Pagamento com o status informado (COUNT no banco, sem carregar entidades).
+	 * Usado pelo badge "Notas de Pagamento" no menu lateral e no card da tela Início.
+	 */
+	@GetMapping("/count")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	public ResponseEntity<PaymentNoteStatusCountDto> countByStatus(
+			@RequestParam @NotNull StatusPaymentNote status,
+			HttpServletRequest request) {
+		long total = service.countByStatus(status);
+		log.info("AUDIT_NP_COUNT | status={} | total={} | ip={}", status, total, request.getRemoteAddr());
+		return ResponseEntity.ok(new PaymentNoteStatusCountDto(status.name(), total));
 	}
 
 	@DeleteMapping("/{id}")
