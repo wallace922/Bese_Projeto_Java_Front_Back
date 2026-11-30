@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 /** Navegação por breadcrumbs. */
 export function Breadcrumbs({
   items,
@@ -12,11 +14,17 @@ export function Breadcrumbs({
       aria-label="Breadcrumbs"
     >
       {items.map((item, idx) => {
-        const isLast = idx === items.length - 1;
         return (
           <div key={idx} className="flex items-center gap-1">
-            {!isLast && <span className="text-ui-muted">›</span>}
-            {item.href || item.onClick ? (
+            {idx > 0 && <span className="text-ui-muted">›</span>}
+            {item.href ? (
+              <Link
+                to={item.href}
+                className="flex items-center gap-1 text-ui-primary hover:text-ui-primary-hover focus-visible:ring-2 focus-visible:ring-ui-ring"
+              >
+                {item.label}
+              </Link>
+            ) : item.onClick ? (
               <button
                 onClick={item.onClick}
                 className="flex items-center gap-1 text-ui-primary hover:text-ui-primary-hover focus-visible:ring-2 focus-visible:ring-ui-ring"

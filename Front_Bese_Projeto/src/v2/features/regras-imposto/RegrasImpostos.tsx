@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
 import { Button } from '../../components/Button';
@@ -25,6 +26,7 @@ export default function RegrasImpostos() {
   const [data, setData] = useState<TaxRuleDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [filtroEfd, setFiltroEfd] = useState<number | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -42,6 +44,20 @@ export default function RegrasImpostos() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Deep link da busca global: /v2/regras-imposto?efd=17019 → filtra por Cód. EFD
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const efd = searchParams.get('efd');
+    if (!efd) return;
+    const cod = parseInt(efd, 10);
+    setSearchParams({}, { replace: true });
+    if (cod) setFiltroEfd(cod);
+  }, [searchParams, setSearchParams]);
+
+  const dataExibida = filtroEfd
+    ? data.filter((r) => r.codEfd === filtroEfd)
+    : data;
 
   const { mode, record, isOpen, openNovo, openEditar, fechar } =
     useDrawerRoute<TaxRuleDto>();
@@ -102,26 +118,42 @@ export default function RegrasImpostos() {
         }
       />
 
+      {filtroEfd && (
+        <div className="flex items-center gap-2">
+          <Badge variant="primary">
+            Filtro: Cód. EFD {filtroEfd} ({dataExibida.length} regra(s))
+          </Badge>
+          <button
+            onClick={() => setFiltroEfd(null)}
+            className="text-[12px] text-ui-primary hover:text-ui-primary-hover underline underline-offset-2"
+          >
+            Limpar filtro
+          </button>
+        </div>
+      )}
+
       {loading && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && !error && (
+      {!loading && dataExibida.length === 0 && !error && (
         <EmptyState
-          title="Nenhuma regra de imposto encontrada"
-          hint="Não há regras de imposto cadastradas. Use o botão acima para criar uma nova regra."
-          actionLabel="+ Nova Regra"
-          onAction={handleNovo}
+          title={filtroEfd ? `Nenhuma regra com Cód. EFD ${filtroEfd}` : 'Nenhuma regra de imposto encontrada'}
+          hint={filtroEfd
+            ? 'Tente limpar o filtro ou buscar outro código.'
+            : 'Não há regras de imposto cadastradas. Use o botão acima para criar uma nova regra.'}
+          actionLabel={filtroEfd ? 'Limpar filtro' : '+ Nova Regra'}
+          onAction={filtroEfd ? () => setFiltroEfd(null) : handleNovo}
         />
       )}
 
-      {!loading && data.length > 0 && (
+      {!loading && dataExibida.length > 0 && (
         <>
           <DataTable
             columns={columns}
-            data={data}
+            data={dataExibida}
             density="comfortable"
             onRowClick={handleEditar}
           />

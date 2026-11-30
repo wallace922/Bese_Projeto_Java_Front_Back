@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
@@ -50,6 +51,16 @@ export default function Empresas() {
 
   const { mode, record, isOpen, openNovo, openVer, fechar } =
     useDrawerRoute<EmpresaDto>();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Deep link da busca global: /v2/empresas?busca=cnpj → pré-preenche o filtro
+  useEffect(() => {
+    const busca = searchParams.get('busca');
+    if (!busca) return;
+    setTermoBusca(busca);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpresaDto) => openVer(item), [openVer]);

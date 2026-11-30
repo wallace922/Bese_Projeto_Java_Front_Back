@@ -36,25 +36,26 @@
   --ui-danger-hover: 153 27 27;
   --ui-on-danger: 255 255 255;
 
-  /* ── Camadas de UI (T-30) ── */
+  /* ── Camadas de UI (T-30): triplets puros (alpha via <alpha-value> no Tailwind
+     ou rgb(var(--x) / <alpha>) nas regras CSS abaixo) ── */
   --ui-sidebar-bg: 15 23 42;
   --ui-sidebar-border: 30 41 59;
   --ui-sidebar-text: 148 163 184;
-  --ui-sidebar-active-bg: 37 99 235 / 12%;
+  --ui-sidebar-active-bg: 37 99 235;
   --ui-sidebar-active-text: 147 197 253;
   --ui-sidebar-icon: 148 163 184;
 
-  --ui-topbar-bg: 248 250 252 / 85%;
+  --ui-topbar-bg: 248 250 252;
   --ui-topbar-border: 226 232 240;
 
   --ui-input-bg: 255 255 255;
   --ui-input-border: 203 213 225;
   --ui-input-border-hover: 148 163 184;
-  --ui-input-focus-ring: 59 130 246 / 40%;
+  --ui-input-focus-ring: 59 130 246;
 
   --ui-table-header-bg: 241 245 249;
-  --ui-table-row-hover: 239 246 255 / 60%;
-  --ui-table-zebra: 248 250 252 / 50%;
+  --ui-table-row-hover: 239 246 255;
+  --ui-table-zebra: 248 250 252;
 
   color-scheme: light;
 }
@@ -90,25 +91,25 @@
   --ui-danger-hover: 254 202 202;
   --ui-on-danger: 15 23 42;
 
-  /* ── Camadas de UI (T-30) ── */
+  /* ── Camadas de UI (T-30): triplets puros ── */
   --ui-sidebar-bg: 15 23 42;
   --ui-sidebar-border: 30 41 59;
   --ui-sidebar-text: 148 163 184;
-  --ui-sidebar-active-bg: 37 99 235 / 15%;
+  --ui-sidebar-active-bg: 37 99 235;
   --ui-sidebar-active-text: 147 197 253;
   --ui-sidebar-icon: 148 163 184;
 
-  --ui-topbar-bg: 11 18 32 / 85%;
+  --ui-topbar-bg: 11 18 32;
   --ui-topbar-border: 39 52 73;
 
   --ui-input-bg: 17 24 39;
   --ui-input-border: 55 65 81;
   --ui-input-border-hover: 148 163 184;
-  --ui-input-focus-ring: 96 165 250 / 40%;
+  --ui-input-focus-ring: 96 165 250;
 
   --ui-table-header-bg: 30 41 59;
-  --ui-table-row-hover: 55 65 81 / 40%;
-  --ui-table-zebra: 15 23 42 / 25%;
+  --ui-table-row-hover: 55 65 81;
+  --ui-table-zebra: 15 23 42;
 
   color-scheme: dark;
 }
@@ -206,7 +207,7 @@ html[data-ui-theme='dark'] {
 }
 
 .ui-v2 .ui-layer-topbar {
-  background-color: rgb(var(--ui-topbar-bg));
+  background-color: rgb(var(--ui-topbar-bg) / 0.85);
   border-bottom: 1px solid rgb(var(--ui-topbar-border));
   backdrop-filter: blur(8px);
 }
@@ -234,7 +235,7 @@ html[data-ui-theme='dark'] {
 
 /* Tabela: zebra striping sutil */
 .ui-v2 .ui-table-zebra > tbody > tr:nth-child(even) {
-  background-color: rgb(var(--ui-table-zebra));
+  background-color: rgb(var(--ui-table-zebra) / 0.5);
 }
 
 /* Tabela: linha clicável com hover nítido */
@@ -242,7 +243,7 @@ html[data-ui-theme='dark'] {
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 .ui-v2 .ui-table-row-clickable:hover {
-  background-color: rgb(var(--ui-table-row-hover));
+  background-color: rgb(var(--ui-table-row-hover) / 0.6);
 }
 
 /* Inputs: destaque de foco claro */
@@ -257,7 +258,7 @@ html[data-ui-theme='dark'] {
 .ui-v2 .ui-input-field:focus-visible {
   outline: none;
   border-color: rgb(var(--ui-primary));
-  box-shadow: 0 0 0 3px rgb(var(--ui-input-focus-ring));
+  box-shadow: 0 0 0 3px rgb(var(--ui-input-focus-ring) / 0.4);
 }
 
 /* Badge: arredondado, sem texto maiúsculo agressivo */

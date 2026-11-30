@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
@@ -9,7 +10,7 @@ import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { PlanejamentoDrawer } from './PlanejamentoDrawer';
 import type { FinancialPlanningDto } from '../../../types';
-import { getAllFinancialPlanning } from '../../../services/api';
+import { getAllFinancialPlanning, findFinancialPlanningByNumber } from '../../../services/api';
 
 /** Tela de Planejamento Financeiro — padrão lista+drawer (§8.7). */
 export default function Planejamentos() {
@@ -51,6 +52,20 @@ export default function Planejamentos() {
 
   const { mode, record, isOpen, openNovo, openVer, fechar } =
     useDrawerRoute<FinancialPlanningDto>();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Deep link da busca global: /v2/planejamentos?abrir=numero-ano
+  useEffect(() => {
+    const abrir = searchParams.get('abrir');
+    if (!abrir) return;
+    const [numero, ano] = abrir.split('-').map((p) => parseInt(p, 10));
+    setSearchParams({}, { replace: true });
+    if (!numero || !ano) return;
+    void findFinancialPlanningByNumber(numero, ano).then((result) => {
+      if (result.data) openVer(result.data);
+    });
+  }, [searchParams, setSearchParams, openVer]);
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: FinancialPlanningDto) => openVer(item), [openVer]);

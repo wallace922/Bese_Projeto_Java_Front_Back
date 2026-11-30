@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -120,6 +121,27 @@ export default function Usuarios() {
     setUsuarioBuscado(null);
     setErroBusca(null);
   }, []);
+
+  // Deep link da busca global: /v2/usuarios?cpf=xxxxxxxxxxx → busca automática
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const cpf = searchParams.get('cpf');
+    if (!cpf) return;
+    const digitos = cpf.replace(/\D/g, '').slice(0, 11);
+    setSearchParams({}, { replace: true });
+    if (digitos.length !== 11) return;
+    setTermoCPF(digitos);
+    setBuscando(true);
+    void getUserByCpf(digitos).then((result) => {
+      setBuscando(false);
+      if (result.data) {
+        setUsuarioBuscado(result.data);
+        setErroBusca(null);
+      } else {
+        setErroBusca(result.errorMessage ?? 'Usuário não encontrado.');
+      }
+    });
+  }, [searchParams, setSearchParams]);
 
   const handleExcluir = useCallback(async () => {
     if (!excluindo) return;
@@ -255,6 +277,7 @@ export default function Usuarios() {
               totalElements={totalElements}
               onPageChange={goToPage}
               loading={loading}
+              pageSize={10}
             />
           )}
         </>

@@ -7,12 +7,14 @@ export function Pagination({
   totalElements,
   onPageChange,
   loading = false,
+  pageSize = 50,
 }: {
   pageNumber: number;
   totalPages: number;
   totalElements: number;
   onPageChange: (page: number) => void;
   loading?: boolean;
+  pageSize?: number;
 }) {
   const goToPage = useCallback(
     (page: number) => {
@@ -29,10 +31,10 @@ export function Pagination({
       <div className="text-[13px] text-ui-muted">
         Exibindo{' '}
         <span className="font-semibold text-ui-text">
-          {totalElements === 0 ? 0 : pageNumber * 50 + 1}
+          {totalElements === 0 ? 0 : pageNumber * pageSize + 1}
         </span>{' '} a{' '}
         <span className="font-semibold text-ui-text">
-          {Math.min((pageNumber + 1) * 50, totalElements)}
+          {Math.min((pageNumber + 1) * pageSize, totalElements)}
         </span>{' '}
         de {totalElements}
       </div>

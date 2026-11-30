@@ -276,28 +276,64 @@ export function Sidebar() {
       >
         <div className="flex flex-col h-full">
           {/* Logo / marca */}
-          <div className={`p-4 border-b border-ui-border ${
-            mode === 'expanded' ? 'flex items-center gap-2' : 'justify-center'
+          <div className={`p-4 border-b border-ui-sidebar-border ${
+            mode === 'expanded' ? 'flex items-center gap-2' : 'flex justify-center'
           }`}>
-            {mode === 'expanded' && (
+            {mode === 'expanded' ? (
               <>
-                <span className="text-lg font-bold leading-none tracking-tight text-ui-primary">BESE</span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ui-muted">Tesouraria v2</span>
+                <span className="text-lg font-bold leading-none tracking-tight text-ui-sidebar-active-text">BESE</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ui-sidebar-text">Tesouraria v2</span>
               </>
+            ) : (
+              <span className="text-lg font-bold leading-none tracking-tight text-ui-sidebar-active-text">B</span>
             )}
           </div>
 
           {/* Itens do menu */}
-          <div className="flex-1 overflow-y-auto py-3">
+          <div className="flex-1 overflow-y-auto py-3 px-2">
             {visibleItems.map((group) => {
+              // Item avulso (ex.: "Início")
+              if (!group.group && !group.children) {
+                return (
+                  <NavLink
+                    key={group.path}
+                    to={group.path}
+                    end
+                    title={group.label}
+                    className={({ isActive }: { isActive: boolean }) => {
+                      const base =
+                        'flex items-center gap-3 rounded-ui-lg px-3 py-3 text-sm transition-colors';
+                      const active =
+                        'bg-ui-sidebar-active-bg/12 text-ui-sidebar-active-text font-medium';
+                      const inactive =
+                        'text-ui-sidebar-text hover:bg-ui-sidebar-active-bg/8 hover:text-ui-text';
+                      const collapsed = mode === 'collapsed' ? 'justify-center px-2' : '';
+                      return `${base} ${isActive ? active : inactive} ${collapsed}`;
+                    }}
+                    onClick={() => {
+                      if (mode === 'drawer') setIsDrawerOpen(false);
+                    }}
+                  >
+                    <span className="w-6 text-center shrink-0 opacity-90">
+                      <SidebarIcon name={group.icon ?? 'Home'} />
+                    </span>
+                    {mode !== 'collapsed' && (
+                      <span className="truncate">{group.label}</span>
+                    )}
+                  </NavLink>
+                );
+              }
+
               if (group.group) {
                 return (
                   <div key={group.group} className="mb-4">
-                    <div className={`px-4 mb-2 ${mode === 'expanded' ? 'ml-1' : ''}`}>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ui-muted opacity-70">
-                        {group.group}
-                      </span>
-                    </div>
+                    {mode !== 'collapsed' && (
+                      <div className="px-3 mb-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ui-sidebar-text opacity-70">
+                          {group.group}
+                        </span>
+                      </div>
+                    )}
                     {group.children?.map((child) => {
                       const pfnrBadge = child.badge === 'pfnr' && pfnrTotal != null && pfnrTotal > 0 ? (
                         <Badge variant="danger" className="ml-auto text-[10px]">{pfnrTotal}</Badge>
@@ -307,13 +343,14 @@ export function Sidebar() {
                           key={child.path}
                           to={child.path}
                           end={child.path === '/v2'}
+                          title={child.label}
                           className={({ isActive }: { isActive: boolean }) => {
                             const base =
-                              'flex items-center gap-3 rounded-ui-lg px-4 py-3 text-sm transition-colors';
+                              'flex items-center gap-3 rounded-ui-lg px-3 py-3 text-sm transition-colors';
                             const active =
-                              'bg-ui-sidebar-active-bg text-ui-sidebar-active-text font-medium';
+                              'bg-ui-sidebar-active-bg/12 text-ui-sidebar-active-text font-medium';
                             const inactive =
-                              'text-ui-sidebar-text hover:bg-white/5 hover:text-ui-text';
+                              'text-ui-sidebar-text hover:bg-ui-sidebar-active-bg/8 hover:text-ui-text';
                             const collapsed =
                               mode === 'collapsed' ? 'justify-center px-2' : '';
                             return `${base} ${isActive ? active : inactive} ${collapsed}`;
@@ -322,11 +359,15 @@ export function Sidebar() {
                             if (mode === 'drawer') setIsDrawerOpen(false);
                           }}
                         >
-                          <span className="w-6 text-center opacity-80">
+                          <span className="w-6 text-center shrink-0 opacity-90">
                             <SidebarIcon name={child.icon ?? 'Home'} />
                           </span>
-                          <span className="truncate">{child.label}</span>
-                          {pfnrBadge}
+                          {mode !== 'collapsed' && (
+                            <>
+                              <span className="truncate">{child.label}</span>
+                              {pfnrBadge}
+                            </>
+                          )}
                         </NavLink>
                       );
                     })}
@@ -339,12 +380,12 @@ export function Sidebar() {
 
           {/* Rodapé com toggle compacto/expandido (apenas desktop) */}
           {mode !== 'drawer' && (
-            <div className="p-3 border-t border-ui-border">
+            <div className="p-3 border-t border-ui-sidebar-border">
               <IconButton
                 ariaLabel={mode === 'expanded' ? 'Ocultar menu' : 'Exibir menu'}
                 variant="default"
                 onClick={toggleMode}
-                className="w-full text-[10px] text-ui-sidebar-text hover:text-ui-text"
+                className="w-full text-[10px] text-ui-sidebar-text hover:text-ui-sidebar-active-text"
               >
                 {mode === 'expanded' ? '◀' : '▶'}
               </IconButton>

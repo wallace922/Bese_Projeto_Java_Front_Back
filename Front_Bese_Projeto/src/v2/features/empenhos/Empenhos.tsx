@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
@@ -9,7 +10,7 @@ import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { EmpenhoDrawer } from './EmpenhoDrawer';
 import type { EmpenhoDto } from '../../../types';
-import { getAllEmpenho } from '../../../services/api';
+import { getAllEmpenho, findEmpenhoByNumeroEAno } from '../../../services/api';
 
 /** Tela de Empenhos — padrão lista+drawer (§8.6). */
 export default function Empenhos() {
@@ -51,6 +52,20 @@ export default function Empenhos() {
 
   const { mode, record, isOpen, openNovo, openVer, fechar } =
     useDrawerRoute<EmpenhoDto>();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Deep link da busca global: /v2/empenhos?abrir=numero-ano
+  useEffect(() => {
+    const abrir = searchParams.get('abrir');
+    if (!abrir) return;
+    const [numero, ano] = abrir.split('-').map((p) => parseInt(p, 10));
+    setSearchParams({}, { replace: true });
+    if (!numero || !ano) return;
+    void findEmpenhoByNumeroEAno(numero, ano).then((result) => {
+      if (result.data) openVer(result.data);
+    });
+  }, [searchParams, setSearchParams, openVer]);
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpenhoDto) => openVer(item), [openVer]);

@@ -185,6 +185,13 @@ function Darf() {
         </div>
       )}
 
+      {!searched && !loading && (
+        <EmptyState
+          title="Selecione mês e ano"
+          hint="Escolha o período e clique em Gerar Relatório para ver os impostos retidos (DARF)."
+        />
+      )}
+
       {searched && !loading && temResultado && results.length === 0 && (
         <EmptyState
           title="Nenhum vínculo encontrado"

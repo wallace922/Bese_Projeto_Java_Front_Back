@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 
@@ -7,17 +7,21 @@ import { useAuth } from '../../contexts/AuthContext';
 export function UserMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const isV2 = location.pathname.startsWith('/v2');
 
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
   };
 
+  // Troca entre v1 (rota raiz) e v2 (/v2) por navegação — o App só registra
+  // /v2 quando VITE_UI_V2=true, então localStorage não serve para isso.
   const handleVersionToggle = () => {
-    const current = localStorage.getItem('ui:version');
-    localStorage.setItem('ui:version', current === 'v2' ? 'v1' : 'v2');
-    window.location.reload();
+    setMenuOpen(false);
+    navigate(isV2 ? '/' : '/v2', { replace: true });
   };
 
   return (
@@ -42,13 +46,10 @@ export function UserMenu() {
           <div className="px-4 py-2 border-b border-ui-border">
             <p className="text-xs text-ui-muted uppercase tracking-wider">Preferência</p>
             <button
-              onClick={() => {
-                handleVersionToggle();
-                setMenuOpen(false);
-              }}
+              onClick={handleVersionToggle}
               className="w-full text-left text-sm text-ui-primary hover:bg-ui-surface-2 transition-colors"
             >
-              {localStorage.getItem('ui:version') === 'v1' ? 'Usar Interface v2' : 'Interface anterior (v1)'}
+              {isV2 ? 'Interface anterior (v1)' : 'Usar Interface v2'}
             </button>
           </div>
           <div className="px-4 py-2 border-b border-ui-border">

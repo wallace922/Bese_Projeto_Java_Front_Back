@@ -4,13 +4,23 @@ import { getAllPaymentEmpenhos } from '../../services/api';
 import { getPaymentEmpenhoSemPlanejamento } from '../../services/api';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
+import { formatCurrency } from '../../lib/utils';
+import type { PaymentNoteEmpenhoDto } from '../../types';
+
+/** Extrai o ano de uma data (dd/MM/yyyy ou yyyy-MM-dd). */
+function extractAno(data: string | undefined): number {
+  if (!data) return new Date().getFullYear();
+  const partes = data.includes('/') ? data.split('/') : data.split('-');
+  const ano = data.includes('/') ? partes[partes.length - 1] : partes[0];
+  return parseInt(ano, 10) || new Date().getFullYear();
+}
 
 /** Página Início da v2 (D-14): tiles, atalhos e últimos 5 vínculos. */
 export default function InicioV2() {
   const navigate = useNavigate();
   const [totalVinculos, setTotalVinculos] = useState<number | null>(null);
   const [pfnrTotal, setPfnrTotal] = useState<number | null>(null);
-  const [ultimosVinculos, setUltimosVinculos] = useState<any[]>([]);
+  const [ultimosVinculos, setUltimosVinculos] = useState<PaymentNoteEmpenhoDto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -131,9 +141,24 @@ export default function InicioV2() {
           {!carregando && ultimosVinculos.length > 0 && (
             <ul className="space-y-2">
               {ultimosVinculos.map((v, i) => (
-                <li key={i} className="text-xs text-ui-muted flex justify-between">
-                  <span>NP {v.numeroNp ?? v.id ?? i + 1}</span>
-                  <span className="font-mono">R$ {v.value?.toFixed(2) ?? '0,00'}</span>
+                <li key={v.id ?? i}>
+                  <button
+                    onClick={() =>
+                      navigate(
+                        `/v2/notas?abrir=${v.paymentNoteBasicDto?.numeroNp ?? 0}-${extractAno(v.paymentNoteBasicDto?.dataLiquidacao)}`,
+                        { replace: true }
+                      )
+                    }
+                    className="w-full flex justify-between rounded-ui-md px-2 py-1.5 text-xs text-ui-muted hover:bg-ui-surface-2 hover:text-ui-text transition-colors"
+                  >
+                    <span>
+                      NP {v.paymentNoteBasicDto?.numeroNp ?? '—'}
+                      {v.empenhoDto ? ` · Emp. ${v.empenhoDto.numero}/${v.empenhoDto.ano}` : ''}
+                    </span>
+                    <span className="font-mono text-ui-text">
+                      {v.value != null ? formatCurrency(v.value) : '—'}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>

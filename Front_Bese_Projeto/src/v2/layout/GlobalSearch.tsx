@@ -1,7 +1,8 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../components/Input';
 import { parseSearchQuery, type SearchCandidate } from '../lib/search-parser';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   findNpByNumeroEAno,
   findEmpenhoByNumeroEAno,
@@ -15,12 +16,38 @@ const CACHE_TTL_MS = 30_000;
 
 /** Busca global (Ctrl/⌘+K ou /). Dispara só ao pressionar Enter. */
 export function GlobalSearch() {
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [resultados, setResultados] = useState<SearchCandidate[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Atalho global: Ctrl/⌘+K ou "/" (fora de campos de texto) abre a busca
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = !!target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setFocused(true);
+        return;
+      }
+      if (!typing && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setFocused(true);
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
+
+  // Foca o input ao abrir
+  useEffect(() => {
+    if (focused) inputRef.current?.focus();
+  }, [focused]);
 
   const cache = useRef<Map<string, { results: SearchCandidate[]; timestamp: number }>>(
     new Map()
@@ -51,7 +78,7 @@ export function GlobalSearch() {
       setCarregando(true);
       setErro(null);
 
-      const candidatos = parseSearchQuery(q, 'USER');
+      const candidatos = parseSearchQuery(q, user?.role ?? 'USER');
       const resultados: SearchCandidate[] = [];
 
       for (const cand of candidatos) {
@@ -175,22 +202,25 @@ export function GlobalSearch() {
 
     switch (cand.type) {
       case 'np':
+        navigate(`/v2/notas?abrir=${numero}-${ano}`, { replace: true });
+        break;
       case 'empenho':
+        navigate(`/v2/empenhos?abrir=${numero}-${ano}`, { replace: true });
+        break;
       case 'planejamento':
-        navigate(`/v2/busca?abrir=${numero}-${ano}`, { replace: true });
+        navigate(`/v2/planejamentos?abrir=${numero}-${ano}`, { replace: true });
         break;
       case 'empresa':
+        navigate(`/v2/empresas?busca=${encodeURIComponent(cnpj ?? '')}`, { replace: true });
+        break;
       case 'usuario':
-        navigate(`/v2/busca`, {
-          replace: true,
-          state: { from: { tipo: cand.type, identificador: cnpj ?? cpf ?? '' } },
-        });
+        navigate(`/v2/usuarios?cpf=${encodeURIComponent(cpf ?? '')}`, { replace: true });
         break;
       case 'taxrule':
         navigate(`/v2/regras-imposto?efd=${codEfd}`, { replace: true });
         break;
       case 'ambiguo':
-        navigate(`/v2/busca?q=${numero}/${ano}`, { replace: true });
+        navigate(`/v2/notas?abrir=${numero}-${ano}`, { replace: true });
         break;
     }
     setFocused(false);
@@ -210,11 +240,13 @@ export function GlobalSearch() {
         <div className="absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50">
           <form onSubmit={handleSubmit} className="p-3">
             <Input
-              label="Buscar (ex.: NP 123/2025, emp 45/2025, pf 10/2025)"
+              ref={inputRef}
+              label="Buscar (ex.: NP 123/2025, emp 45/2025, pf 10/2025, efd 17019)"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               className="w-full"
+              placeholder="Ctrl+K para buscar de qualquer tela"
             />
             {carregando && <p className="mt-1 text-xs text-ui-muted">Buscando...</p>}
             {erro && <p className="mt-1 text-xs text-ui-danger">{erro}</p>}
@@ -247,7 +279,10 @@ export function GlobalSearch() {
                 })}
               </div>
             )}
-            {!resultados && !carregando && !erro && resultados !== null && (
+            {resultados !== null && resultados.length === 0 && !carregando && !erro && (
+              <p className="mt-2 text-[11px] text-ui-muted">Nenhum resultado para esta busca.</p>
+            )}
+            {resultados === null && !carregando && !erro && (
               <p className="mt-2 text-[11px] text-ui-muted">Digite algo para buscar.</p>
             )}
           </form>

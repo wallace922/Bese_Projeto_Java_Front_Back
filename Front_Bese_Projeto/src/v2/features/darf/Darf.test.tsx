@@ -57,7 +57,7 @@ describe('Darf', () => {
 
     expect(screen.getByRole('combobox')).not.toBeNull();
     expect(screen.getByRole('spinbutton')).not.toBeNull();
-    expect(screen.getByText(/gerar relatório/i)).not.toBeNull();
+    expect(screen.getByRole('button', { name: /gerar relatório/i })).not.toBeNull();
   });
 
   it('renderiza lista de grupos DARF quando há resultados', async () => {
@@ -85,7 +85,7 @@ describe('Darf', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2025' } });
 
     act(() => {
-      fireEvent.click(screen.getByText(/gerar relatório/i));
+      fireEvent.click(screen.getByRole('button', { name: /gerar relatório/i }));
     });
 
     // Aguarda renderização - verifica que não há erro na tela
@@ -118,7 +118,7 @@ describe('Darf', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2025' } });
 
     act(() => {
-      fireEvent.click(screen.getByText(/gerar relatório/i));
+      fireEvent.click(screen.getByRole('button', { name: /gerar relatório/i }));
     });
 
     await waitFor(() => {
@@ -150,7 +150,7 @@ describe('Darf', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2025' } });
 
     act(() => {
-      fireEvent.click(screen.getByText(/gerar relatório/i));
+      fireEvent.click(screen.getByRole('button', { name: /gerar relatório/i }));
     });
 
     await waitFor(() => {

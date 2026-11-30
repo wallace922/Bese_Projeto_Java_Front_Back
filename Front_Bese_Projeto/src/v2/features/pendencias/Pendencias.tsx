@@ -169,6 +169,7 @@ export default function Pendencias() {
             totalElements={totalElements}
             onPageChange={loadPage}
             loading={loading}
+            pageSize={PAGE_SIZE}
           />
         </>
       )}
