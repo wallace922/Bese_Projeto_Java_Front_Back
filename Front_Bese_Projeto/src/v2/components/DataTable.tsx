@@ -32,8 +32,8 @@ export function DataTable<T>({
 }) {
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
-  const rowDensity = density === 'compact' ? 'text-xs' : 'text-sm';
-  const cellPadding = density === 'compact' ? 'px-3 py-1' : 'px-4 py-2';
+  const rowDensity = density === 'compact' ? 'text-[13px]' : 'text-[15px]';
+  const cellPadding = density === 'compact' ? 'px-3 py-2' : 'px-4 py-3';
 
   const handleRowClick = useCallback(
     (row: T) => {
@@ -45,13 +45,15 @@ export function DataTable<T>({
   // Estado de erro
   if (error) {
     return (
-      <div className={`bg-ui-danger-soft border border-ui-danger rounded-ui-md p-4 ${className}`}>
-        <h3 className="text-sm font-bold text-ui-danger">Erro ao carregar dados</h3>
-        <p className="mt-1 text-xs text-ui-danger">{error}</p>
+      <div
+        className={`rounded-ui-lg border border-ui-danger bg-ui-danger-soft p-5 shadow-ui-sm ${className}`}
+      >
+        <h3 className="text-[15px] font-bold text-ui-danger">Erro ao carregar dados</h3>
+        <p className="mt-1 text-[13px] text-ui-danger">{error}</p>
         {onRetry && (
           <button
             onClick={onRetry}
-            className="mt-3 px-3 py-1.5 rounded-lg border border-ui-danger text-ui-danger hover:bg-ui-danger/10 transition-colors"
+            className="mt-3 rounded-ui-md border border-ui-danger px-3.5 py-2 text-[13px] font-medium text-ui-danger transition-colors hover:bg-ui-danger/10"
           >
             Tentar novamente
           </button>
@@ -63,25 +65,29 @@ export function DataTable<T>({
   // Estado vazio
   if (data.length === 0 && !loading) {
     return (
-      <div className={`bg-ui-surface border border-ui-border rounded-ui-md p-8 text-center ${className}`}>
-        <p className="text-ui-muted">Nenhum registro encontrado.</p>
+      <div
+        className={`rounded-ui-lg border border-ui-border bg-ui-surface p-10 text-center shadow-ui-sm ${className}`}
+      >
+        <p className="text-[15px] text-ui-muted">Nenhum registro encontrado.</p>
       </div>
     );
   }
 
   return (
-    <div className={`overflow-x-auto border border-ui-border rounded-ui-md ${className}`}>
+    <div
+      className={`overflow-x-auto rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm ${className}`}
+    >
       {/* Loading skeleton */}
       {loading && (
-        <div className="p-4">
+        <div className="p-5">
           <div className="flex gap-4">
-            <div className="h-8 w-32 bg-ui-surface-2 rounded animate-pulse" />
-            <div className="h-8 w-48 bg-ui-surface-2 rounded animate-pulse" />
-            <div className="h-8 w-32 bg-ui-surface-2 rounded animate-pulse" />
+            <div className="h-8 w-32 animate-pulse rounded-ui-sm bg-ui-surface-2" />
+            <div className="h-8 w-48 animate-pulse rounded-ui-sm bg-ui-surface-2" />
+            <div className="h-8 w-32 animate-pulse rounded-ui-sm bg-ui-surface-2" />
           </div>
           <div className="mt-3 flex gap-4">
-            <div className="h-4 w-64 bg-ui-surface-2 rounded animate-pulse" />
-            <div className="h-4 w-full bg-ui-surface-2 rounded animate-pulse" />
+            <div className="h-4 w-64 animate-pulse rounded-ui-sm bg-ui-surface-2" />
+            <div className="h-4 w-full animate-pulse rounded-ui-sm bg-ui-surface-2" />
           </div>
         </div>
       )}
@@ -90,11 +96,11 @@ export function DataTable<T>({
       {!loading && data.length > 0 && (
         <table className="w-full border-collapse text-ui-text">
           <thead>
-            <tr className="border-b border-ui-border bg-ui-surface-2 sticky top-0 z-10">
+            <tr className="ui-table-head sticky top-0 z-10 border-b border-ui-border">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${cellPadding} text-left text-[10px] uppercase tracking-widest font-bold text-ui-muted ${col.className || ''}`}
+                  className={`${cellPadding} text-left text-[11px] font-bold uppercase tracking-wider text-ui-muted ${col.className || ''}`}
                 >
                   {col.label}
                 </th>

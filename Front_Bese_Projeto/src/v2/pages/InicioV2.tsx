@@ -68,24 +68,24 @@ export default function InicioV2() {
       {/* Tiles */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5 text-center">
-          <p className="text-[10px] uppercase tracking-widest text-ui-muted">Total de Vínculos</p>
+          <p className="text-[11px] uppercase tracking-wider text-ui-muted">Total de Vínculos</p>
           <p className="text-3xl font-bold text-ui-text">
             {totalVinculos === null ? (carregando ? '—' : '0') : totalVinculos}
           </p>
         </Card>
         <Card className="p-5 text-center">
-          <p className="text-[10px] uppercase tracking-widest text-ui-muted">Pendências PF (PFNR)</p>
+          <p className="text-[11px] uppercase tracking-wider text-ui-muted">Pendências PF (PFNR)</p>
           <div className="flex items-center justify-center gap-2">
             <span className="text-3xl font-bold text-ui-text">
               {pfnrTotal === null ? (carregando ? '—' : '0') : pfnrTotal}
             </span>
             {pfnrTotal != null && pfnrTotal > 0 && (
-              <Badge variant="danger" className="text-[10px]">{pfnrTotal}</Badge>
+              <Badge variant="danger" className="text-[11px]">{pfnrTotal}</Badge>
             )}
           </div>
         </Card>
         <Card className="p-5 text-center">
-          <p className="text-[10px] uppercase tracking-widest text-ui-muted">Últimos Vínculos</p>
+          <p className="text-[11px] uppercase tracking-wider text-ui-muted">Últimos Vínculos</p>
           <p className="text-3xl font-bold text-ui-text">
             {ultimosVinculos.length}
           </p>
@@ -94,7 +94,7 @@ export default function InicioV2() {
 
       {/* Erro */}
       {erro && (
-        <div className="p-4 rounded-lg bg-ui-danger-soft border border-ui-danger text-ui-danger text-sm">
+        <div className="p-4 rounded-ui-lg bg-ui-danger-soft border border-ui-danger text-ui-danger text-sm">
           {erro}
         </div>
       )}
@@ -102,13 +102,13 @@ export default function InicioV2() {
       {/* Atalhos */}
       <div className="flex flex-col sm:flex-row gap-4">
         <Card className="flex-1 p-4">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-ui-muted mb-3">Atalhos Rápidos</p>
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted mb-3">Atalhos Rápidos</p>
           <div className="flex flex-col gap-2">
             {atalhos.map((a) => (
               <button
                 key={a.path}
                 onClick={() => navigate(a.path, { replace: true })}
-                className="w-full text-left px-3 py-2 rounded-lg border border-ui-border text-ui-text hover:bg-ui-surface-2 transition-colors text-sm"
+                className="w-full text-left rounded-ui-md px-3.5 py-2.5 border border-ui-border text-[15px] text-ui-text transition-colors hover:border-ui-border-strong hover:bg-ui-surface-2"
               >
                 <span className="mr-2">{a.icon}</span> {a.label}
               </button>
@@ -118,7 +118,7 @@ export default function InicioV2() {
 
         {/* Últimos vínculos */}
         <Card className="flex-1 p-4">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-ui-muted mb-3">Últimos Vínculos</p>
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted mb-3">Últimos Vínculos</p>
           {carregando && (
             <div className="flex gap-4">
               <div className="h-8 w-32 bg-ui-surface-2 rounded animate-pulse" />

@@ -27,10 +27,10 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ui-border bg-ui-bg/80 backdrop-blur-md">
-      <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex items-center justify-between gap-2 px-4 py-2.5 lg:px-6">
         {/* Botão de recolher sidebar */}
         <button
-          className="w-8 h-8 rounded-lg border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring mr-2"
+          className="mr-1 flex h-9 w-9 items-center justify-center rounded-ui-md border border-ui-border bg-ui-surface text-ui-text transition-colors hover:border-ui-border-strong hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
           aria-label="Alternar sidebar"
           onClick={() => window.dispatchEvent(new Event('ui-v2:toggle-sidebar'))}
         >
@@ -53,7 +53,7 @@ export function Topbar() {
             + Novo
           </Button>
           {newMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-ui-surface border border-ui-border rounded-lg shadow-ui-md z-50">
+            <div className="absolute right-0 mt-2 w-56 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50">
               {NEW_ITEMS.map((item) => (
                 <button
                   key={item.path}
@@ -72,6 +72,7 @@ export function Topbar() {
           ariaLabel={theme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro'}
           variant="default"
           onClick={toggleTheme}
+          className="border border-transparent hover:border-ui-border"
         >
           {theme === 'dark' ? '☀' : '☾'}
         </IconButton>

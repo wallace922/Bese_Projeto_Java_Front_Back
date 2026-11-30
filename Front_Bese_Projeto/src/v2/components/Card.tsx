@@ -4,7 +4,7 @@ import { type PropsWithChildren } from 'react';
 export function Card({ children, className = '' }: PropsWithChildren & { className?: string }) {
   return (
     <div
-      className={`rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm ${className}`}
+      className={`ui-card rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm ${className}`}
     >
       {children}
     </div>

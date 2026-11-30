@@ -141,7 +141,7 @@ export function UsuarioDrawer({
           value={role}
           onChange={(e) => setRole(e.target.value as Role)}
           disabled={loading}
-          className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+          className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
         >
           <option value="USER">USER</option>
           <option value="ADMIN">ADMIN</option>

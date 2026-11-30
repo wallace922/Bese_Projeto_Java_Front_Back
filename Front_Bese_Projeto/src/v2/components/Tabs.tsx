@@ -62,7 +62,7 @@ function TabsTrigger({
       onClick={handleClick}
       onKeyDown={handleKeydown}
       tabIndex={isSelected ? 0 : -1}
-      className={`border-b-2 px-4 py-2 text-xs font-medium transition-colors ${
+      className={`border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors ${
         isSelected
           ? 'border-ui-primary text-ui-primary'
           : 'border-transparent text-ui-muted hover:text-ui-text hover:bg-ui-surface-2'

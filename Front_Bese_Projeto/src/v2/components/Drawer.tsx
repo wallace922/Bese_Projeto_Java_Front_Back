@@ -5,9 +5,9 @@ import { ConfirmDialog } from './ConfirmDialog';
 export type DrawerSize = 'md' | 'lg' | 'xl' | 'full';
 
 const widthClasses: Record<DrawerSize, string> = {
-  md: 'w-[64rem]',
-  lg: 'w-[80rem]',
-  xl: 'w-[96rem]',
+  md: 'w-full sm:w-[40rem]',
+  lg: 'w-full sm:w-[52rem]',
+  xl: 'w-full sm:w-[68rem]',
   full: 'w-full',
 };
 
@@ -98,21 +98,21 @@ export function Drawer({
         aria-modal="true"
         aria-labelledby={title ? 'drawer-title' : undefined}
       >
-        <div className="flex items-center justify-between p-4 border-b border-ui-border">
+        <div className="flex items-center justify-between border-b border-ui-border px-5 py-4">
           {title && (
-            <h2 id="drawer-title" className="text-lg font-bold text-ui-text">
+            <h2 id="drawer-title" className="text-xl font-bold tracking-tight text-ui-text">
               {title}
             </h2>
           )}
           <button
             onClick={handleClose}
-            className="rounded-md p-1.5 text-ui-muted hover:text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+            className="rounded-ui-md p-1.5 text-ui-muted transition-colors hover:bg-ui-surface-2 hover:text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
             aria-label="Fechar"
           >
             ✕
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-4">{children}</div>
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
       </div>
 
       {confirmDiscard && dirty && onDiscard && (

@@ -8,7 +8,7 @@ export function Breadcrumbs({
 }) {
   return (
     <nav
-      className={`flex flex-wrap items-center gap-1 text-[10px] uppercase tracking-widest text-ui-muted ${className}`}
+      className={`flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-wider text-ui-muted ${className}`}
       aria-label="Breadcrumbs"
     >
       {items.map((item, idx) => {

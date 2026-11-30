@@ -91,14 +91,14 @@ export default function TaxAdjustmentPanelV2({
     <div className="space-y-3">
       {!compact && (
         <div className="flex items-center justify-between">
-          <span className="text-xs uppercase tracking-widest text-ui-muted font-bold">
+          <span className="text-xs uppercase tracking-wider text-ui-muted font-bold">
             Impostos calculados
           </span>
           {!manualMode ? (
             <button
               type="button"
               onClick={enableManual}
-              className="text-[10px] uppercase tracking-widest text-ui-warning hover:text-ui-text transition-colors font-bold border border-ui-warning px-2 py-0.5 rounded"
+              className="text-[11px] uppercase tracking-wider text-ui-warning hover:text-ui-text transition-colors font-bold border border-ui-warning px-2 py-0.5 rounded"
             >
               ✏️ Ajuste Manual
             </button>
@@ -106,7 +106,7 @@ export default function TaxAdjustmentPanelV2({
             <button
               type="button"
               onClick={disableManual}
-              className="text-[10px] uppercase tracking-widest text-ui-muted hover:text-ui-text transition-colors font-bold border border-ui-border px-2 py-0.5 rounded"
+              className="text-[11px] uppercase tracking-wider text-ui-muted hover:text-ui-text transition-colors font-bold border border-ui-border px-2 py-0.5 rounded"
             >
               ↩ Restaurar Automático
             </button>
@@ -136,13 +136,13 @@ export default function TaxAdjustmentPanelV2({
             manualMode ? 'grid-cols-[6rem_5rem_1fr_1fr]' : 'grid-cols-[6rem_5rem_1fr]'
           }`}
         >
-          <span className="text-xs uppercase tracking-widest text-ui-muted font-bold">Tipo</span>
-          <span className="text-xs uppercase tracking-widest text-ui-muted font-bold text-right">Alíq.</span>
-          <span className="text-xs uppercase tracking-widest text-ui-muted font-bold text-right">
+          <span className="text-xs uppercase tracking-wider text-ui-muted font-bold">Tipo</span>
+          <span className="text-xs uppercase tracking-wider text-ui-muted font-bold text-right">Alíq.</span>
+          <span className="text-xs uppercase tracking-wider text-ui-muted font-bold text-right">
             {manualMode ? 'Original' : 'Valor'}
           </span>
           {manualMode && (
-            <span className="text-xs uppercase tracking-widest text-ui-warning font-bold text-right">Ajustado</span>
+            <span className="text-xs uppercase tracking-wider text-ui-warning font-bold text-right">Ajustado</span>
           )}
         </div>
 
@@ -158,7 +158,7 @@ export default function TaxAdjustmentPanelV2({
                 manualMode ? 'grid-cols-[6rem_5rem_1fr_1fr]' : 'grid-cols-[6rem_5rem_1fr]'
               } ${isDarf ? 'bg-ui-surface-2' : ''}`}
             >
-              <span className="text-xs font-bold uppercase tracking-widest text-ui-warning font-mono">
+              <span className="text-xs font-bold uppercase tracking-wider text-ui-warning font-mono">
                 {item.taxType}
               </span>
               <span className="text-xs text-ui-muted text-right font-mono">{pct}</span>
@@ -192,7 +192,7 @@ export default function TaxAdjustmentPanelV2({
 
         {manualMode ? (
           <div className="grid grid-cols-[6rem_5rem_1fr_1fr] gap-0 px-3 py-2 border-t border-ui-border bg-ui-surface-2">
-            <span className="col-span-2 text-xs uppercase tracking-widest text-ui-muted font-bold">
+            <span className="col-span-2 text-xs uppercase tracking-wider text-ui-muted font-bold">
               Soma das Partes
             </span>
             <span />
@@ -201,18 +201,18 @@ export default function TaxAdjustmentPanelV2({
                 {formatCurrency(sumOfParts)}
               </span>
               {!isBalanced && (
-                <span className="text-[10px] text-ui-danger font-mono">
+                <span className="text-[11px] text-ui-danger font-mono">
                   {remaining > 0 ? '+' : ''}{formatCurrency(Math.abs(remaining))} a corrigir
                 </span>
               )}
               {isBalanced && (
-                <span className="text-[10px] text-ui-success">✔ Balanceado</span>
+                <span className="text-[11px] text-ui-success">✔ Balanceado</span>
               )}
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-[6rem_5rem_1fr] gap-0 px-3 py-2 border-t border-ui-border bg-ui-surface-2">
-            <span className="col-span-2 text-xs uppercase tracking-widest text-ui-muted font-bold">Total Retido</span>
+            <span className="col-span-2 text-xs uppercase tracking-wider text-ui-muted font-bold">Total Retido</span>
             <span className="text-sm text-ui-warning font-bold font-mono text-right">
               {formatCurrency(editedItems.reduce((s, i) => s + i.amount, 0))}
             </span>
@@ -222,11 +222,11 @@ export default function TaxAdjustmentPanelV2({
 
       {manualMode && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-ui-warning bg-ui-warning-soft text-ui-warning text-[10px] font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-ui-warning bg-ui-warning-soft text-ui-warning text-[11px] font-bold uppercase tracking-wider">
             🔧 Modo Ajuste Manual Ativo
           </span>
           {isBalanced && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-ui-success bg-ui-success-soft text-ui-success text-[10px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-ui-success bg-ui-success-soft text-ui-success text-[11px] font-bold uppercase tracking-wider">
               ✔ Pronto para salvar
             </span>
           )}

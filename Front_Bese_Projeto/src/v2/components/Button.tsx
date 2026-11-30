@@ -4,16 +4,18 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-ui-primary text-ui-on-primary hover:bg-ui-primary-hover',
-  secondary: 'bg-ui-surface-2 text-ui-text hover:bg-ui-border-strong',
+  primary:
+    'bg-ui-primary text-ui-on-primary shadow-ui-sm hover:bg-ui-primary-hover active:translate-y-px',
+  secondary:
+    'border border-ui-border bg-ui-surface-2 text-ui-text hover:border-ui-border-strong hover:bg-ui-surface',
   ghost: 'bg-transparent text-ui-text hover:bg-ui-surface-2',
-  danger: 'bg-ui-danger text-ui-on-primary hover:bg-ui-danger-hover',
+  danger: 'bg-ui-danger-solid text-ui-on-danger shadow-ui-sm hover:bg-ui-danger-hover',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-sm',
+  sm: 'px-3.5 py-2 text-[13px]',
+  md: 'px-4 py-2.5 text-[15px]',
+  lg: 'px-6 py-3 text-base',
 };
 
 /** Botão principal. Loading desabilita e mantém largura. */
@@ -44,7 +46,7 @@ export const Button = forwardRef<
       ref={ref}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center rounded-ui-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ui-ring focus-visible:ring-offset-0 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-ui-md font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ui-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ui-bg ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       {...props}
     >
       {loading ? (

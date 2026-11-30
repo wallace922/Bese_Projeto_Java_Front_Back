@@ -38,7 +38,7 @@ export function UserMenu() {
       </div>
 
       {menuOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-ui-surface border border-ui-border rounded-lg shadow-ui-md z-50 flex flex-col">
+        <div className="absolute right-0 mt-2 w-48 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50 flex flex-col">
           <div className="px-4 py-2 border-b border-ui-border">
             <p className="text-xs text-ui-muted uppercase tracking-wider">Preferência</p>
             <button

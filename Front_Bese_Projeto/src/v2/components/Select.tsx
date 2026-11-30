@@ -23,7 +23,7 @@ export const Select = forwardRef<
       {label && (
         <label
           htmlFor={props.id}
-          className="flex items-center gap-1 mb-1 text-[10px] uppercase tracking-widest font-bold text-ui-muted"
+          className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ui-muted"
         >
           {label}
           {required && <span className="text-ui-danger">*</span>}
@@ -41,18 +41,18 @@ export const Select = forwardRef<
           .filter(Boolean)
           .join(' ')
           .trim() || undefined}
-        className={`w-full px-3 py-2 rounded-lg border text-ui-text bg-ui-surface focus-visible:ring-2 focus-visible:ring-ui-ring focus-visible:ring-offset-0 disabled:bg-ui-surface-2 disabled:text-ui-muted transition-colors ${
+        className={`w-full rounded-ui-md border bg-ui-surface px-3.5 py-2.5 text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40 disabled:bg-ui-surface-2 disabled:text-ui-muted ${
           error ? 'border-ui-danger' : 'border-ui-border'
         } ${className}`}
         {...props}
       />
       {hint && (
-        <p id={`${props.id}-hint`} className="mt-1 text-xs text-ui-muted">
+        <p id={`${props.id}-hint`} className="mt-1.5 text-[13px] text-ui-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${props.id}-error`} className="mt-1 text-xs text-ui-danger" role="alert">
+        <p id={`${props.id}-error`} className="mt-1.5 text-[13px] text-ui-danger" role="alert">
           {error}
         </p>
       )}

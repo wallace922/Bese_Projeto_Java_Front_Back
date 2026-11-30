@@ -29,7 +29,7 @@ export function Alert({
   return (
     <div
       role="alert"
-      className={`rounded-ui-md border border-ui-border bg-ui-surface p-4 flex items-start gap-3 ${v.bg} ${v.border} ${className}`}
+      className={`rounded-ui-lg border border-ui-border bg-ui-surface p-4 text-[15px] flex items-start gap-3 ${v.bg} ${v.border} ${className}`}
     >
       {children}
       {onClose && (

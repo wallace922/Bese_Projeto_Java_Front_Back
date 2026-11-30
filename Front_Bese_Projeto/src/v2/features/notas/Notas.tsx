@@ -188,7 +188,7 @@ export default function Notas() {
             value={numeroBusca}
             onChange={(e) => setNumeroBusca(e.target.value.replace(/\D/g, ''))}
             placeholder="2024001"
-            className="px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+            className="rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-ui-muted">
@@ -199,7 +199,7 @@ export default function Notas() {
             value={anoBusca}
             onChange={(e) => setAnoBusca(e.target.value.replace(/\D/g, '').slice(0, 4))}
             placeholder="2024"
-            className="px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+            className="rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
           />
         </label>
         <Button type="submit" variant="primary" loading={buscando}>Buscar</Button>
@@ -212,7 +212,7 @@ export default function Notas() {
         placeholder="Filtrar nesta página (nº NP ou empresa)..."
         value={filtro}
         onChange={(e) => setFiltro(e.target.value)}
-        className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+        className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
       />
 
       {error && <Alert variant="danger">{error}</Alert>}

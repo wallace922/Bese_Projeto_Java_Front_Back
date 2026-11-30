@@ -118,7 +118,7 @@ function TaxGroupEditor({
   return (
     <div className="rounded-ui-md border border-ui-border bg-ui-surface-2 p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest text-ui-muted font-bold">
+        <span className="text-[11px] uppercase tracking-wider text-ui-muted font-bold">
           <span className="text-ui-warning mr-1">◆</span>
           Grupo de Imposto {groupIdx + 1}
         </span>
@@ -126,7 +126,7 @@ function TaxGroupEditor({
           <button
             type="button"
             onClick={() => onRemove(groupIdx)}
-            className="text-[10px] text-ui-danger hover:text-ui-text border border-ui-danger px-2 py-0.5 rounded transition-colors"
+            className="text-[11px] text-ui-danger hover:text-ui-text border border-ui-danger px-2 py-0.5 rounded transition-colors"
           >
             ✕ Remover grupo
           </button>
@@ -330,14 +330,14 @@ export function NpItemEditorV2({
   return (
     <div className="rounded-ui-lg border border-ui-border bg-ui-surface p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-widest text-ui-muted font-bold">
+        <span className="text-xs uppercase tracking-wider text-ui-muted font-bold">
           <span className="text-ui-warning mr-1">▶</span>Item {idx + 1}
         </span>
         {total > 1 && (
           <button
             type="button"
             onClick={() => onRemove(idx)}
-            className="text-[10px] text-ui-danger hover:text-ui-text border border-ui-danger px-2 py-0.5 rounded transition-colors"
+            className="text-[11px] text-ui-danger hover:text-ui-text border border-ui-danger px-2 py-0.5 rounded transition-colors"
           >
             ✕ Remover
           </button>
@@ -371,7 +371,7 @@ export function NpItemEditorV2({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs uppercase tracking-widest text-ui-muted font-bold">Tributação</p>
+        <p className="text-xs uppercase tracking-wider text-ui-muted font-bold">Tributação</p>
         <div className="space-y-2">
           {item.taxGroups.map((group, groupIdx) => (
             <TaxGroupEditor
@@ -398,7 +398,7 @@ export function NpItemEditorV2({
         </button>
 
         {item.taxGroups.length > 1 && (
-          <p className="text-[10px] text-ui-muted text-center">
+          <p className="text-[11px] text-ui-muted text-center">
             Todos os grupos incidem sobre o mesmo valor (R$ {' '}
             {parseBRCurrency(item.value)?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? item.value}).
             O total da NP não é duplicado.
@@ -407,7 +407,7 @@ export function NpItemEditorV2({
       </div>
 
       <div className="border-t border-ui-border pt-3 space-y-2">
-        <p className="text-xs uppercase tracking-widest text-ui-muted font-bold">
+        <p className="text-xs uppercase tracking-wider text-ui-muted font-bold">
           Beneficiário do Imposto
         </p>
 

@@ -228,8 +228,8 @@ export function VinculoDrawer({
       </Field>
 
       {Object.keys(encontrados).length > 0 && (
-        <div className="mt-4 p-3 rounded-lg border border-ui-border bg-ui-surface-2">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-ui-muted mb-2">Validação:</p>
+        <div className="mt-4 p-3 rounded-ui-lg border border-ui-border bg-ui-surface-2">
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted mb-2">Validação:</p>
           {encontrados.np !== undefined && (
             <div className="flex items-center gap-2 text-xs">
               <span>NP:</span>

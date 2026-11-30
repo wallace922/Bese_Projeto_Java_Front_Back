@@ -1,9 +1,17 @@
-import { createContext, useContext, useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
 const THEME_KEY = 'ui-v2:theme';
 const HTML_THEME_CLASS = 'theme-light';
+const HTML_THEME_ATTR = 'data-ui-theme';
 
 interface ThemeContextType {
   theme: Theme;
@@ -13,33 +21,41 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** Lê o tema salvo de forma síncrona para evitar flash na primeira pintura. */
+function getInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === 'dark' || stored === 'light' ? stored : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Tema inicial: claro por padrão (D-05), sem seguir prefers-color-scheme
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
 
-  // Persistência e leitura do localStorage
-  useEffect(() => {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === 'light' || stored === 'dark') {
-      setThemeState(stored);
-    }
-  }, []);
-
-  // Aplica o tema ao DOM: data-theme no .ui-v2 e gerencia html.theme-light
-  useEffect(() => {
+  // useLayoutEffect: aplica antes da pintura, então a troca não "pisca".
+  useLayoutEffect(() => {
     const html = document.documentElement;
     const root = document.querySelector('.ui-v2');
 
-    // Remove theme-light do <html> ao montar (mitigação colisão CSS, §3.3)
+    // Remove theme-light do <html> (mitigação colisão CSS, §3.3)
     html.classList.remove(HTML_THEME_CLASS);
+
+    // Marca o documento inteiro: background do overscroll + controles nativos
+    html.setAttribute(HTML_THEME_ATTR, theme);
+    html.style.colorScheme = theme;
 
     // Define data-theme no elemento raiz .ui-v2 (não no <html>)
     if (root) {
       root.setAttribute('data-theme', theme);
     }
 
-    // Restaura o estado anterior de html.theme-light ao desmontar
     return () => {
+      html.removeAttribute(HTML_THEME_ATTR);
+      html.style.colorScheme = '';
       if (root) {
         root.removeAttribute('data-theme');
       }
@@ -48,13 +64,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);
-    localStorage.setItem(THEME_KEY, next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* armazenamento indisponível: mantém só o estado em memória */
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev: Theme) => {
       const next: Theme = prev === 'light' ? 'dark' : 'light';
-      localStorage.setItem(THEME_KEY, next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        /* armazenamento indisponível: mantém só o estado em memória */
+      }
       return next;
     });
   }, []);

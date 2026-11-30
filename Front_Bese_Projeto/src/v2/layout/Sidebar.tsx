@@ -93,7 +93,7 @@ export function Sidebar() {
       {/* Botão de toggle (mobile/desktop) */}
       <button
         onClick={toggleMode}
-        className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-lg bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
+        className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-ui-lg bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
         aria-label={mode === 'drawer' ? 'Fechar menu' : 'Abrir menu'}
       >
         ☰
@@ -128,8 +128,8 @@ export function Sidebar() {
           }`}>
             {mode === 'expanded' && (
               <>
-                <span className="text-ui-primary font-bold">BESE</span>
-                <span className="text-xs font-bold text-ui-muted uppercase tracking-wider">Tesouraria v2</span>
+                <span className="text-lg font-bold leading-none tracking-tight text-ui-primary">BESE</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ui-muted">Tesouraria v2</span>
               </>
             )}
           </div>
@@ -141,13 +141,13 @@ export function Sidebar() {
                 return (
                   <div key={group.group} className="mb-2">
                     <div className={`px-3 mb-1 ${mode === 'expanded' ? 'ml-2' : ''}`}>
-                      <span className="text-[10px] uppercase tracking-widest font-bold text-ui-muted">
+                      <span className="text-[11px] uppercase tracking-wider font-bold text-ui-muted">
                         {group.group}
                       </span>
                     </div>
                     {group.children?.map((child) => {
                       const pfnrBadge = child.badge === 'pfnr' && pfnrTotal != null && pfnrTotal > 0 ? (
-                        <Badge variant="danger" className="ml-auto text-[10px]">{pfnrTotal}</Badge>
+                        <Badge variant="danger" className="ml-auto text-[11px]">{pfnrTotal}</Badge>
                       ) : null;
                       return (
                                         <NavLink
@@ -155,22 +155,26 @@ export function Sidebar() {
                           to={child.path}
                           end={child.path === '/v2'}
                           className={({ isActive }) =>
-                            `flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                            `flex items-center gap-2.5 rounded-ui-md px-3 py-2.5 text-[15px] transition-colors ${
                               isActive
-                                ? 'bg-ui-primary text-ui-on-primary'
+                                ? 'bg-ui-primary-soft font-semibold text-ui-primary-soft-text'
                                 : 'text-ui-muted hover:bg-ui-surface-2 hover:text-ui-text'
-                            } ${mode === 'collapsed' ? 'justify-center' : ''}`
+                            } ${mode === 'collapsed' ? 'justify-center px-0' : ''}`
                           }
                           onClick={() => {
                             if (mode === 'drawer') setIsDrawerOpen(false);
                           }}
                         >
                           {mode === 'collapsed' ? (
-                            <span className="text-ui-muted">{child.icon?.charAt(0)}</span>
+                            <span className="w-5 text-center text-[13px] font-bold">
+                              {child.icon?.charAt(0)}
+                            </span>
                           ) : (
                             <>
-                              <span className="text-ui-muted">{child.icon?.charAt(0)}</span>
-                              <span>{child.label}</span>
+                              <span className="w-5 text-center text-[13px] font-bold">
+                                {child.icon?.charAt(0)}
+                              </span>
+                              <span className="truncate">{child.label}</span>
                               {pfnrBadge}
                             </>
                           )}
@@ -191,7 +195,7 @@ export function Sidebar() {
                 ariaLabel={mode === 'expanded' ? 'Ocultar menu' : 'Exibir menu'}
                 variant="default"
                 onClick={toggleMode}
-                className="w-full text-[10px] text-ui-muted"
+                className="w-full text-[11px] text-ui-muted"
               >
                 {mode === 'expanded' ? '◀' : '▶'}
               </IconButton>

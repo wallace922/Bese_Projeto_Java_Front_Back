@@ -138,7 +138,7 @@ export default function RegraImpostoDrawer({
             <select
               value={codigoReceita}
               onChange={(e) => setCodigoReceita(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+              className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
             >
               <option value="">Selecione o código de receita</option>
               {opcoes.map((o) => (

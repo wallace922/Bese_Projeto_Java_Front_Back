@@ -151,19 +151,19 @@ export function PlanejamentoDrawer({
       {modoVisualizacao && !!record && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Número</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Número</span>
             <span className="font-mono text-ui-text">{record.numero}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Data</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Data</span>
             <span className="text-ui-text">{record.data}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Vinculação</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Vinculação</span>
             <span className="font-mono text-ui-text">{record.vinculation}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Origem</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Origem</span>
             <span className="font-mono text-ui-text">{record.origin}</span>
           </div>
         </div>

@@ -32,6 +32,7 @@ export default {
           warning: 'rgb(var(--ui-warning) / <alpha-value>)',
           'warning-soft': 'rgb(var(--ui-warning-soft) / <alpha-value>)',
           danger: 'rgb(var(--ui-danger) / <alpha-value>)',
+          'danger-hover': 'rgb(var(--ui-danger-hover) / <alpha-value>)',
           'danger-soft': 'rgb(var(--ui-danger-soft) / <alpha-value>)',
           info: 'rgb(var(--ui-info) / <alpha-value>)',
           'info-soft': 'rgb(var(--ui-info-soft) / <alpha-value>)',
@@ -43,16 +44,32 @@ export default {
         },
       },
       fontFamily: {
+        sans: [
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          '"Segoe UI"',
+          'Roboto',
+          '"Helvetica Neue"',
+          'Arial',
+          'sans-serif',
+        ],
         mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         'ui-sm': '6px',
-        'ui-md': '8px',
-        'ui-lg': '12px',
+        'ui-md': '9px',
+        'ui-lg': '14px',
+        'ui-xl': '18px',
       },
       boxShadow: {
-        'ui-sm': '0 1px 2px 0 rgb(var(--ui-border-strong) / 0.5)',
-        'ui-md': '0 4px 6px -1px rgb(var(--ui-border-strong) / 0.4), 0 2px 4px -2px rgb(var(--ui-border-strong) / 0.3)',
+        'ui-sm':
+          '0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.04)',
+        'ui-md':
+          '0 4px 12px -2px rgb(15 23 42 / 0.10), 0 2px 6px -2px rgb(15 23 42 / 0.06)',
+        'ui-lg':
+          '0 12px 32px -8px rgb(15 23 42 / 0.18), 0 4px 12px -4px rgb(15 23 42 / 0.08)',
       },
       keyframes: {
         fadeIn: {

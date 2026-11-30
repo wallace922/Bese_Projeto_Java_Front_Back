@@ -68,13 +68,13 @@ export function Modal({
       <div className="fixed inset-0 bg-ui-bg/80 backdrop-blur-sm" />
       <div
         ref={containerRef}
-        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-md p-6 flex flex-col gap-4 ${className}`}
+        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-ui-lg border border-ui-border bg-ui-surface p-6 shadow-ui-lg flex flex-col gap-4 ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
       >
         {title && (
-          <h2 id="modal-title" className="text-lg font-bold text-ui-text">
+          <h2 id="modal-title" className="text-xl font-bold tracking-tight text-ui-text">
             {title}
           </h2>
         )}

@@ -200,14 +200,14 @@ export function GlobalSearch() {
     <div className="relative">
       <button
         onClick={() => setFocused((prev) => !prev)}
-        className="w-8 h-8 rounded-lg border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
+        className="h-9 w-9 rounded-ui-md border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
         aria-label={focused ? 'Fechar busca global' : 'Abrir busca global (Ctrl+K)'}
       >
         🔍
       </button>
 
       {focused && (
-        <div className="absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-lg shadow-ui-md z-50">
+        <div className="absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50">
           <form onSubmit={handleSubmit} className="p-3">
             <Input
               label="Buscar (ex.: NP 123/2025, emp 45/2025, pf 10/2025)"
@@ -248,7 +248,7 @@ export function GlobalSearch() {
               </div>
             )}
             {!resultados && !carregando && !erro && resultados !== null && (
-              <p className="mt-2 text-[10px] text-ui-muted">Digite algo para buscar.</p>
+              <p className="mt-2 text-[11px] text-ui-muted">Digite algo para buscar.</p>
             )}
           </form>
         </div>

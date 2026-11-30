@@ -26,7 +26,7 @@ export function Pagination({
 
   return (
     <nav className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-4">
-      <div className="text-xs text-ui-muted">
+      <div className="text-[13px] text-ui-muted">
         Exibindo{' '}
         <span className="font-semibold text-ui-text">
           {totalElements === 0 ? 0 : pageNumber * 50 + 1}
@@ -40,17 +40,17 @@ export function Pagination({
         <button
           onClick={() => goToPage(pageNumber - 1)}
           disabled={loading || pageNumber === 0}
-          className="px-3 py-1.5 rounded-md text-ui-text bg-ui-surface border border-ui-border hover:bg-ui-surface-2 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+          className="px-3.5 py-2 rounded-ui-md text-[13px] font-medium text-ui-text bg-ui-surface border border-ui-border hover:border-ui-border-strong hover:bg-ui-surface-2 disabled:opacity-50 disabled:pointer-events-none transition-colors"
         >
           Anterior
         </button>
-        <span className="px-2 text-xs text-ui-muted">
+        <span className="px-2 text-[13px] text-ui-muted">
           Página {pageNumber + 1} de {totalPages}
         </span>
         <button
           onClick={() => goToPage(pageNumber + 1)}
           disabled={loading || pageNumber >= totalPages - 1}
-          className="px-3 py-1.5 rounded-md text-ui-text bg-ui-surface border border-ui-border hover:bg-ui-surface-2 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+          className="px-3.5 py-2 rounded-ui-md text-[13px] font-medium text-ui-text bg-ui-surface border border-ui-border hover:border-ui-border-strong hover:bg-ui-surface-2 disabled:opacity-50 disabled:pointer-events-none transition-colors"
         >
           Próxima
         </button>

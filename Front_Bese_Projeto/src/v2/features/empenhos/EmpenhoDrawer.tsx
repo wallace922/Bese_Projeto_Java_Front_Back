@@ -147,24 +147,24 @@ export function EmpenhoDrawer({
       {modoVisualizacao && !!record && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Número</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Número</span>
             <span className="font-mono text-ui-text">{record.numero}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Ano</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Ano</span>
             <span className="font-mono text-ui-text">{record.ano}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Plano Interno</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Plano Interno</span>
             <span className="text-ui-text">{record.internalPlan}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Natureza</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Natureza</span>
             <span className="font-mono text-ui-text">{record.nature}</span>
           </div>
           {record.fontDeOrigin && (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase tracking-widest text-ui-muted">Fonte Origem</span>
+              <span className="text-[11px] uppercase tracking-wider text-ui-muted">Fonte Origem</span>
               <span className="font-mono text-ui-text">{record.fontDeOrigin}</span>
             </div>
           )}

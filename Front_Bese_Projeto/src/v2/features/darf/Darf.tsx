@@ -35,7 +35,7 @@ function EmpresaLinhas({
     <>
       <tr key={`emp-${emp.cnpj}`} className="bg-ui-surface-2 border-t border-ui-border">
         <td colSpan={NUM_COLS} className="px-3 py-1">
-          <span className="text-ui-primary font-bold text-[10px] uppercase tracking-wide">{emp.nome}</span>
+          <span className="text-ui-primary font-bold text-[11px] uppercase tracking-wide">{emp.nome}</span>
           <span className="text-ui-muted font-mono text-[9px] ml-2">{formatCNPJ(emp.cnpj)}</span>
         </td>
       </tr>
@@ -55,7 +55,7 @@ function EmpresaLinhas({
         </tr>
       ))}
       <tr className="bg-ui-surface-2 border-t border-dashed border-ui-border">
-        <td colSpan={6} className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-ui-muted font-bold">Subtotal — {emp.nome}</td>
+        <td colSpan={6} className="px-3 py-1.5 text-[9px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalBruto)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalBaseCalculo)}</td>
         <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalIr)}</td>
@@ -135,16 +135,16 @@ function Darf() {
         description="Relatório de Impostos Retidos por Mês/Ano de Pagamento"
       />
 
-      <div className="glass-panel p-4">
+      <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="flex items-center gap-1 mb-1 text-[10px] uppercase tracking-widest font-bold text-ui-muted">
+            <label className="flex items-center gap-1 mb-1 text-[11px] uppercase tracking-wider font-bold text-ui-muted">
               Mês
             </label>
             <select
               value={mes}
               onChange={e => setMes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+              className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
             >
               <option value="">Selecione o mês</option>
               {['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((m, i) => (
@@ -153,7 +153,7 @@ function Darf() {
             </select>
           </div>
           <div>
-            <label className="flex items-center gap-1 mb-1 text-[10px] uppercase tracking-widest font-bold text-ui-muted">
+            <label className="flex items-center gap-1 mb-1 text-[11px] uppercase tracking-wider font-bold text-ui-muted">
               Ano
             </label>
             <input
@@ -162,7 +162,7 @@ function Darf() {
               max="2100"
               value={ano}
               onChange={e => setAno(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-ui-border bg-ui-surface text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+              className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
             />
           </div>
           <Button variant="primary" size="md" loading={loading} onClick={fetchDarf} className="mb-0.5">
@@ -170,7 +170,7 @@ function Darf() {
           </Button>
         </div>
         {error && (
-          <div className="mt-3 p-3 rounded-lg bg-ui-danger-soft border border-ui-danger text-ui-danger text-sm">
+          <div className="mt-3 p-3 rounded-ui-lg bg-ui-danger-soft border border-ui-danger text-ui-danger text-sm">
             {error}
           </div>
         )}
@@ -180,7 +180,7 @@ function Darf() {
         <div className="flex items-center justify-center py-16">
           <div className="flex flex-col items-center gap-3">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
-            <p className="text-ui-muted text-sm tracking-widest uppercase">Gerando relatório DARF...</p>
+            <p className="text-ui-muted text-sm tracking-wider uppercase">Gerando relatório DARF...</p>
           </div>
         </div>
       )}
@@ -195,42 +195,42 @@ function Darf() {
       {searched && !loading && temResultado && results.length > 0 && (
         <>
           {totalElements > results.length && (
-            <div className="p-3 rounded-lg bg-ui-warning-soft border border-ui-warning text-ui-warning text-sm">
+            <div className="p-3 rounded-ui-lg bg-ui-warning-soft border border-ui-warning text-ui-warning text-sm">
               D-10: Exibindo {results.length} de {totalElements} notas — o relatório está incompleto.
             </div>
           )}
-          <div className="glass-panel p-5">
+          <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Total de Notas</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Total de Notas</p>
                 <p className="text-ui-primary font-black text-3xl">{totalNps}</p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Grupos (Cód. Receita)</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Grupos (Cód. Receita)</p>
                 <p className="text-ui-primary font-black text-3xl">{totalGrupos}</p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Valor Bruto</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Valor Bruto</p>
                 <p className="text-ui-primary font-black text-xl">{formatCurrency(totalBruto)}</p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Soma dos Impostos</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Soma dos Impostos</p>
                 <p className="text-ui-primary font-black text-xl">{formatCurrency(totalImpostos)}</p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Período</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Período</p>
                 <p className="text-ui-muted font-black text-2xl">
                   {mesLabel?.substring(0, 3).toUpperCase()}/{String(anoNum).slice(2)}
                 </p>
               </div>
               <div className="text-center">
-                <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-1">Data de Pagamento</p>
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Data de Pagamento</p>
                 <p className="text-ui-muted font-black text-xl">{dataPag}</p>
               </div>
             </div>
           </div>
-          <div className="glass-panel p-4">
-            <p className="text-[10px] uppercase tracking-widest text-ui-muted mb-3 font-bold">Prévia — Totais por Código de Receita</p>
+          <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-4">
+            <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-3 font-bold">Prévia — Totais por Código de Receita</p>
             <div className="space-y-1.5">
               {groups.map((g, i) => (
                 <div key={i} className="flex items-center gap-2">
@@ -246,22 +246,22 @@ function Darf() {
           <div className="space-y-4">
             {groups.map((g, gIdx) => {
               return (
-                <div key={`grupo-${gIdx}`} className="glass-panel overflow-hidden">
+                <div key={`grupo-${gIdx}`} className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm overflow-hidden">
                   <div className="px-4 py-3 bg-ui-surface-2 border-b border-ui-border">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1">
-                          <span className="text-ui-muted text-[10px] uppercase tracking-widest font-bold">Cód. Receita</span>
+                          <span className="text-ui-muted text-[11px] uppercase tracking-wider font-bold">Cód. Receita</span>
                           <span className="px-3 py-0.5 rounded-full bg-ui-primary-soft border border-ui-primary/40 text-ui-primary font-black font-mono text-base">
                             {g.codigoReceita ?? '—'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 text-[10px] text-ui-muted">
-                          <span className="uppercase tracking-widest">Qnt. NPs</span>
+                        <div className="flex items-center gap-1 text-[11px] text-ui-muted">
+                          <span className="uppercase tracking-wider">Qnt. NPs</span>
                           <span className="text-ui-primary font-bold">{g.qtdNps}</span>
                         </div>
-                        <div className="flex items-center gap-1 text-[10px] text-ui-muted">
-                          <span className="uppercase tracking-widest">Valor Total:</span>
+                        <div className="flex items-center gap-1 text-[11px] text-ui-muted">
+                          <span className="uppercase tracking-wider">Valor Total:</span>
                           <span className="text-ui-primary font-bold">{formatCurrency(g.totalImpostos)}</span>
                         </div>
                       </div>
@@ -271,17 +271,17 @@ function Darf() {
                     <table className="w-full min-w-full border-collapse text-ui-text">
                       <thead className="border-b border-ui-border bg-ui-surface-2">
                         <tr className="border-b border-ui-border bg-ui-surface-2 sticky top-0 z-10">
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-widest font-bold text-ui-muted">CNPJ</th>
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-widest font-bold text-ui-muted">Beneficiário</th>
-                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-widest font-bold text-ui-muted">Nº NP</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">Valor Bruto</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">Valor Item</th>
-                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">IR</th>
-                          {hasCsll && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">CSLL</th>}
-                          {hasCofins && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">COFINS</th>}
-                          {hasPis && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">PIS/PASEP</th>}
-                          {hasRetAgr && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">Ret. Agr.</th>}
-                          {hasDarfCol && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-widest font-bold text-ui-muted">DARF</th>}
+                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">CNPJ</th>
+                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">Beneficiário</th>
+                          <th className="px-3 py-2 text-left text-[9px] uppercase tracking-wider font-bold text-ui-muted">Nº NP</th>
+                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Valor Bruto</th>
+                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Valor Item</th>
+                          <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">IR</th>
+                          {hasCsll && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">CSLL</th>}
+                          {hasCofins && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">COFINS</th>}
+                          {hasPis && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">PIS/PASEP</th>}
+                          {hasRetAgr && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">Ret. Agr.</th>}
+                          {hasDarfCol && <th className="px-3 py-2 text-right text-[9px] uppercase tracking-wider font-bold text-ui-muted">DARF</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -298,7 +298,7 @@ function Darf() {
                           />
                         ))}
                         <tr className="bg-ui-surface-2 border-t-2 border-ui-primary/40">
-                          <td colSpan={NUM_COLS} className="px-3 py-2 text-[9px] uppercase tracking-widest text-ui-primary font-black">Total Geral — Cód. {g.codigoReceita ?? '—'}</td>
+                          <td colSpan={NUM_COLS} className="px-3 py-2 text-[9px] uppercase tracking-wider text-ui-primary font-black">Total Geral — Cód. {g.codigoReceita ?? '—'}</td>
                           <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs">{formatCurrency(g.totalBruto)}</td>
                           <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs">{formatCurrency(g.totalBaseCalculo)}</td>
                           <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalIr, 0))}</td>

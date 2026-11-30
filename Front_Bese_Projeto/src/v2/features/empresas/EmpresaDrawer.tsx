@@ -119,11 +119,11 @@ export function EmpresaDrawer({
       {modoVisualizacao && !!record && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">CNPJ</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">CNPJ</span>
             <span className="font-mono text-ui-text">{formatCNPJ(record.cnpj)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-ui-muted">Nome</span>
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Nome</span>
             <span className="text-ui-text">{record.nome}</span>
           </div>
         </div>

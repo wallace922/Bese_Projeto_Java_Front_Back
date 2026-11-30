@@ -22,7 +22,7 @@ function gruposDoItem(item: PaymentNoteItemDto): TaxDto[] {
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <span className="block text-[10px] uppercase tracking-widest font-bold text-ui-muted">{label}</span>
+      <span className="block text-[11px] uppercase tracking-wider font-bold text-ui-muted">{label}</span>
       <span className="block text-sm text-ui-text">{children}</span>
     </div>
   );
@@ -90,7 +90,7 @@ export function NotaViewDrawer({ isOpen, record, onClose, onEditar }: NotaViewDr
               {grupos.map((grupo, grupoIdx) => (
                 <div key={grupo.id ?? grupoIdx} className="border-t border-ui-border pt-3 space-y-2">
                   {grupos.length > 1 && (
-                    <span className="text-[10px] uppercase tracking-widest font-bold text-ui-muted">
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-ui-muted">
                       Grupo {grupoIdx + 1}
                     </span>
                   )}

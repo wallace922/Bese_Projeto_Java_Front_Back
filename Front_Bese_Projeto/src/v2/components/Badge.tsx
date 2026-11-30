@@ -9,12 +9,12 @@ export type BadgeVariant =
   | 'info';
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-ui-surface-2 text-ui-text',
-  primary: 'bg-ui-primary text-ui-on-primary',
-  success: 'bg-ui-success text-ui-on-primary',
-  warning: 'bg-ui-warning text-ui-on-primary',
-  danger: 'bg-ui-danger text-ui-on-primary',
-  info: 'bg-ui-info text-ui-on-primary',
+  default: 'border border-ui-border bg-ui-surface-2 text-ui-muted',
+  primary: 'border border-ui-primary/20 bg-ui-primary-soft text-ui-primary-soft-text',
+  success: 'border border-ui-success/20 bg-ui-success-soft text-ui-success',
+  warning: 'border border-ui-warning/20 bg-ui-warning-soft text-ui-warning',
+  danger: 'border border-ui-danger/20 bg-ui-danger-soft text-ui-danger',
+  info: 'border border-ui-info/20 bg-ui-info-soft text-ui-info',
 };
 
 /** Badge simples com texto sempre visível (não só cor). */
@@ -25,7 +25,7 @@ export function Badge({
 }: PropsWithChildren & { variant?: BadgeVariant; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] uppercase tracking-widest font-bold ${variantClasses[variant]} ${className}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${variantClasses[variant]} ${className}`}
     >
       {children}
     </span>
