@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { DataTable } from '../../components/DataTable';
 import { Button } from '../../components/Button';
@@ -25,6 +25,11 @@ export default function RegrasImpostos() {
     }
     setLoading(false);
   }, []);
+
+  // Carrega as regras ao montar a tela
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const { mode, record, isOpen, openNovo, openEditar, fechar } =
     useDrawerRoute<TaxRuleDto>();
