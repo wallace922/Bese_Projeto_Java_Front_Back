@@ -5,58 +5,60 @@
  * Importado exclusivamente por V2App.tsx (T3.1).
  */
 
-/* ── Tema claro (padrão, D-05) ── */
+/* ── Tema claro (padrão, D-05) — "papel quente": sem branco puro nem texto
+     preto-azulado; bege suave de fundo, cartões levemente mais claros e
+     texto grafite. Todos os pares de contraste seguem ≥ 4.5:1 (check:contrast). ── */
 .ui-v2 {
-  --ui-bg: 248 250 252;
-  --ui-surface: 255 255 255;
-  --ui-surface-2: 241 245 249;
-  --ui-border: 226 232 240;
-  --ui-border-strong: 203 213 225;
-  --ui-text: 15 23 42;
-  --ui-muted: 71 85 105;
-  --ui-primary: 37 99 235;
-  --ui-primary-hover: 29 78 216;
+  --ui-bg: 246 244 239;
+  --ui-surface: 252 251 248;
+  --ui-surface-2: 240 238 231;
+  --ui-border: 227 224 216;
+  --ui-border-strong: 208 204 194;
+  --ui-text: 44 40 36;
+  --ui-muted: 100 94 86;
+  --ui-primary: 29 78 216;
+  --ui-primary-hover: 30 64 175;
   --ui-on-primary: 255 255 255;
-  --ui-primary-soft: 239 246 255;
+  --ui-primary-soft: 233 239 253;
   --ui-primary-soft-text: 29 78 216;
-  --ui-success: 4 120 87;
-  --ui-success-soft: 236 253 245;
-  --ui-warning: 180 83 9;
-  --ui-warning-soft: 255 251 235;
-  --ui-danger: 185 28 28;
-  --ui-danger-soft: 254 242 242;
-  --ui-info: 3 105 161;
-  --ui-info-soft: 240 249 255;
+  --ui-success: 6 95 70;
+  --ui-success-soft: 226 242 235;
+  --ui-warning: 146 64 14;
+  --ui-warning-soft: 253 243 222;
+  --ui-danger: 153 27 27;
+  --ui-danger-soft: 250 232 230;
+  --ui-info: 7 89 133;
+  --ui-info-soft: 231 242 250;
   --ui-ring: 59 130 246;
 
   /* Tokens adicionais (T-20, T-22) */
   --ui-link: 29 78 216;
-  --ui-overlay: 15 23 42 / 60%;
-  --ui-danger-solid: 185 28 28;
-  --ui-danger-hover: 153 27 27;
+  --ui-overlay: 44 40 36 / 60%;
+  --ui-danger-solid: 153 27 27;
+  --ui-danger-hover: 127 29 29;
   --ui-on-danger: 255 255 255;
 
   /* ── Camadas de UI (T-30): triplets puros (alpha via <alpha-value> no Tailwind
      ou rgb(var(--x) / <alpha>) nas regras CSS abaixo) ── */
   /* Tema claro: sidebar claro (acompanha o tema, não fica escuro) */
-  --ui-sidebar-bg: 255 255 255;
-  --ui-sidebar-border: 226 232 240;
-  --ui-sidebar-text: 71 85 105;
-  --ui-sidebar-active-bg: 37 99 235;
+  --ui-sidebar-bg: 252 251 248;
+  --ui-sidebar-border: 227 224 216;
+  --ui-sidebar-text: 100 94 86;
+  --ui-sidebar-active-bg: 29 78 216;
   --ui-sidebar-active-text: 29 78 216;
-  --ui-sidebar-icon: 100 116 139;
+  --ui-sidebar-icon: 120 113 108;
 
-  --ui-topbar-bg: 248 250 252;
-  --ui-topbar-border: 226 232 240;
+  --ui-topbar-bg: 246 244 239;
+  --ui-topbar-border: 227 224 216;
 
-  --ui-input-bg: 255 255 255;
-  --ui-input-border: 203 213 225;
-  --ui-input-border-hover: 148 163 184;
+  --ui-input-bg: 255 254 252;
+  --ui-input-border: 208 204 194;
+  --ui-input-border-hover: 160 153 142;
   --ui-input-focus-ring: 59 130 246;
 
-  --ui-table-header-bg: 241 245 249;
-  --ui-table-row-hover: 239 246 255;
-  --ui-table-zebra: 248 250 252;
+  --ui-table-header-bg: 240 238 231;
+  --ui-table-row-hover: 233 236 248;
+  --ui-table-zebra: 246 244 239;
 
   color-scheme: light;
 }
@@ -143,7 +145,7 @@
 /* O fundo do documento acompanha o tema. Sem isso, a área de overscroll e o
    primeiro paint ficam brancos (o "flash" ao alternar claro/escuro). */
 html[data-ui-theme='light'] {
-  background-color: rgb(248 250 252);
+  background-color: rgb(246 244 239);
   color-scheme: light;
 }
 html[data-ui-theme='dark'] {
@@ -172,8 +174,8 @@ html[data-ui-theme='dark'] {
 .ui-v2[data-theme='light'] .ui-card {
   background-image: linear-gradient(
     180deg,
-    rgb(255 255 255 / 0.85),
-    rgb(255 255 255 / 0) 55%
+    rgb(255 254 251 / 0.7),
+    rgb(255 254 251 / 0) 55%
   );
 }
 
