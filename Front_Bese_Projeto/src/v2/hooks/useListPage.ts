@@ -23,7 +23,7 @@ export function useListPage<T>(
       try {
         const result = await fetchPage(page, pageSize);
         if (result.data) {
-          setData(result.data.content);
+          setData(Array.isArray(result.data.content) ? result.data.content : []);
           setPageNumber(result.data.pageNumber);
           setTotalElements(result.data.totalElements);
           setTotalPages(result.data.totalPages);
