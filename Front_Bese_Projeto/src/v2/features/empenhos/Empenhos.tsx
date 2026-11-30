@@ -4,6 +4,7 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { EmpenhoDrawer } from './EmpenhoDrawer';
@@ -55,25 +56,50 @@ export default function Empenhos() {
   const handleVer = useCallback((item: EmpenhoDto) => openVer(item), [openVer]);
 
   const columns = [
-    { key: 'numero', label: 'Nº', render: (row: EmpenhoDto) => row.numero.toString() },
-    { key: 'ano', label: 'Ano', render: (row: EmpenhoDto) => row.ano.toString() },
-    { key: 'planoInterno', label: 'Plano Interno', render: (row: EmpenhoDto) => row.internalPlan ?? '—' },
-    { key: 'natureza', label: 'Natureza', render: (row: EmpenhoDto) => row.nature.toString() },
+    {
+      key: 'numero',
+      label: 'Nº',
+      numeric: true,
+      className: 'w-[60px] shrink-0 font-mono text-[14px]',
+      render: (row: EmpenhoDto) => row.numero.toString(),
+    },
+    {
+      key: 'ano',
+      label: 'Ano',
+      numeric: true,
+      className: 'w-[60px] shrink-0 font-mono text-[14px]',
+      render: (row: EmpenhoDto) => row.ano.toString(),
+    },
+    {
+      key: 'planoInterno',
+      label: 'Plano Interno',
+      render: (row: EmpenhoDto) => row.internalPlan ?? '—',
+      className: 'w-[120px] shrink-0',
+    },
+    {
+      key: 'natureza',
+      label: 'Natureza',
+      numeric: true,
+      render: (row: EmpenhoDto) => row.nature.toString(),
+    },
     {
       key: 'fonteOrigem',
       label: 'Fonte Origem',
+      numeric: true,
       render: (row: EmpenhoDto) => (row.fontDeOrigin ? row.fontDeOrigin.toString() : '—'),
     },
   ];
 
   return (
     <div className="space-y-5">
+      {error && <Alert variant="danger">{error}</Alert>}
+
       <PageHeader
         title="Empenhos"
         description="Cadastro e busca de empenhos (número + ano)"
         actions={
           <Button variant="primary" onClick={handleNovo} disabled={loading}>
-            + Novo
+            + Novo Empenho
           </Button>
         }
       />
@@ -92,29 +118,14 @@ export default function Empenhos() {
 
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="rounded-ui-lg border border-ui-danger bg-ui-danger-soft p-5 text-center shadow-ui-sm">
-          <p className="text-[15px] font-bold text-ui-danger">
-            Erro ao carregar empenhos
-          </p>
-          <p className="mt-1 text-[13px] text-ui-danger">{error}</p>
-          <button
-            onClick={refresh}
-            className="mt-3 rounded-ui-md border border-ui-danger px-3.5 py-2 text-[13px] font-medium text-ui-danger transition-colors hover:bg-ui-danger/10"
-          >
-            Tentar novamente
-          </button>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
       {!loading && data.length === 0 && !error && (
         <EmptyState
           title="Nenhum empenho encontrado"
-          hint='Não há empenhos cadastrados.'
+          hint="Não há empenhos cadastrados. Use o botão acima para cadastrar um novo."
           actionLabel="+ Novo empenho"
           onAction={handleNovo}
         />

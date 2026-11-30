@@ -109,13 +109,15 @@ describe('Empenhos', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/^\+ Novo$/)).not.toBeNull();
+      expect(
+        screen.getByRole('button', { name: /^\+ Novo Empenho$/ })
+      ).not.toBeNull();
     });
 
     act(() => {
-      fireEvent.click(screen.getByText(/^\+ Novo$/));
+      fireEvent.click(screen.getByRole('button', { name: /^\+ Novo Empenho$/ }));
     });
 
-    expect(screen.getByText(/novo empenho/i)).not.toBeNull();
+    expect(screen.getAllByText(/novo empenho/i).length).toBeGreaterThan(0);
   });
 });

@@ -4,6 +4,7 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { PlanejamentoDrawer } from './PlanejamentoDrawer';
@@ -55,24 +56,45 @@ export default function Planejamentos() {
   const handleVer = useCallback((item: FinancialPlanningDto) => openVer(item), [openVer]);
 
   const columns = [
-    { key: 'numero', label: 'Nº', render: (row: FinancialPlanningDto) => row.numero.toString() },
-    { key: 'data', label: 'Data', render: (row: FinancialPlanningDto) => row.data },
+    {
+      key: 'numero',
+      label: 'Nº',
+      numeric: true,
+      className: 'w-[60px] shrink-0 font-mono text-[14px]',
+      render: (row: FinancialPlanningDto) => row.numero.toString(),
+    },
+    {
+      key: 'data',
+      label: 'Data',
+      className: 'w-[110px] shrink-0',
+      render: (row: FinancialPlanningDto) => row.data,
+    },
     {
       key: 'vinculacao',
       label: 'Vinculação',
+      numeric: true,
+      className: 'w-[100px] shrink-0 font-mono text-[14px]',
       render: (row: FinancialPlanningDto) => row.vinculation.toString(),
     },
-    { key: 'origem', label: 'Origem', render: (row: FinancialPlanningDto) => row.origin.toString() },
+    {
+      key: 'origem',
+      label: 'Origem',
+      numeric: true,
+      className: 'w-[100px] shrink-0 font-mono text-[14px]',
+      render: (row: FinancialPlanningDto) => row.origin.toString(),
+    },
   ];
 
   return (
     <div className="space-y-5">
+      {error && <Alert variant="danger">{error}</Alert>}
+
       <PageHeader
         title="Planejamento Financeiro"
         description="Cadastro e busca de planejamentos financeiros"
         actions={
           <Button variant="primary" onClick={handleNovo} disabled={loading}>
-            + Novo
+            + Novo Planejamento
           </Button>
         }
       />
@@ -91,14 +113,14 @@ export default function Planejamentos() {
 
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && (
+      {!loading && data.length === 0 && !error && (
         <EmptyState
           title="Nenhum planejamento encontrado"
-          hint={error || 'Não há planejamentos cadastrados.'}
+          hint="Não há planejamentos financeiros cadastrados. Use o botão acima para cadastrar um novo."
           actionLabel="+ Novo planejamento"
           onAction={handleNovo}
         />

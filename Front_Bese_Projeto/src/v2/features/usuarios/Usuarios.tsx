@@ -9,6 +9,8 @@ import { Pagination } from '../../components/Pagination';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { useListPage } from '../../hooks/useListPage';
 import { useToast } from '../../../contexts/ToastContext';
+import { Badge } from '../../components/Badge';
+import { IconButton } from '../../components/IconButton';
 import {
   deleteUser,
   getAllUsers,
@@ -17,6 +19,57 @@ import {
 import type { Role, UserDto } from '../../../types';
 import { maskCpf } from '../../../lib/utils';
 import UsuarioDrawer from './UsuarioDrawer';
+
+const EditIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const DeleteIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </svg>
+);
+
+/** Badge de role com cor semântica. */
+function RoleBadge({ role }: { role: Role }) {
+  const variant: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info' =
+    role === 'ADMIN' ? 'warning' : 'info';
+  return <Badge variant={variant}>{role}</Badge>;
+}
+
+/** Ícone de ação com aria-label. */
+function ActionIcon({
+  label,
+  title,
+  onClick,
+  svg,
+  variant = 'default',
+}: {
+  label: string;
+  title?: string;
+  onClick: () => void;
+  svg: React.ReactNode;
+  variant?: 'default' | 'danger';
+}) {
+  return (
+    <IconButton
+      ariaLabel={label}
+      variant={variant}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className="p-1.5 text-ui-muted hover:text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+      title={title}
+    >
+      {svg}
+    </IconButton>
+  );
+}
 
 /** Tela de Usuários (ADMIN) — padrão lista+drawer (§8.10). */
 export default function Usuarios() {
@@ -83,48 +136,56 @@ export default function Usuarios() {
     }
   }, [excluindo, handleLimparBusca, refresh, success, toastError, usuarioBuscado]);
 
-  const roleBadge = (role: Role) => (
-    <span
-      className={`text-xs font-bold uppercase px-2 py-0.5 rounded border ${
-        role === 'ADMIN'
-          ? 'border-ui-warning text-ui-warning bg-ui-warning-soft'
-          : 'border-ui-info text-ui-info bg-ui-info-soft'
-      }`}
-    >
-      {role}
-    </span>
-  );
+  const handleEditar = (row: UserDto) => {
+    openEditar(row);
+  };
+
+  const handleExcluirAcao = (row: UserDto) => {
+    setExcluindo(row);
+  };
 
   const columns = [
-    { key: 'id', label: 'ID', render: (row: UserDto) => row.id },
-    { key: 'name', label: 'Nome', render: (row: UserDto) => row.name },
-    { key: 'cpf', label: 'CPF', render: (row: UserDto) => <span className="font-mono">{maskCpf(row.cpf)}</span> },
-    { key: 'role', label: 'Perfil', render: (row: UserDto) => roleBadge(row.role) },
+    {
+      key: 'id',
+      label: 'ID',
+      numeric: true,
+      className: 'w-[50px] shrink-0 font-mono text-[14px] text-right',
+      render: (row: UserDto) => row.id,
+    },
+    {
+      key: 'name',
+      label: 'Nome',
+      render: (row: UserDto) => row.name,
+    },
+    {
+      key: 'cpf',
+      label: 'CPF',
+      className: 'w-[150px] shrink-0 font-mono text-[14px]',
+      render: (row: UserDto) => <span>{maskCpf(row.cpf)}</span>,
+    },
+    {
+      key: 'role',
+      label: 'Perfil',
+      render: (row: UserDto) => <RoleBadge role={row.role} />,
+    },
     {
       key: 'acoes',
       label: 'Ações',
+      className: 'w-[120px] shrink-0',
       render: (row: UserDto) => (
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              openEditar(row);
-            }}
-          >
-            Editar
-          </Button>
-          <Button
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label="Editar usuário"
+            onClick={() => handleEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label="Excluir"
+            title="Excluir usuário"
+            onClick={() => handleExcluirAcao(row)}
+            svg={DeleteIcon}
             variant="danger"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              setExcluindo(row);
-            }}
-          >
-            Excluir
-          </Button>
+          />
         </div>
       ),
     },
@@ -132,6 +193,9 @@ export default function Usuarios() {
 
   return (
     <div className="space-y-5">
+      {erroBusca && <Alert variant="danger">{erroBusca}</Alert>}
+      {error && <Alert variant="danger">{error}</Alert>}
+
       <PageHeader
         title="Usuários"
         description="Gerenciamento de usuários e perfis de acesso"
@@ -168,9 +232,6 @@ export default function Usuarios() {
         )}
       </form>
 
-      {erroBusca && <Alert variant="danger">{erroBusca}</Alert>}
-      {error && <Alert variant="danger">{error}</Alert>}
-
       {!loading && exibidos.length === 0 && (
         <EmptyState
           title="Nenhum usuário encontrado"
@@ -186,7 +247,7 @@ export default function Usuarios() {
             columns={columns}
             data={exibidos}
             density="comfortable"
-            onRowClick={openEditar}
+            onRowClick={handleEditar}
           />
           {!usuarioBuscado && (
             <Pagination

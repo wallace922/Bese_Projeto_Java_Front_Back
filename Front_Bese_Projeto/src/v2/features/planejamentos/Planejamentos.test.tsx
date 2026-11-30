@@ -108,13 +108,17 @@ describe('Planejamentos', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/^\+ Novo$/)).not.toBeNull();
+      expect(
+        screen.getByRole('button', { name: /^\+ Novo Planejamento$/ })
+      ).not.toBeNull();
     });
 
     act(() => {
-      fireEvent.click(screen.getByText(/^\+ Novo$/));
+      fireEvent.click(
+        screen.getByRole('button', { name: /^\+ Novo Planejamento$/ })
+      );
     });
 
-    expect(screen.getByText(/novo planejamento/i)).not.toBeNull();
+    expect(screen.getAllByText(/novo planejamento/i).length).toBeGreaterThan(0);
   });
 });

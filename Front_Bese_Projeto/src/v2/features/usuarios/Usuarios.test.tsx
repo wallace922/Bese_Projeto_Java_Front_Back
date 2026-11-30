@@ -96,7 +96,10 @@ describe('Usuários', () => {
     renderPage();
     await screen.findByText('João Lima');
 
-    fireEvent.click(screen.getAllByRole('button', { name: /^excluir$/i })[0]);
+    const excluirBtns = await screen.findAllByRole('button', {
+      name: /^excluir$/i,
+    });
+    fireEvent.click(excluirBtns[0]);
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText(/deseja realmente excluir/i)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: /^excluir$/i }));
