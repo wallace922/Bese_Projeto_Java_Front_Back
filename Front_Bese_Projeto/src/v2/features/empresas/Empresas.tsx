@@ -24,8 +24,8 @@ export default function Empresas() {
         const filtrado = termoBusca
           ? result.data.content.filter(
               (e: EmpresaDto) =>
-                e.nome.toLowerCase().includes(termoBusca.toLowerCase()) ||
-                e.cnpj.includes(termoBusca)
+                (e.nome ?? '').toLowerCase().includes(termoBusca.toLowerCase()) ||
+                (e.cnpj ?? '').includes(termoBusca)
             )
           : result.data.content;
         return {
@@ -69,10 +69,10 @@ export default function Empresas() {
     {
       key: 'cnpj',
       label: 'CNPJ',
-      render: (row: EmpresaDto) => formatCNPJ(row.cnpj),
+      render: (row: EmpresaDto) => formatCNPJ(row.cnpj ?? ''),
       className: 'w-[190px] shrink-0 font-mono text-[14px]',
     },
-    { key: 'nome', label: 'Nome', render: (row: EmpresaDto) => row.nome },
+    { key: 'nome', label: 'Nome', render: (row: EmpresaDto) => row.nome ?? '—' },
   ];
 
   return (

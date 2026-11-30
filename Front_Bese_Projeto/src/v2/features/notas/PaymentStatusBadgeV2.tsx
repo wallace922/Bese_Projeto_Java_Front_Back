@@ -14,8 +14,16 @@ const labels: Record<PaymentNoteDto['status'], string> = {
   A_PAGAR: 'A Pagar',
 };
 
-/** Badge de status da nota, com texto sempre visível. */
-export function PaymentStatusBadgeV2({ status }: { status: PaymentNoteDto['status'] }) {
+/** Badge de status da nota, com texto sempre visível.
+ * Tolerante a status nulo (coluna anulável no banco em registros antigos). */
+export function PaymentStatusBadgeV2({ status }: { status: PaymentNoteDto['status'] | null | undefined }) {
+  if (!status || !styles[status]) {
+    return (
+      <span className="inline-block px-2 py-0.5 rounded border border-ui-border bg-ui-surface-2 text-ui-muted text-xs font-bold uppercase tracking-wider">
+        —
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-block px-2 py-0.5 rounded border text-xs font-bold uppercase tracking-wider ${styles[status]}`}

@@ -153,7 +153,7 @@ export default function InicioV2() {
                   >
                     <span>
                       NP {v.paymentNoteBasicDto?.numeroNp ?? '—'}
-                      {v.empenhoDto ? ` · Emp. ${v.empenhoDto.numero}/${v.empenhoDto.ano}` : ''}
+                      {v.empenhoDto ? ` · Emp. ${v.empenhoDto.numero ?? '—'}/${v.empenhoDto.ano ?? '—'}` : ''}
                     </span>
                     <span className="font-mono text-ui-text">
                       {v.value != null ? formatCurrency(v.value) : '—'}

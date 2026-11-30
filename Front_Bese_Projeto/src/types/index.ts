@@ -7,6 +7,9 @@ export type TaxStatus = 'CALCULATED' | 'PENDING' | 'EXEMPT';
 
 export interface EmpenhoDto {
   id?: number;
+  /* ATENÇÃO: embora o tipo diga number/string, todas as colunas (exceto id)
+   * aceitam NULL no banco — registros antigos podem ter campo nulo.
+   * Na v2 trate sempre com null-safe (?? / String(x ?? '—')). */
   numero: number;
   ano: number;
   /** Opcional no backend — pode ser null em registros antigos. */
@@ -28,6 +31,8 @@ export interface EmpresaDto {
 /** Corresponde a FinancialPlanningBasicDto no backend. */
 export interface FinancialPlanningDto {
   id?: number;
+  /* ATENÇÃO: colunas anuláveis no banco (registros antigos) — na v2 trate
+   * sempre com null-safe (?? / String(x ?? '—')). */
   numero: number;
   data: string;
   vinculation: number;

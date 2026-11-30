@@ -71,7 +71,7 @@ export default function RegrasImpostos() {
       label: 'Cód. EFD',
       numeric: true,
       className: 'w-[90px] shrink-0 font-mono text-[14px] text-right',
-      render: (row: TaxRuleDto) => row.codEfd.toString(),
+      render: (row: TaxRuleDto) => (row.codEfd != null ? String(row.codEfd) : '—'),
     },
     {
       key: 'codigoReceita',

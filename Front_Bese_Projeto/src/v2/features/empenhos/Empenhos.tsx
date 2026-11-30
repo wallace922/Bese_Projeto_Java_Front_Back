@@ -23,10 +23,10 @@ export default function Empenhos() {
         const filtrado = termoBusca
           ? result.data.content.filter(
               (e: EmpenhoDto) =>
-                e.numero.toString().includes(termoBusca) ||
-                e.ano.toString().includes(termoBusca) ||
+                String(e.numero ?? '').includes(termoBusca) ||
+                String(e.ano ?? '').includes(termoBusca) ||
                 (e.internalPlan ?? '').toLowerCase().includes(termoBusca.toLowerCase()) ||
-                e.nature.toString().includes(termoBusca)
+                String(e.nature ?? '').includes(termoBusca)
             )
           : result.data.content;
         return {
@@ -76,14 +76,14 @@ export default function Empenhos() {
       label: 'Nº',
       numeric: true,
       className: 'w-[60px] shrink-0 font-mono text-[14px]',
-      render: (row: EmpenhoDto) => row.numero.toString(),
+      render: (row: EmpenhoDto) => (row.numero != null ? String(row.numero) : '—'),
     },
     {
       key: 'ano',
       label: 'Ano',
       numeric: true,
       className: 'w-[60px] shrink-0 font-mono text-[14px]',
-      render: (row: EmpenhoDto) => row.ano.toString(),
+      render: (row: EmpenhoDto) => (row.ano != null ? String(row.ano) : '—'),
     },
     {
       key: 'planoInterno',
@@ -95,13 +95,13 @@ export default function Empenhos() {
       key: 'natureza',
       label: 'Natureza',
       numeric: true,
-      render: (row: EmpenhoDto) => row.nature.toString(),
+      render: (row: EmpenhoDto) => (row.nature != null ? String(row.nature) : '—'),
     },
     {
       key: 'fonteOrigem',
       label: 'Fonte Origem',
       numeric: true,
-      render: (row: EmpenhoDto) => (row.fontDeOrigin ? row.fontDeOrigin.toString() : '—'),
+      render: (row: EmpenhoDto) => (row.fontDeOrigin != null ? String(row.fontDeOrigin) : '—'),
     },
   ];
 

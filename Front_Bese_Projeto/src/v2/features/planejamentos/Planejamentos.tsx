@@ -23,10 +23,10 @@ export default function Planejamentos() {
         const filtrado = termoBusca
           ? result.data.content.filter(
               (e: FinancialPlanningDto) =>
-                e.numero.toString().includes(termoBusca) ||
-                e.data.includes(termoBusca) ||
-                e.vinculation.toString().includes(termoBusca) ||
-                e.origin.toString().includes(termoBusca)
+                String(e.numero ?? '').includes(termoBusca) ||
+                (e.data ?? '').includes(termoBusca) ||
+                String(e.vinculation ?? '').includes(termoBusca) ||
+                String(e.origin ?? '').includes(termoBusca)
             )
           : result.data.content;
         return {
@@ -76,27 +76,27 @@ export default function Planejamentos() {
       label: 'Nº',
       numeric: true,
       className: 'w-[60px] shrink-0 font-mono text-[14px]',
-      render: (row: FinancialPlanningDto) => row.numero.toString(),
+      render: (row: FinancialPlanningDto) => (row.numero != null ? String(row.numero) : '—'),
     },
     {
       key: 'data',
       label: 'Data',
       className: 'w-[110px] shrink-0',
-      render: (row: FinancialPlanningDto) => row.data,
+      render: (row: FinancialPlanningDto) => row.data ?? '—',
     },
     {
       key: 'vinculacao',
       label: 'Vinculação',
       numeric: true,
       className: 'w-[100px] shrink-0 font-mono text-[14px]',
-      render: (row: FinancialPlanningDto) => row.vinculation.toString(),
+      render: (row: FinancialPlanningDto) => (row.vinculation != null ? String(row.vinculation) : '—'),
     },
     {
       key: 'origem',
       label: 'Origem',
       numeric: true,
       className: 'w-[100px] shrink-0 font-mono text-[14px]',
-      render: (row: FinancialPlanningDto) => row.origin.toString(),
+      render: (row: FinancialPlanningDto) => (row.origin != null ? String(row.origin) : '—'),
     },
   ];
 

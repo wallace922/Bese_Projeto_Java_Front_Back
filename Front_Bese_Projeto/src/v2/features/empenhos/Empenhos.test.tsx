@@ -120,4 +120,49 @@ describe('Empenhos', () => {
 
     expect(screen.getAllByText(/novo empenho/i).length).toBeGreaterThan(0);
   });
+
+  it('não quebra com campos nulos (registros antigos do banco)', async () => {
+    // nature/ano/numero podem ser NULL no banco (colunas anuláveis) —
+    // a tela deve renderizar '—' em vez de lançar "reading 'toString'".
+    const emphasisNulo = {
+      id: 99,
+      numero: null,
+      ano: null,
+      internalPlan: null,
+      nature: null,
+      fontDeOrigin: null,
+    } as unknown as EmpenhoDto;
+
+    vi.mocked(api.getAllEmpenho).mockResolvedValue({
+      data: {
+        content: [emphasisNulo],
+        pageNumber: 0,
+        pageSize: 50,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/v2/empenhos']}>
+          <Empenhos />
+        </MemoryRouter>
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    });
+
+    // Filtro também não pode quebrar com campo nulo
+    const filtro = screen.getByPlaceholderText(/filtrar nesta página/i);
+    fireEvent.change(filtro, { target: { value: '45' } });
+    await waitFor(() => {
+      expect(screen.getByText(/nenhum empenho encontrado/i)).not.toBeNull();
+    });
+  });
 });

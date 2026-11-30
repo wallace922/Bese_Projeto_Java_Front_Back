@@ -52,14 +52,15 @@ export function AssociarPFDrawer({
       const anoNP = nota?.dataLiquidacao ? parseInt(nota.dataLiquidacao.split('/')[2] ?? '0', 10) : undefined;
 
       // Busca Empenho e PF em paralelo (NP já é o próprio vínculo)
+      // (campos de Empenho podem ser nulos em registros antigos — usa ?? 0)
       const [empenhoRes, pfRes] = await Promise.all([
-        findEmpenhoByNumeroEAno(record.empenhoDto.numero, record.empenhoDto.ano),
+        findEmpenhoByNumeroEAno(record.empenhoDto?.numero ?? 0, record.empenhoDto?.ano ?? 0),
         findFinancialPlanningByNumber(numeroPFNum, anoPFNum),
       ]);
 
       const naoEncontrados: string[] = [];
       if (!nota) naoEncontrados.push(`NP ${record.paymentNoteBasicDto?.numeroNp ?? '?'}/${anoNP ?? '?'}`);
-      if (!empenhoRes.data) naoEncontrados.push(`Empenho ${record.empenhoDto.numero}/${record.empenhoDto.ano}`);
+      if (!empenhoRes.data) naoEncontrados.push(`Empenho ${record.empenhoDto?.numero ?? '?'}/${record.empenhoDto?.ano ?? '?'}`);
       if (!pfRes.data) naoEncontrados.push(`PF ${numeroPF}/${anoPF}`);
 
       if (naoEncontrados.length > 0) {
@@ -82,8 +83,8 @@ export function AssociarPFDrawer({
           dataLiquidacao: nota?.dataLiquidacao ?? '',
         },
         empenho: {
-          numero: record.empenhoDto.numero,
-          ano: record.empenhoDto.ano,
+          numero: record.empenhoDto?.numero ?? 0,
+          ano: record.empenhoDto?.ano ?? 0,
         },
         financialPlanning: {
           numero: numeroPFNum,

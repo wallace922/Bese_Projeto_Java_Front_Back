@@ -32,7 +32,9 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
 export function NotaViewDrawer({ isOpen, record, onClose, onEditar }: NotaViewDrawerProps) {
   if (!record) return null;
 
-  const total = record.value ?? record.items.reduce((sum, item) => sum + item.value, 0);
+  // items pode vir nulo do backend em registros antigos — trate como lista vazia
+  const itens = record.items ?? [];
+  const total = record.value ?? itens.reduce((sum, item) => sum + (item.value ?? 0), 0);
 
   return (
     <Drawer
@@ -64,14 +66,14 @@ export function NotaViewDrawer({ isOpen, record, onClose, onEditar }: NotaViewDr
 
       <div className="mt-5 space-y-4">
         <h3 className="text-sm font-bold text-ui-text">
-          Itens ({record.items.length}) e tributação
+          Itens ({itens.length}) e tributação
         </h3>
 
-        {record.items.length === 0 && (
+        {itens.length === 0 && (
           <p className="text-sm text-ui-muted">Esta nota não possui itens.</p>
         )}
 
-        {record.items.map((item, itemIdx) => {
+        {itens.map((item, itemIdx) => {
           const grupos = gruposDoItem(item);
           return (
             <div
