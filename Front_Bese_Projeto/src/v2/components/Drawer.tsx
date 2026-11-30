@@ -112,7 +112,7 @@ export function Drawer({
             ✕
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
       </div>
 
       {confirmDiscard && dirty && onDiscard && (

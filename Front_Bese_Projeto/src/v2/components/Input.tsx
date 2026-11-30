@@ -20,11 +20,11 @@ export const Input = forwardRef<
   ...props
 }, ref) => {
   return (
-    <div className="mb-4">
+    <div className="mb-3">
       {label && (
         <label
           htmlFor={props.id}
-          className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ui-muted"
+          className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ui-muted"
         >
           {label}
           {required && <span className="text-ui-danger">*</span>}

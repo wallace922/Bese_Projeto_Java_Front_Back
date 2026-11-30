@@ -202,6 +202,7 @@ export default function Vinculos() {
     {
       key: 'acoes',
       label: 'Ações',
+      stickyRight: true,
       render: (row: PaymentNoteEmpenhoBasicDto) => (
         <div className="flex items-center gap-1">
           <ActionIcon
@@ -217,7 +218,7 @@ export default function Vinculos() {
           />
         </div>
       ),
-      className: 'w-[200px] shrink-0',
+      className: 'w-[110px] shrink-0',
     },
   ];
 

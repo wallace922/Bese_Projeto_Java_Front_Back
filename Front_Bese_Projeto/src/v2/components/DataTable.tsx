@@ -9,6 +9,8 @@ export interface Column<T> {
   className?: string;
   /** Marca colunas numéricas para alinhamento à direita com tabular-nums. */
   numeric?: boolean;
+  /** Coluna fixa à direita (ex.: ações) — sempre visível mesmo com scroll horizontal. */
+  stickyRight?: boolean;
 }
 
 /** Tabela com cabeçalho sticky, zebra striping, hover nítido por linha,
@@ -104,12 +106,18 @@ export function DataTable<T>({
                   key={col.key}
                   className={`${cellPadding} text-left text-[11px] font-bold uppercase tracking-wider text-ui-muted ${
                     col.numeric ? 'text-right' : ''
+                  } ${
+                    col.stickyRight
+                      ? 'sticky right-0 z-10 bg-ui-surface-2 border-l border-ui-border'
+                      : ''
                   } ${col.className || ''}`}
                 >
                   {col.label}
                 </th>
               ))}
-              {onRowClick && <th className={`${cellPadding} w-8`} />}
+              {onRowClick && (
+                <th className={`${cellPadding} w-8 sticky right-0 z-10 bg-ui-surface-2 border-l border-ui-border`} />
+              )}
             </tr>
           </thead>
           <tbody>
@@ -141,6 +149,10 @@ export function DataTable<T>({
                         key={col.key}
                         className={`${cellPadding} ${rowDensity} ${
                           isNumeric ? 'ui-table-cell-numeric font-mono' : ''
+                        } ${
+                          col.stickyRight
+                            ? 'sticky right-0 z-10 bg-ui-surface border-l border-ui-border'
+                            : ''
                         } ${col.className || ''}`}
                       >
                         {col.render ? col.render(row) : String(row[col.key as keyof T])}
@@ -148,7 +160,7 @@ export function DataTable<T>({
                     );
                   })}
                   {onRowClick && (
-                    <td className={`${cellPadding} text-right`}>
+                    <td className={`${cellPadding} text-right sticky right-0 z-10 bg-ui-surface border-l border-ui-border`}>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();

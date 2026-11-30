@@ -21,8 +21,16 @@ export interface VinculoDrawerProps {
   record: PaymentNoteEmpenhoBasicDto | null;
   onClose: () => void;
   onSuccess: () => void;
-  /** Pós-criação de NP (§8.4): Nº/Ano para pré-preencher o vínculo. */
-  prefill?: { numeroNp: number; anoNp: number } | null;
+  /** Pós-criação de NP (§8.4): pré-preenche o vínculo (NP, Empenho, PF e valor). */
+  prefill?: {
+    numeroNp: number;
+    anoNp: number;
+    numeroEmpenho?: number;
+    anoEmpenho?: number;
+    numeroPF?: number;
+    anoPF?: number;
+    valor?: number;
+  } | null;
 }
 
 /** Drawer de Vínculo — novo/editar (§8.5). */
@@ -39,11 +47,17 @@ export function VinculoDrawer({
     record?.paymentNoteBasicDto?.numeroNp?.toString() ?? prefill?.numeroNp?.toString() ?? ''
   );
   const [anoNp, setAnoNp] = useState(prefill?.anoNp?.toString() ?? '');
-  const [numeroEmpenho, setNumeroEmpenho] = useState(record?.empenhoDto?.numero?.toString() ?? '');
-  const [anoEmpenho, setAnoEmpenho] = useState(record?.empenhoDto?.ano?.toString() ?? '');
-  const [numeroPF, setNumeroPF] = useState('');
-  const [anoPF, setAnoPF] = useState('');
-  const [valor, setValor] = useState(record?.value?.toString() ?? '');
+  const [numeroEmpenho, setNumeroEmpenho] = useState(
+    record?.empenhoDto?.numero?.toString() ?? prefill?.numeroEmpenho?.toString() ?? ''
+  );
+  const [anoEmpenho, setAnoEmpenho] = useState(
+    record?.empenhoDto?.ano?.toString() ?? prefill?.anoEmpenho?.toString() ?? ''
+  );
+  const [numeroPF, setNumeroPF] = useState(prefill?.numeroPF?.toString() ?? '');
+  const [anoPF, setAnoPF] = useState(prefill?.anoPF?.toString() ?? '');
+  const [valor, setValor] = useState(
+    record?.value?.toString() ?? (prefill?.valor != null ? prefill.valor.toString() : '')
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [encontrados, setEncontrados] = useState<{ np?: boolean; empenho?: boolean; pf?: boolean }>({});

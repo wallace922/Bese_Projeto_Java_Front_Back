@@ -43,7 +43,7 @@ export const MaskedInput = forwardRef<
   };
 
   return (
-    <div className="mb-4">
+    <div className="mb-3">
       {label && (
         <label
           htmlFor={props.id}

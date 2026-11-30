@@ -193,7 +193,8 @@ export default function Usuarios() {
     {
       key: 'acoes',
       label: 'Ações',
-      className: 'w-[120px] shrink-0',
+      stickyRight: true,
+      className: 'w-[110px] shrink-0',
       render: (row: UserDto) => (
         <div className="flex items-center gap-1">
           <ActionIcon

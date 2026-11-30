@@ -9,6 +9,19 @@ vi.mock('../../../services/api', () => ({
   getAllEmpenho: vi.fn(),
   saveEmpenho: vi.fn(),
   updateEmpenho: vi.fn(),
+  findEmpenhoByNumeroEAno: vi.fn(),
+}));
+
+vi.mock('../../../contexts/ToastContext', () => ({
+  useToast: () => ({
+    toasts: [],
+    push: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
+  ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 const empenhoMock: EmpenhoDto = {

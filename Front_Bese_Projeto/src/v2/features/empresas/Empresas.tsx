@@ -5,11 +5,12 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { EmpresaDrawer } from './EmpresaDrawer';
 import type { EmpresaDto } from '../../../types';
-import { getAllEmpresa } from '../../../services/api';
+import { getAllEmpresa, findEmpresaByCnpj } from '../../../services/api';
 import { formatCNPJ } from '../../../lib/utils';
 
 /** Tela de Empresas — padrão lista+drawer (D-03, §8.5). */
@@ -54,13 +55,46 @@ export default function Empresas() {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Deep link da busca global: /v2/empresas?busca=cnpj → pré-preenche o filtro
+  // Busca no servidor por CNPJ (independente da página atual)
+  const [cnpjBusca, setCnpjBusca] = useState('');
+  const [empresaBuscada, setEmpresaBuscada] = useState<EmpresaDto | null>(null);
+  const [erroBusca, setErroBusca] = useState<string | null>(null);
+  const [buscando, setBuscando] = useState(false);
+
+  const buscarPorCnpj = useCallback(async (cnpjRaw: string) => {
+    const digitos = cnpjRaw.replace(/\D/g, '');
+    if (digitos.length !== 14) {
+      setErroBusca('Informe os 14 dígitos do CNPJ.');
+      return;
+    }
+    setBuscando(true);
+    setErroBusca(null);
+    setEmpresaBuscada(null);
+    const result = await findEmpresaByCnpj(digitos);
+    setBuscando(false);
+    if (result.data) {
+      setEmpresaBuscada(result.data);
+    } else {
+      setErroBusca(result.errorMessage ?? 'Empresa não encontrada para este CNPJ.');
+    }
+  }, []);
+
+  // Deep link da busca global: /v2/empresas?busca=cnpj → busca no servidor
   useEffect(() => {
     const busca = searchParams.get('busca');
     if (!busca) return;
-    setTermoBusca(busca);
     setSearchParams({}, { replace: true });
-  }, [searchParams, setSearchParams]);
+    setCnpjBusca(busca);
+    void buscarPorCnpj(busca);
+  }, [searchParams, setSearchParams, buscarPorCnpj]);
+
+  const handleLimparBusca = useCallback(() => {
+    setCnpjBusca('');
+    setEmpresaBuscada(null);
+    setErroBusca(null);
+  }, []);
+
+  const exibidos = empresaBuscada ? [empresaBuscada] : data;
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpresaDto) => openVer(item), [openVer]);
@@ -87,51 +121,81 @@ export default function Empresas() {
         }
       />
 
-      {/* Barra de busca/filtro (cliente) */}
-      <div className="flex gap-2">
+      {/* Busca no servidor por CNPJ (acha em qualquer página) + filtro local da página */}
+      <div className="flex flex-wrap gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void buscarPorCnpj(cnpjBusca);
+          }}
+          className="flex flex-wrap gap-2 flex-1 min-w-64"
+        >
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Buscar empresa por CNPJ no servidor"
+            placeholder="Buscar por CNPJ (14 dígitos) em todas as páginas..."
+            value={cnpjBusca}
+            onChange={(e) => setCnpjBusca(e.target.value.replace(/\D/g, '').slice(0, 14))}
+            className="flex-1 min-w-56 rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+          />
+          <Button type="submit" variant="secondary" loading={buscando}>
+            Buscar
+          </Button>
+          {empresaBuscada && (
+            <Button type="button" variant="ghost" onClick={handleLimparBusca}>
+              Limpar busca
+            </Button>
+          )}
+        </form>
         <input
           type="text"
+          aria-label="Filtrar nesta página"
           placeholder="Filtrar nesta página (nome ou CNPJ)..."
           value={termoBusca}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setTermoBusca(e.target.value)
           }
-          className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+          className="w-full sm:w-72 rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
         />
       </div>
 
+      {erroBusca && <Alert variant="danger">{erroBusca}</Alert>}
+
       {/* Lista */}
-      {loading && (
+      {loading && !empresaBuscada && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && (
+      {!loading && exibidos.length === 0 && (
         <EmptyState
           title="Nenhuma empresa encontrada"
-          hint={error || 'Não há empresas cadastradas.'}
+          hint={erroBusca || error || 'Não há empresas cadastradas.'}
           actionLabel="+ Nova empresa"
           onAction={handleNovo}
         />
       )}
 
-      {!loading && data.length > 0 && (
+      {exibidos.length > 0 && (
         <>
           <DataTable
             columns={columns}
-            data={data}
+            data={exibidos}
             density="comfortable"
             onRowClick={handleVer}
             className="w-fit max-w-full"
           />
-          <Pagination
-            pageNumber={pageNumber}
-            totalPages={totalPages}
-            totalElements={totalElements}
-            onPageChange={goToPage}
-            loading={loading}
-          />
+          {!empresaBuscada && (
+            <Pagination
+              pageNumber={pageNumber}
+              totalPages={totalPages}
+              totalElements={totalElements}
+              onPageChange={goToPage}
+              loading={loading}
+            />
+          )}
         </>
       )}
 

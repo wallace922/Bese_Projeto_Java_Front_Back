@@ -34,7 +34,17 @@ export default function Notas() {
   const [anoBusca, setAnoBusca] = useState('');
   const [buscando, setBuscando] = useState(false);
   const [successNote, setSuccessNote] = useState<PaymentNoteDto | null>(null);
-  const [vinculoPrefill, setVinculoPrefill] = useState<{ numeroNp: number; anoNp: number } | null>(null);
+  /** Vínculo rápido preenchido no cadastro da NP (empenho/PF/valor). */
+  const [pendingVinculo, setPendingVinculo] = useState<import('./NotaForm').VinculoRapido | null>(null);
+  const [vinculoPrefill, setVinculoPrefill] = useState<{
+    numeroNp: number;
+    anoNp: number;
+    numeroEmpenho?: number;
+    anoEmpenho?: number;
+    numeroPF?: number;
+    anoPF?: number;
+    valor?: number;
+  } | null>(null);
 
   const fetchPage = useCallback(
     async (page: number, size: number) => {
@@ -143,7 +153,7 @@ export default function Notas() {
         description="Consulta de notas, itens e tributação"
         actions={
           <div className="flex gap-2">
-            <Button variant="primary" onClick={() => { setSuccessNote(null); openNovo(); }}>
+            <Button variant="primary" onClick={() => { setSuccessNote(null); setPendingVinculo(null); openNovo(); }}>
               + Nova Nota
             </Button>
             <Button variant="secondary" onClick={refresh} disabled={loading}>Atualizar</Button>
@@ -168,12 +178,23 @@ export default function Notas() {
                 setVinculoPrefill({
                   numeroNp: successNote.numeroNp,
                   anoNp: extractNpYear(successNote.dataLiquidacao),
+                  numeroEmpenho: pendingVinculo?.numeroEmpenho,
+                  anoEmpenho: pendingVinculo?.anoEmpenho,
+                  numeroPF: pendingVinculo?.numeroPF,
+                  anoPF: pendingVinculo?.anoPF,
+                  valor: pendingVinculo?.valor,
                 })
               }
             >
               Criar vínculo desta NP
             </Button>
-            <Button variant="ghost" onClick={() => setSuccessNote(null)}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSuccessNote(null);
+                setPendingVinculo(null);
+              }}
+            >
               Dispensar
             </Button>
           </div>
@@ -254,10 +275,11 @@ export default function Notas() {
           mode={mode}
           record={mode === 'editar' ? record : null}
           onClose={fechar}
-          onSuccess={(saved, savedMode) => {
+          onSuccess={(saved, savedMode, vinculo) => {
             fechar();
             if (savedMode === 'novo') {
               setSuccessNote(saved);
+              setPendingVinculo(vinculo ?? null);
             } else {
               void refresh();
             }

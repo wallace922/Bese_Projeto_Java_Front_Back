@@ -25,13 +25,23 @@ import {
   type ItemEditState,
 } from './NpItemEditorV2';
 import QuickFormEmpresaV2 from './QuickFormEmpresaV2';
+import QuickFormEmpenhoV2 from './QuickFormEmpenhoV2';
+
+/** Dados de vínculo preenchidos na NP para pré-preencher o drawer de vínculo. */
+export interface VinculoRapido {
+  numeroEmpenho: number;
+  anoEmpenho: number;
+  numeroPF?: number;
+  anoPF?: number;
+  valor?: number;
+}
 
 export interface NotaFormProps {
   isOpen: boolean;
   mode: 'novo' | 'editar';
   record: PaymentNoteDto | null;
   onClose: () => void;
-  onSuccess: (saved: PaymentNoteDto, mode: 'novo' | 'editar') => void;
+  onSuccess: (saved: PaymentNoteDto, mode: 'novo' | 'editar', vinculo?: VinculoRapido) => void;
 }
 
 /** Data de hoje em yyyy-MM-dd (fuso local) para a regra "não futura". */
@@ -66,6 +76,14 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [quickEmpresaOpen, setQuickEmpresaOpen] = useState(false);
+
+  // Vínculo rápido (opcional, só no modo novo) — mesmo fluxo da v1 (VinculoBlock)
+  const [numeroEmpenho, setNumeroEmpenho] = useState('');
+  const [anoEmpenho, setAnoEmpenho] = useState('');
+  const [numeroPF, setNumeroPF] = useState('');
+  const [anoPF, setAnoPF] = useState('');
+  const [valorVinculo, setValorVinculo] = useState('');
+  const [quickEmpenhoOpen, setQuickEmpenhoOpen] = useState(false);
 
   const initialState = useRef(
     JSON.stringify({ numeroNp, dataLiquidacao, docOrigin, status, cnpj, datePayment, npItems })
@@ -206,7 +224,18 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
           ? 'Payment Note atualizada!'
           : 'Payment Note cadastrada com sucesso!'
       );
-      onSuccess(result.data, mode);
+      // Vínculo rápido: só no modo novo e se o usuário preencheu empeho
+      if (mode === 'novo' && numeroEmpenho && anoEmpenho) {
+        onSuccess(result.data, mode, {
+          numeroEmpenho: parseInt(numeroEmpenho, 10),
+          anoEmpenho: parseInt(anoEmpenho, 10),
+          numeroPF: numeroPF ? parseInt(numeroPF, 10) : undefined,
+          anoPF: anoPF ? parseInt(anoPF, 10) : undefined,
+          valor: valorVinculo ? parseFloat(valorVinculo) : undefined,
+        });
+      } else {
+        onSuccess(result.data, mode);
+      }
     } else {
       setError(result.errorMessage ?? 'Erro ao salvar Payment Note.');
     }
@@ -241,14 +270,14 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
             e.preventDefault();
             handleSalvar();
           }}
-          className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-4 items-start"
+          className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-3 items-start"
         >
-          <div className="space-y-4">
+          <div className="space-y-3">
             {error && <Alert variant="danger">{error}</Alert>}
 
-            <Card className="p-4 space-y-3">
+            <Card className="p-4 space-y-2.5">
               <h3 className="text-sm font-bold text-ui-text">Dados da Nota</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
                 <Input
                   id="nota-numero"
                   label="Nº NP"
@@ -334,7 +363,67 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
               )}
             </Card>
 
-            <Card className="p-4 space-y-3">
+            {mode === 'novo' && (
+              <Card className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ui-text">Vínculo (opcional)</h3>
+                  <button
+                    type="button"
+                    onClick={() => setQuickEmpenhoOpen(true)}
+                    className="text-xs text-ui-link hover:text-ui-text"
+                  >
+                    + Cadastrar empeho rápido
+                  </button>
+                </div>
+                <p className="text-xs text-ui-muted">
+                  Após cadastrar a NP, abra o vínculo já preenchido com estes dados.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
+                  <Input
+                    id="vinculo-empenho-numero"
+                    label="Nº Empenho"
+                    type="number"
+                    placeholder="45"
+                    value={numeroEmpenho}
+                    onChange={e => setNumeroEmpenho(e.target.value.replace(/\D/g, ''))}
+                  />
+                  <Input
+                    id="vinculo-empenho-ano"
+                    label="Ano Empenho"
+                    type="number"
+                    placeholder="2026"
+                    value={anoEmpenho}
+                    onChange={e => setAnoEmpenho(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  />
+                  <Input
+                    id="vinculo-pf-numero"
+                    label="Nº PF (opcional)"
+                    type="number"
+                    placeholder="10"
+                    value={numeroPF}
+                    onChange={e => setNumeroPF(e.target.value.replace(/\D/g, ''))}
+                  />
+                  <Input
+                    id="vinculo-pf-ano"
+                    label="Ano PF (opcional)"
+                    type="number"
+                    placeholder="2026"
+                    value={anoPF}
+                    onChange={e => setAnoPF(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  />
+                  <Input
+                    id="vinculo-valor"
+                    label="Valor do vínculo (opcional)"
+                    type="number"
+                    placeholder="0,00"
+                    value={valorVinculo}
+                    onChange={e => setValorVinculo(e.target.value)}
+                  />
+                </div>
+              </Card>
+            )}
+
+            <Card className="p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-ui-text">Itens e Tributação</h3>
                 <span className="text-xs text-ui-muted font-mono">{formatCurrency(totalItens)}</span>
@@ -361,7 +450,7 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
             </Card>
           </div>
 
-          <Card className="p-4 space-y-3 lg:sticky lg:top-4">
+          <Card className="p-4 space-y-2.5 lg:sticky lg:top-4">
             <h3 className="text-sm font-bold text-ui-text">Resumo</h3>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between gap-2">
@@ -424,6 +513,16 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
           setCnpjValid(true);
           setCnpjError(null);
           setQuickEmpresaOpen(false);
+        }}
+      />
+
+      <QuickFormEmpenhoV2
+        isOpen={quickEmpenhoOpen}
+        onClose={() => setQuickEmpenhoOpen(false)}
+        onCreated={(numero, ano) => {
+          setNumeroEmpenho(String(numero));
+          setAnoEmpenho(String(ano));
+          setQuickEmpenhoOpen(false);
         }}
       />
     </>

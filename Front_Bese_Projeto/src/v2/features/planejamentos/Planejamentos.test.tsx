@@ -9,6 +9,19 @@ vi.mock('../../../services/api', () => ({
   getAllFinancialPlanning: vi.fn(),
   saveFinancialPlanning: vi.fn(),
   updateFinancialPlanning: vi.fn(),
+  findFinancialPlanningByNumber: vi.fn(),
+}));
+
+vi.mock('../../../contexts/ToastContext', () => ({
+  useToast: () => ({
+    toasts: [],
+    push: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
+  ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 const planejamentoMock: FinancialPlanningDto = {

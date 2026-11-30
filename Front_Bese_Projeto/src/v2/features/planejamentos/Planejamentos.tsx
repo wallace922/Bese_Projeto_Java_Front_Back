@@ -11,6 +11,7 @@ import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { PlanejamentoDrawer } from './PlanejamentoDrawer';
 import type { FinancialPlanningDto } from '../../../types';
 import { getAllFinancialPlanning, findFinancialPlanningByNumber } from '../../../services/api';
+import { useToast } from '../../../contexts/ToastContext';
 
 /** Tela de Planejamento Financeiro — padrão lista+drawer (§8.7). */
 export default function Planejamentos() {
@@ -70,6 +71,39 @@ export default function Planejamentos() {
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: FinancialPlanningDto) => openVer(item), [openVer]);
 
+  // Busca no servidor por Nº + Ano (acha em qualquer página)
+  const { error: toastError } = useToast();
+  const [numeroBusca, setNumeroBusca] = useState('');
+  const [anoBusca, setAnoBusca] = useState('');
+  const [buscando, setBuscando] = useState(false);
+  const [pfBuscado, setPfBuscado] = useState<FinancialPlanningDto | null>(null);
+
+  const buscarPF = useCallback(async () => {
+    const numero = parseInt(numeroBusca, 10);
+    const ano = parseInt(anoBusca, 10);
+    if (!numero || !ano) {
+      toastError('Informe Nº do planejamento e Ano.');
+      return;
+    }
+    setBuscando(true);
+    setPfBuscado(null);
+    const result = await findFinancialPlanningByNumber(numero, ano);
+    setBuscando(false);
+    if (result.data) {
+      setPfBuscado(result.data);
+    } else {
+      toastError(result.errorMessage ?? 'Planejamento não encontrado.');
+    }
+  }, [numeroBusca, anoBusca, toastError]);
+
+  const handleLimparBusca = useCallback(() => {
+    setNumeroBusca('');
+    setAnoBusca('');
+    setPfBuscado(null);
+  }, []);
+
+  const exibidos = pfBuscado ? [pfBuscado] : data;
+
   const columns = [
     {
       key: 'numero',
@@ -114,25 +148,65 @@ export default function Planejamentos() {
         }
       />
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void buscarPF();
+          }}
+          className="flex flex-wrap items-end gap-2"
+        >
+          <label className="flex flex-col gap-1 text-xs text-ui-muted">
+            Nº Planejamento
+            <input
+              aria-label="Buscar planejamento por número"
+              inputMode="numeric"
+              value={numeroBusca}
+              onChange={(e) => setNumeroBusca(e.target.value.replace(/\D/g, ''))}
+              placeholder="10"
+              className="w-28 rounded-ui-md px-3 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ui-muted">
+            Ano
+            <input
+              aria-label="Ano do planejamento"
+              inputMode="numeric"
+              value={anoBusca}
+              onChange={(e) => setAnoBusca(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              placeholder="2026"
+              className="w-24 rounded-ui-md px-3 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+            />
+          </label>
+          <Button type="submit" variant="secondary" loading={buscando}>
+            Buscar
+          </Button>
+          {pfBuscado && (
+            <Button type="button" variant="ghost" onClick={handleLimparBusca}>
+              Limpar busca
+            </Button>
+          )}
+          <span className="pb-2 text-xs text-ui-muted">Busca no servidor (qualquer página).</span>
+        </form>
         <input
           type="text"
+          aria-label="Filtrar nesta página"
           placeholder="Filtrar nesta página (número, data, vinculação, origem)..."
           value={termoBusca}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setTermoBusca(e.target.value)
           }
-          className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+          className="w-full sm:w-72 rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
         />
       </div>
 
-      {loading && (
+      {loading && !pfBuscado && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && !error && (
+      {!loading && exibidos.length === 0 && !error && !pfBuscado && (
         <EmptyState
           title="Nenhum planejamento encontrado"
           hint="Não há planejamentos financeiros cadastrados. Use o botão acima para cadastrar um novo."
@@ -141,22 +215,24 @@ export default function Planejamentos() {
         />
       )}
 
-      {!loading && data.length > 0 && (
+      {exibidos.length > 0 && (
         <>
           <DataTable
             columns={columns}
-            data={data}
+            data={exibidos}
             density="comfortable"
             onRowClick={handleVer}
             className="w-fit max-w-full"
           />
-          <Pagination
-            pageNumber={pageNumber}
-            totalPages={totalPages}
-            totalElements={totalElements}
-            onPageChange={goToPage}
-            loading={loading}
-          />
+          {!pfBuscado && (
+            <Pagination
+              pageNumber={pageNumber}
+              totalPages={totalPages}
+              totalElements={totalElements}
+              onPageChange={goToPage}
+              loading={loading}
+            />
+          )}
         </>
       )}
 

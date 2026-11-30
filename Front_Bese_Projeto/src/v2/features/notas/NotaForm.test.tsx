@@ -187,6 +187,36 @@ describe('NotaForm (novo/editar)', () => {
     expect(screen.getAllByText(/empresa nova/i).length).toBeGreaterThan(0);
   });
 
+  it('envia vínculo rápido (empenho/PF) junto ao cadastro da NP', async () => {
+    const { props } = renderForm();
+    await preencherCamposObrigatorios();
+
+    // Seção "Vínculo (opcional)" — presente só no modo novo
+    fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
+    fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
+    fireEvent.change(document.getElementById('vinculo-pf-numero')!, { target: { value: '10' } });
+    fireEvent.change(document.getElementById('vinculo-pf-ano')!, { target: { value: '2026' } });
+    fireEvent.change(document.getElementById('vinculo-valor')!, { target: { value: '1500' } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /calcular prévia/i }));
+    });
+    await waitFor(() => expect(api.previewPaymentNote).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'novo', {
+      numeroEmpenho: 45,
+      anoEmpenho: 2026,
+      numeroPF: 10,
+      anoPF: 2026,
+      valor: 1500,
+    });
+  });
+
   it('preserva o id no modo editar', async () => {
     const { props } = renderForm({ mode: 'editar', record: nota });
     fireEvent.change(screen.getByLabelText(/doc\. origem/i), { target: { value: 'DOC-002' } });

@@ -11,6 +11,7 @@ import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { EmpenhoDrawer } from './EmpenhoDrawer';
 import type { EmpenhoDto } from '../../../types';
 import { getAllEmpenho, findEmpenhoByNumeroEAno } from '../../../services/api';
+import { useToast } from '../../../contexts/ToastContext';
 
 /** Tela de Empenhos — padrão lista+drawer (§8.6). */
 export default function Empenhos() {
@@ -70,6 +71,39 @@ export default function Empenhos() {
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpenhoDto) => openVer(item), [openVer]);
 
+  // Busca no servidor por Nº + Ano (acha em qualquer página)
+  const { error: toastError } = useToast();
+  const [numeroBusca, setNumeroBusca] = useState('');
+  const [anoBusca, setAnoBusca] = useState('');
+  const [buscando, setBuscando] = useState(false);
+  const [empenhoBuscado, setEmpenhoBuscado] = useState<EmpenhoDto | null>(null);
+
+  const buscarEmpenho = useCallback(async () => {
+    const numero = parseInt(numeroBusca, 10);
+    const ano = parseInt(anoBusca, 10);
+    if (!numero || !ano) {
+      toastError('Informe Nº do empenho e Ano.');
+      return;
+    }
+    setBuscando(true);
+    setEmpenhoBuscado(null);
+    const result = await findEmpenhoByNumeroEAno(numero, ano);
+    setBuscando(false);
+    if (result.data) {
+      setEmpenhoBuscado(result.data);
+    } else {
+      toastError(result.errorMessage ?? 'Empenho não encontrado.');
+    }
+  }, [numeroBusca, anoBusca, toastError]);
+
+  const handleLimparBusca = useCallback(() => {
+    setNumeroBusca('');
+    setAnoBusca('');
+    setEmpenhoBuscado(null);
+  }, []);
+
+  const exibidos = empenhoBuscado ? [empenhoBuscado] : data;
+
   const columns = [
     {
       key: 'numero',
@@ -119,25 +153,65 @@ export default function Empenhos() {
         }
       />
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void buscarEmpenho();
+          }}
+          className="flex flex-wrap items-end gap-2"
+        >
+          <label className="flex flex-col gap-1 text-xs text-ui-muted">
+            Nº Empenho
+            <input
+              aria-label="Buscar empenho por número"
+              inputMode="numeric"
+              value={numeroBusca}
+              onChange={(e) => setNumeroBusca(e.target.value.replace(/\D/g, ''))}
+              placeholder="45"
+              className="w-28 rounded-ui-md px-3 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ui-muted">
+            Ano
+            <input
+              aria-label="Ano do empenho"
+              inputMode="numeric"
+              value={anoBusca}
+              onChange={(e) => setAnoBusca(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              placeholder="2026"
+              className="w-24 rounded-ui-md px-3 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+            />
+          </label>
+          <Button type="submit" variant="secondary" loading={buscando}>
+            Buscar
+          </Button>
+          {empenhoBuscado && (
+            <Button type="button" variant="ghost" onClick={handleLimparBusca}>
+              Limpar busca
+            </Button>
+          )}
+          <span className="pb-2 text-xs text-ui-muted">Busca no servidor (qualquer página).</span>
+        </form>
         <input
           type="text"
+          aria-label="Filtrar nesta página"
           placeholder="Filtrar nesta página (número, ano, plano interno, natureza)..."
           value={termoBusca}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setTermoBusca(e.target.value)
           }
-          className="w-full rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
+          className="w-full sm:w-72 rounded-ui-md px-3.5 py-2.5 border border-ui-border bg-ui-surface text-[15px] text-ui-text transition-colors placeholder:text-ui-muted/70 hover:border-ui-border-strong focus-visible:border-ui-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-ring/40"
         />
       </div>
 
-      {loading && (
+      {loading && !empenhoBuscado && (
         <div className="flex items-center justify-center py-16">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && !error && (
+      {!loading && exibidos.length === 0 && !error && !empenhoBuscado && (
         <EmptyState
           title="Nenhum empenho encontrado"
           hint="Não há empenhos cadastrados. Use o botão acima para cadastrar um novo."
@@ -146,22 +220,24 @@ export default function Empenhos() {
         />
       )}
 
-      {!loading && data.length > 0 && (
+      {exibidos.length > 0 && (
         <>
           <DataTable
             columns={columns}
-            data={data}
+            data={exibidos}
             density="comfortable"
             onRowClick={handleVer}
             className="w-fit max-w-full"
           />
-          <Pagination
-            pageNumber={pageNumber}
-            totalPages={totalPages}
-            totalElements={totalElements}
-            onPageChange={goToPage}
-            loading={loading}
-          />
+          {!empenhoBuscado && (
+            <Pagination
+              pageNumber={pageNumber}
+              totalPages={totalPages}
+              totalElements={totalElements}
+              onPageChange={goToPage}
+              loading={loading}
+            />
+          )}
         </>
       )}
 

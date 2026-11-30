@@ -25,11 +25,11 @@ export function Field({
     : children;
 
   return (
-    <div className={`mb-4 ${className}`}>
+    <div className={`mb-3 ${className}`}>
       {label && (
         <label
           htmlFor={fieldId}
-          className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ui-muted"
+          className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ui-muted"
         >
           {label}
           {required && <span className="text-ui-danger">*</span>}
@@ -37,12 +37,12 @@ export function Field({
       )}
       <div className="relative">{childWithId}</div>
       {hint && (
-        <p id={`${fieldId}-hint`} className="mt-1.5 text-[13px] text-ui-muted">
+        <p id={`${fieldId}-hint`} className="mt-1 text-[13px] text-ui-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${fieldId}-error`} className="mt-1.5 text-[13px] text-ui-danger" role="alert">
+        <p id={`${fieldId}-error`} className="mt-1 text-[13px] text-ui-danger" role="alert">
           {error}
         </p>
       )}
