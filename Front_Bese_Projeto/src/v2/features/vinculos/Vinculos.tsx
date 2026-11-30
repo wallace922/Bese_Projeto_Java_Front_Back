@@ -4,9 +4,65 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
+import { IconButton } from '../../components/IconButton';
+import { Badge } from '../../components/Badge';
+import { Alert } from '../../components/Alert';
 import { VinculoDrawer } from './VinculoDrawer';
 import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
 import { getAllPaymentEmpenhos } from '../../../services/api';
+import { formatCurrency } from '../../../lib/utils';
+
+/** Status badge com cor semântica. */
+function StatusBadge({ status }: { status: string }) {
+  const variants: Record<string, string> = {
+    PAGA: 'success',
+    A_PAGAR: 'warning',
+    CANCELADA: 'danger',
+  };
+  const variant = variants[status] ?? 'default';
+  return <Badge variant={variant as any}>{status}</Badge>;
+}
+
+/** Ícone de ação (editar/excluir) com aria-label. */
+function ActionIcon({
+  label,
+  onClick,
+  svg,
+  variant = 'default',
+}: {
+  label: string;
+  onClick: () => void;
+  svg: React.ReactNode;
+  variant?: 'default' | 'danger';
+}) {
+  return (
+    <IconButton
+      ariaLabel={label}
+      variant={variant}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className="p-1.5 text-ui-muted hover:text-ui-text focus-visible:ring-2 focus-visible:ring-ui-ring"
+    >
+      {svg}
+    </IconButton>
+  );
+}
+
+const EditIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const DeleteIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </svg>
+);
 
 /** Tela de Vínculos — NP × Empenho (§8.5). */
 export default function Vinculos() {
@@ -62,6 +118,23 @@ export default function Vinculos() {
     setDrawerOpen(true);
   };
 
+  const handleEditar = (row: PaymentNoteEmpenhoBasicDto) => {
+    setDrawerMode('editar');
+    setDrawerRecord(row);
+    setDrawerOpen(true);
+  };
+
+  const handleExcluir = async (row: PaymentNoteEmpenhoBasicDto) => {
+    const np = row.paymentNoteBasicDto?.numeroNp ?? row.id ?? '';
+    if (!window.confirm(`Confirmar exclusão do vínculo NP ${np}?`)) return;
+    try {
+      // A exclusão de vínculo é administrativa; se não houver endpoint, avisa.
+      setError('Exclusão de vínculo será implementada na próxima etapa.');
+    } catch (e) {
+      setError('Erro ao excluir vínculo.');
+    }
+  };
+
   const handleSucesso = () => {
     setDrawerOpen(false);
     setDrawerRecord(null);
@@ -90,14 +163,18 @@ export default function Vinculos() {
     {
       key: 'valorNp',
       label: 'Valor NP',
+      numeric: true,
       render: (row: PaymentNoteEmpenhoBasicDto) =>
-        row.paymentNoteBasicDto?.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—',
+        row.paymentNoteBasicDto?.value
+          ? formatCurrency(row.paymentNoteBasicDto.value)
+          : '—',
     },
     {
       key: 'valorVinculo',
       label: 'Valor Vínculo',
+      numeric: true,
       render: (row: PaymentNoteEmpenhoBasicDto) =>
-        row.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—',
+        row.value ? formatCurrency(row.value) : '—',
     },
     {
       key: 'empenho',
@@ -106,28 +183,38 @@ export default function Vinculos() {
         `${row.empenhoDto?.numero ?? '—'}/${row.empenhoDto?.ano ?? '—'}`,
     },
     {
-      key: 'pf',
-      label: 'PF',
-      render: (row: PaymentNoteEmpenhoBasicDto) =>
-        row.financialPlanningBasicDto
-          ? `#${row.financialPlanningBasicDto.numero}`
-          : '—',
-    },
-    {
       key: 'status',
       label: 'Status NP',
-      render: (row: PaymentNoteEmpenhoBasicDto) =>
-        row.paymentNoteBasicDto?.status ?? '—',
+      render: (row: PaymentNoteEmpenhoBasicDto) => (
+        <StatusBadge status={row.paymentNoteBasicDto?.status ?? '—'} />
+      ),
     },
     {
       key: 'acoes',
       label: 'Ações',
-      render: () => 'Editar | Excluir',
+      render: (row: PaymentNoteEmpenhoBasicDto) => (
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label="Editar vínculo"
+            onClick={() => handleEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label="Excluir vínculo"
+            onClick={() => handleExcluir(row)}
+            svg={DeleteIcon}
+            variant="danger"
+          />
+        </div>
+      ),
+      className: 'w-[200px] shrink-0',
     },
   ];
 
   return (
     <div className="space-y-5">
+      {error && <Alert variant="danger">{error}</Alert>}
+
       <PageHeader
         title="Vínculos"
         description="Associação de Notas de Pagamento a Empenhos e Planejamentos"
@@ -152,14 +239,14 @@ export default function Vinculos() {
 
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && vinculos.length === 0 && (
+      {!loading && vinculos.length === 0 && !error && (
         <EmptyState
           title="Nenhum vínculo encontrado"
-          hint={error || 'Não há vínculos cadastrados.'}
+          hint="Não há vínculos cadastrados entre Notas de Pagamento e Empenhos."
           actionLabel="+ Novo vínculo"
           onAction={handleNovo}
         />
@@ -170,7 +257,7 @@ export default function Vinculos() {
           <DataTable
             columns={columns}
             data={vinculos}
-            density="compact"
+            density="comfortable"
           />
           <Pagination
             pageNumber={pageNumber}

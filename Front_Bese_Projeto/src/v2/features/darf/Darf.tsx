@@ -44,26 +44,26 @@ function EmpresaLinhas({
           <td className="px-3 py-2 text-left text-ui-text">{formatCNPJ(row.empresaBeneficiaria.cnpj)}</td>
           <td className="px-3 py-2 text-left text-ui-text">{row.empresaBeneficiaria.nome}</td>
           <td className="px-3 py-2 text-right text-ui-text">{row.np.numeroNp}</td>
-          <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.np.value)}</td>
-          <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.item.value)}</td>
-          <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'IR' ? s + c.amount : s, 0))}</td>
-          {hasCsll && <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'CSLL' ? s + c.amount : s, 0))}</td>}
-          {hasCofins && <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'COFINS' ? s + c.amount : s, 0))}</td>}
-          {hasPis && <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'PIS_PASEP' ? s + c.amount : s, 0))}</td>}
-          {hasRetAgr && <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => ['CSLL', 'COFINS', 'PIS_PASEP'].includes(c.taxType) ? s + c.amount : s, 0))}</td>}
-          {hasDarfCol && <td className="px-3 py-2 text-right text-ui-text">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'DARF' ? s + c.amount : s, 0))}</td>}
+          <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.np.value)}</td>
+          <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.item.value)}</td>
+          <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'IR' ? s + c.amount : s, 0))}</td>
+          {hasCsll && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'CSLL' ? s + c.amount : s, 0))}</td>}
+          {hasCofins && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'COFINS' ? s + c.amount : s, 0))}</td>}
+          {hasPis && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'PIS_PASEP' ? s + c.amount : s, 0))}</td>}
+          {hasRetAgr && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => ['CSLL', 'COFINS', 'PIS_PASEP'].includes(c.taxType) ? s + c.amount : s, 0))}</td>}
+          {hasDarfCol && <td className="px-3 py-2 text-right text-ui-text font-mono">{formatCurrency(row.calc.reduce((s: number, c: any) => c.taxType === 'DARF' ? s + c.amount : s, 0))}</td>}
         </tr>
       ))}
       <tr className="bg-ui-surface-2 border-t border-dashed border-ui-border">
         <td colSpan={6} className="px-3 py-1.5 text-[9px] uppercase tracking-wider text-ui-muted font-bold">Subtotal — {emp.nome}</td>
-        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalBruto)}</td>
-        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalBaseCalculo)}</td>
-        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalIr)}</td>
-        {hasCsll && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalCsll)}</td>}
-        {hasCofins && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalCofins)}</td>}
-        {hasPis && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalPis)}</td>}
-        {hasRetAgr && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalRetAgr)}</td>}
-        {hasDarfCol && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs">{formatCurrency(emp.totalDarf)}</td>}
+        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBruto)}</td>
+        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalBaseCalculo)}</td>
+        <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalIr)}</td>
+        {hasCsll && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalCsll)}</td>}
+        {hasCofins && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalCofins)}</td>}
+        {hasPis && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalPis)}</td>}
+        {hasRetAgr && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalRetAgr)}</td>}
+        {hasDarfCol && <td className="px-3 py-1.5 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(emp.totalDarf)}</td>}
       </tr>
     </>
   );
@@ -135,8 +135,8 @@ function Darf() {
         description="Relatório de Impostos Retidos por Mês/Ano de Pagamento"
       />
 
-      <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-4">
-        <div className="flex flex-wrap items-end gap-3">
+      <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-5 mx-auto max-w-4xl">
+        <div className="flex flex-wrap items-end gap-4">
           <div>
             <label className="flex items-center gap-1 mb-1 text-[11px] uppercase tracking-wider font-bold text-ui-muted">
               Mês
@@ -299,14 +299,14 @@ function Darf() {
                         ))}
                         <tr className="bg-ui-surface-2 border-t-2 border-ui-primary/40">
                           <td colSpan={NUM_COLS} className="px-3 py-2 text-[9px] uppercase tracking-wider text-ui-primary font-black">Total Geral — Cód. {g.codigoReceita ?? '—'}</td>
-                          <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs">{formatCurrency(g.totalBruto)}</td>
-                          <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs">{formatCurrency(g.totalBaseCalculo)}</td>
-                          <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalIr, 0))}</td>
-                          {hasCsll && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalCsll, 0))}</td>}
-                          {hasCofins && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalCofins, 0))}</td>}
-                          {hasPis && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalPis, 0))}</td>}
-                          {hasRetAgr && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalRetAgr, 0))}</td>}
-                          {hasDarfCol && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalDarf, 0))}</td>}
+                          <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs font-mono">{formatCurrency(g.totalBruto)}</td>
+                          <td className="px-3 py-2 text-right text-ui-primary font-bold text-xs font-mono">{formatCurrency(g.totalBaseCalculo)}</td>
+                          <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalIr, 0))}</td>
+                          {hasCsll && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalCsll, 0))}</td>}
+                          {hasCofins && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalCofins, 0))}</td>}
+                          {hasPis && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalPis, 0))}</td>}
+                          {hasRetAgr && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalRetAgr, 0))}</td>}
+                          {hasDarfCol && <td className="px-3 py-2 text-right text-ui-text font-bold text-xs font-mono">{formatCurrency(g.empresas.reduce((s: number, e: any) => s + e.totalDarf, 0))}</td>}
                         </tr>
                       </tbody>
                     </table>

@@ -4,8 +4,11 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { EmptyState } from '../../components/EmptyState';
 import { AssociarPFDrawer } from './AssociarPFDrawer';
+import { Button } from '../../components/Button';
+import { Alert } from '../../components/Alert';
 import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
 import { getPaymentEmpenhoSemPlanejamento } from '../../../services/api';
+import { formatCurrency } from '../../../lib/utils';
 
 /** Normalizador tolerante: paymentNote/paymentNoteBasicDto, empenho/empenhoDto (§8.3). */
 function normalizarVinculo(raw: any): PaymentNoteEmpenhoBasicDto {
@@ -27,7 +30,7 @@ function normalizarVinculo(raw: any): PaymentNoteEmpenhoBasicDto {
   } as PaymentNoteEmpenhoBasicDto;
 }
 
-/** Tela de Pendências (PFNR) — vínculos sem planejamento (§8.3). */
+/** Tela de Pendências (PFNR) — vínculos sem Planejamento Financeiro associado (§8.3). */
 export default function Pendencias() {
   const [associarOpen, setAssociarOpen] = useState(false);
   const [vinculoSelecionado, setVinculoSelecionado] = useState<PaymentNoteEmpenhoBasicDto | null>(null);
@@ -95,8 +98,11 @@ export default function Pendencias() {
     {
       key: 'valor',
       label: 'Valor NP',
+      numeric: true,
       render: (row: PaymentNoteEmpenhoBasicDto) =>
-        row.paymentNoteBasicDto?.value?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—',
+        row.paymentNoteBasicDto?.value
+          ? formatCurrency(row.paymentNoteBasicDto.value)
+          : '—',
     },
     {
       key: 'empenho',
@@ -107,27 +113,40 @@ export default function Pendencias() {
     {
       key: 'acao',
       label: 'Ação',
-      render: (_row: PaymentNoteEmpenhoBasicDto) => 'Associar PF',
+      render: (_row: PaymentNoteEmpenhoBasicDto) => (
+        <Button variant="ghost" size="sm" className="text-[13px]">
+          Associar PF
+        </Button>
+      ),
     },
   ];
 
   return (
     <div className="space-y-5">
+      {error && <Alert variant="danger">{error}</Alert>}
+
       <PageHeader
         title="Pendências de PF (PFNR)"
-        description="Vínculos sem Planejamento Financeiro associado"
+        description="Vínculos sem Planejamento Financeiro associado — associar um Planejamento para regularizar"
+        actions={
+          <Button variant="primary" disabled={loading || data.length === 0}>
+            Associar PF selecionado
+          </Button>
+        }
       />
 
       {loading && (
         <div className="flex items-center justify-center py-16">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ui-primary" />
         </div>
       )}
 
-      {!loading && data.length === 0 && (
+      {!loading && data.length === 0 && !error && (
         <EmptyState
-          title="Todos os vínculos possuem PF associado."
-          hint={error || 'Não há pendências de PFNR no momento.'}
+          title="Sem pendências de PFNR"
+          hint="Todos os vínculos possuem PF associado. Não há pendências de PFNR no momento."
+          actionLabel="+ Novo Vínculo"
+          onAction={() => {}}
         />
       )}
 

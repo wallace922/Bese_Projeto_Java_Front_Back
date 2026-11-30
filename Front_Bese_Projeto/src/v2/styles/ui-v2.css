@@ -36,6 +36,26 @@
   --ui-danger-hover: 153 27 27;
   --ui-on-danger: 255 255 255;
 
+  /* ── Camadas de UI (T-30) ── */
+  --ui-sidebar-bg: 15 23 42;
+  --ui-sidebar-border: 30 41 59;
+  --ui-sidebar-text: 148 163 184;
+  --ui-sidebar-active-bg: 37 99 235 / 12%;
+  --ui-sidebar-active-text: 147 197 253;
+  --ui-sidebar-icon: 148 163 184;
+
+  --ui-topbar-bg: 248 250 252 / 85%;
+  --ui-topbar-border: 226 232 240;
+
+  --ui-input-bg: 255 255 255;
+  --ui-input-border: 203 213 225;
+  --ui-input-border-hover: 148 163 184;
+  --ui-input-focus-ring: 59 130 246 / 40%;
+
+  --ui-table-header-bg: 241 245 249;
+  --ui-table-row-hover: 239 246 255 / 60%;
+  --ui-table-zebra: 248 250 252 / 50%;
+
   color-scheme: light;
 }
 
@@ -69,6 +89,26 @@
   --ui-danger-solid: 252 165 165;
   --ui-danger-hover: 254 202 202;
   --ui-on-danger: 15 23 42;
+
+  /* ── Camadas de UI (T-30) ── */
+  --ui-sidebar-bg: 15 23 42;
+  --ui-sidebar-border: 30 41 59;
+  --ui-sidebar-text: 148 163 184;
+  --ui-sidebar-active-bg: 37 99 235 / 15%;
+  --ui-sidebar-active-text: 147 197 253;
+  --ui-sidebar-icon: 148 163 184;
+
+  --ui-topbar-bg: 11 18 32 / 85%;
+  --ui-topbar-border: 39 52 73;
+
+  --ui-input-bg: 17 24 39;
+  --ui-input-border: 55 65 81;
+  --ui-input-border-hover: 148 163 184;
+  --ui-input-focus-ring: 96 165 250 / 40%;
+
+  --ui-table-header-bg: 30 41 59;
+  --ui-table-row-hover: 55 65 81 / 40%;
+  --ui-table-zebra: 15 23 42 / 25%;
 
   color-scheme: dark;
 }
@@ -157,4 +197,106 @@ html[data-ui-theme='dark'] {
 .ui-v2 .ui-table-head {
   background-color: rgb(var(--ui-surface-2) / 0.94);
   backdrop-filter: blur(6px);
+}
+
+/* ── Camadas de UI (T-30) ── */
+.ui-v2 .ui-layer-sidebar {
+  background-color: rgb(var(--ui-sidebar-bg));
+  border-right: 1px solid rgb(var(--ui-sidebar-border));
+}
+
+.ui-v2 .ui-layer-topbar {
+  background-color: rgb(var(--ui-topbar-bg));
+  border-bottom: 1px solid rgb(var(--ui-topbar-border));
+  backdrop-filter: blur(8px);
+}
+
+.ui-v2 .ui-layer-card {
+  background-color: rgb(var(--ui-surface));
+  border: 1px solid rgb(var(--ui-border));
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+}
+
+.ui-v2 .ui-layer-card-hover {
+  transition: box-shadow 120ms ease, border-color 120ms ease;
+}
+.ui-v2 .ui-layer-card-hover:hover {
+  box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.10);
+  border-color: rgb(var(--ui-border-strong));
+}
+
+/* Tabela: alinhamento numérico com tabular-nums */
+.ui-v2 .ui-table-cell-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Tabela: zebra striping sutil */
+.ui-v2 .ui-table-zebra > tbody > tr:nth-child(even) {
+  background-color: rgb(var(--ui-table-zebra));
+}
+
+/* Tabela: linha clicável com hover nítido */
+.ui-v2 .ui-table-row-clickable {
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.ui-v2 .ui-table-row-clickable:hover {
+  background-color: rgb(var(--ui-table-row-hover));
+}
+
+/* Inputs: destaque de foco claro */
+.ui-v2 .ui-input-field {
+  background-color: rgb(var(--ui-input-bg));
+  border: 1px solid rgb(var(--ui-input-border));
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.ui-v2 .ui-input-field:hover {
+  border-color: rgb(var(--ui-input-border-hover));
+}
+.ui-v2 .ui-input-field:focus-visible {
+  outline: none;
+  border-color: rgb(var(--ui-primary));
+  box-shadow: 0 0 0 3px rgb(var(--ui-input-focus-ring));
+}
+
+/* Badge: arredondado, sem texto maiúsculo agressivo */
+.ui-v2 .ui-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Ícone da sidebar */
+.ui-v2 .ui-sidebar-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: rgb(var(--ui-sidebar-icon));
+}
+.ui-v2 .ui-sidebar-item-active .ui-sidebar-icon {
+  color: rgb(var(--ui-sidebar-active-text));
+}
+
+/* Scrollbar fina e discreta */
+.ui-v2 ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ui-v2 ::-webkit-scrollbar-track {
+  background: rgb(var(--ui-surface));
+}
+.ui-v2 ::-webkit-scrollbar-thumb {
+  background: rgb(var(--ui-border-strong));
+  border-radius: 3px;
+}
+.ui-v2 ::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--ui-muted));
 }

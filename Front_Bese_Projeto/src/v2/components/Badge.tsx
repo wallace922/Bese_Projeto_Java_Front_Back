@@ -25,7 +25,7 @@ export function Badge({
 }: PropsWithChildren & { variant?: BadgeVariant; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${variantClasses[variant]} ${className}`}
+      className={`ui-badge-pill inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${variantClasses[variant]} ${className}`}
     >
       {children}
     </span>

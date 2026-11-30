@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
-import { IconButton } from '../components/IconButton';
 import { Badge } from '../components/Badge';
+import { IconButton } from '../components/IconButton';
 import { NAVIGATION, type NavItem } from '../navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { getPaymentEmpenhoSemPlanejamento } from '../../services/api';
@@ -21,7 +21,160 @@ function getInitialMode(): SidebarMode {
   return (saved === 'collapsed' || saved === 'expanded') ? saved as SidebarMode : 'expanded';
 }
 
-/** Sidebar com 3 estados responsivos e badge PFNR em tempo real. */
+/** Ícones SVG inline para o menu (sem dependência externa). */
+const SIDEBAR_ICONS: Record<string, React.ReactNode> = {
+  Home: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
+  ),
+  Link: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.73" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.73" />
+    </svg>
+  ),
+  AlertCircle: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+  ),
+  FileText: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <polyline points="10 9 9 9 8 9" />
+    </svg>
+  ),
+  Building: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3 6 2 6-2 2 3v14z" />
+    </svg>
+  ),
+  Briefcase: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 3V2h18v2H3z" />
+      <path d="M7 21v-6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6" />
+    </svg>
+  ),
+  Calendar: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  ),
+  Percent: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <line x1="19" y1="5" x2="5" y2="19" />
+      <circle cx="6.5" cy="6.5" r="2.5" />
+      <circle cx="17.5" cy="17.5" r="2.5" />
+    </svg>
+  ),
+  Users: (
+    <svg
+      className="ui-sidebar-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+};
+
+/** Renderiza o ícone da sidebar pelo nome. */
+function SidebarIcon({ name }: { name: string }) {
+  const Icon = SIDEBAR_ICONS[name];
+  return Icon ? <>{Icon}</> : <span className="text-[11px]">{name.charAt(0)}</span>;
+}
+
+/** Sidebar com 3 estados responsivos, ícones consistentes e camadas visuais. */
 export function Sidebar() {
   const { user } = useAuth();
   const [mode, setMode] = useState<SidebarMode>(getInitialMode);
@@ -93,7 +246,7 @@ export function Sidebar() {
       {/* Botão de toggle (mobile/desktop) */}
       <button
         onClick={toggleMode}
-        className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-ui-lg bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
+        className="fixed top-4 left-4 z-50 md:hidden p-2.5 rounded-ui-lg bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
         aria-label={mode === 'drawer' ? 'Fechar menu' : 'Abrir menu'}
       >
         ☰
@@ -111,7 +264,7 @@ export function Sidebar() {
       {/* Sidebar: no desktop fica no fluxo (não cobre o conteúdo);
           no mobile vira drawer fixo. */}
       <nav
-        className={`border-r border-ui-border bg-ui-surface transition-transform duration-300 ${
+        className={`ui-layer-sidebar transition-transform duration-300 ${
           mode === 'drawer'
             ? `fixed top-0 left-0 z-50 h-full w-full transform ${
                 isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
@@ -135,49 +288,45 @@ export function Sidebar() {
           </div>
 
           {/* Itens do menu */}
-          <div className="flex-1 overflow-y-auto py-2">
+          <div className="flex-1 overflow-y-auto py-3">
             {visibleItems.map((group) => {
               if (group.group) {
                 return (
-                  <div key={group.group} className="mb-2">
-                    <div className={`px-3 mb-1 ${mode === 'expanded' ? 'ml-2' : ''}`}>
-                      <span className="text-[11px] uppercase tracking-wider font-bold text-ui-muted">
+                  <div key={group.group} className="mb-4">
+                    <div className={`px-4 mb-2 ${mode === 'expanded' ? 'ml-1' : ''}`}>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-ui-muted opacity-70">
                         {group.group}
                       </span>
                     </div>
                     {group.children?.map((child) => {
                       const pfnrBadge = child.badge === 'pfnr' && pfnrTotal != null && pfnrTotal > 0 ? (
-                        <Badge variant="danger" className="ml-auto text-[11px]">{pfnrTotal}</Badge>
+                        <Badge variant="danger" className="ml-auto text-[10px]">{pfnrTotal}</Badge>
                       ) : null;
                       return (
-                                        <NavLink
+                        <NavLink
                           key={child.path}
                           to={child.path}
                           end={child.path === '/v2'}
-                          className={({ isActive }) =>
-                            `flex items-center gap-2.5 rounded-ui-md px-3 py-2.5 text-[15px] transition-colors ${
-                              isActive
-                                ? 'bg-ui-primary-soft font-semibold text-ui-primary-soft-text'
-                                : 'text-ui-muted hover:bg-ui-surface-2 hover:text-ui-text'
-                            } ${mode === 'collapsed' ? 'justify-center px-0' : ''}`
-                          }
+                          className={({ isActive }: { isActive: boolean }) => {
+                            const base =
+                              'flex items-center gap-3 rounded-ui-lg px-4 py-3 text-sm transition-colors';
+                            const active =
+                              'bg-ui-sidebar-active-bg text-ui-sidebar-active-text font-medium';
+                            const inactive =
+                              'text-ui-sidebar-text hover:bg-white/5 hover:text-ui-text';
+                            const collapsed =
+                              mode === 'collapsed' ? 'justify-center px-2' : '';
+                            return `${base} ${isActive ? active : inactive} ${collapsed}`;
+                          }}
                           onClick={() => {
                             if (mode === 'drawer') setIsDrawerOpen(false);
                           }}
                         >
-                          {mode === 'collapsed' ? (
-                            <span className="w-5 text-center text-[13px] font-bold">
-                              {child.icon?.charAt(0)}
-                            </span>
-                          ) : (
-                            <>
-                              <span className="w-5 text-center text-[13px] font-bold">
-                                {child.icon?.charAt(0)}
-                              </span>
-                              <span className="truncate">{child.label}</span>
-                              {pfnrBadge}
-                            </>
-                          )}
+                          <span className="w-6 text-center opacity-80">
+                            <SidebarIcon name={child.icon ?? 'Home'} />
+                          </span>
+                          <span className="truncate">{child.label}</span>
+                          {pfnrBadge}
                         </NavLink>
                       );
                     })}
@@ -190,12 +339,12 @@ export function Sidebar() {
 
           {/* Rodapé com toggle compacto/expandido (apenas desktop) */}
           {mode !== 'drawer' && (
-            <div className="p-2 border-t border-ui-border">
+            <div className="p-3 border-t border-ui-border">
               <IconButton
                 ariaLabel={mode === 'expanded' ? 'Ocultar menu' : 'Exibir menu'}
                 variant="default"
                 onClick={toggleMode}
-                className="w-full text-[11px] text-ui-muted"
+                className="w-full text-[10px] text-ui-sidebar-text hover:text-ui-text"
               >
                 {mode === 'expanded' ? '◀' : '▶'}
               </IconButton>

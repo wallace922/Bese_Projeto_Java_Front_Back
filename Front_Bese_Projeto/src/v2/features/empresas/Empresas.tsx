@@ -55,7 +55,12 @@ export default function Empresas() {
   const handleVer = useCallback((item: EmpresaDto) => openVer(item), [openVer]);
 
   const columns = [
-    { key: 'cnpj', label: 'CNPJ', render: (row: EmpresaDto) => formatCNPJ(row.cnpj) },
+    {
+      key: 'cnpj',
+      label: 'CNPJ',
+      render: (row: EmpresaDto) => formatCNPJ(row.cnpj),
+      className: 'w-[190px] shrink-0 font-mono text-[14px]',
+    },
     { key: 'nome', label: 'Nome', render: (row: EmpresaDto) => row.nome },
   ];
 

@@ -113,6 +113,7 @@ export default function Notas() {
     {
       key: 'valor',
       label: 'Valor Total',
+      numeric: true,
       render: (row: PaymentNoteDto) =>
         formatCurrency(row.value ?? row.items.reduce((soma, item) => soma + item.value, 0)),
     },

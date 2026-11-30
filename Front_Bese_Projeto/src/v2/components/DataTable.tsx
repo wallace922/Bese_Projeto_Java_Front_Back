@@ -7,10 +7,12 @@ export interface Column<T> {
   label: string;
   render?: (row: T) => ReactNode;
   className?: string;
+  /** Marca colunas numéricas para alinhamento à direita com tabular-nums. */
+  numeric?: boolean;
 }
 
-/** Tabela com cabeçalho sticky, densidade, scroll horizontal contido,
- * linha clicável acessível, estados loading/empty/error. */
+/** Tabela com cabeçalho sticky, zebra striping, hover nítido por linha,
+ * alinhamento numérico, linha clicável acessível, estados loading/empty/error. */
 export function DataTable<T>({
   columns,
   data,
@@ -33,7 +35,7 @@ export function DataTable<T>({
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
 
   const rowDensity = density === 'compact' ? 'text-[13px]' : 'text-[15px]';
-  const cellPadding = density === 'compact' ? 'px-3 py-2' : 'px-4 py-3';
+  const cellPadding = density === 'compact' ? 'px-3 py-2.5' : 'px-4 py-3.5';
 
   const handleRowClick = useCallback(
     (row: T) => {
@@ -94,13 +96,15 @@ export function DataTable<T>({
 
       {/* Tabela */}
       {!loading && data.length > 0 && (
-        <table className="w-full border-collapse text-ui-text">
+        <table className="w-full border-collapse text-ui-text ui-table-zebra">
           <thead>
             <tr className="ui-table-head sticky top-0 z-10 border-b border-ui-border">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`${cellPadding} text-left text-[11px] font-bold uppercase tracking-wider text-ui-muted ${col.className || ''}`}
+                  className={`${cellPadding} text-left text-[11px] font-bold uppercase tracking-wider text-ui-muted ${
+                    col.numeric ? 'text-right' : ''
+                  } ${col.className || ''}`}
                 >
                   {col.label}
                 </th>
@@ -126,18 +130,23 @@ export function DataTable<T>({
                   tabIndex={onRowClick ? 0 : -1}
                   role={onRowClick ? 'button' : undefined}
                   aria-label={onRowClick ? `Selecionar linha ${rowIdx + 1}` : undefined}
-                  className={`border-b border-ui-border/50 transition-colors ${
+                  className={`ui-table-row-clickable border-b border-ui-border/50 transition-colors ${
                     isHovered ? 'bg-ui-surface-2' : ''
                   } ${onRowClick ? 'hover:bg-ui-primary/5 cursor-pointer' : ''}`}
                 >
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={`${cellPadding} ${rowDensity} ${col.className || ''}`}
-                    >
-                      {col.render ? col.render(row) : String(row[col.key as keyof T])}
-                    </td>
-                  ))}
+                  {columns.map((col) => {
+                    const isNumeric = col.numeric || (col.key === 'valor' || col.key.includes('valor') || col.key.includes('Valor'));
+                    return (
+                      <td
+                        key={col.key}
+                        className={`${cellPadding} ${rowDensity} ${
+                          isNumeric ? 'ui-table-cell-numeric font-mono' : ''
+                        } ${col.className || ''}`}
+                      >
+                        {col.render ? col.render(row) : String(row[col.key as keyof T])}
+                      </td>
+                    );
+                  })}
                   {onRowClick && (
                     <td className={`${cellPadding} text-right`}>
                       <button
