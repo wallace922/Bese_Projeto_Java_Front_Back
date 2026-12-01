@@ -18,8 +18,9 @@ function useCurrentLabel(pathname: string): string {
   return 'Página';
 }
 
-/** Topbar com toggle de sidebar, breadcrumbs, busca global, tema e UserMenu.
- * (Sem "+ Novo" global: cada tela tem sua própria ação primária contextual.) */
+/** Topbar com toggle de sidebar, breadcrumbs, tema e UserMenu.
+ * (Sem "+ Novo" global: cada tela tem sua própria ação primária contextual.
+ *  Sem botão de busca: a busca global segue ativa só pelo atalho Ctrl/⌘+K ou "/".) */
 export function Topbar() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
@@ -49,24 +50,23 @@ export function Topbar() {
           <Breadcrumbs items={breadcrumbItems} />
         </div>
 
-        {/* Busca global */}
-        <div className="hidden md:flex flex-1 max-w-lg mx-4 justify-center">
-          <GlobalSearch />
+        {/* Direita: tema + perfil do usuário */}
+        <div className="flex flex-1 md:flex-none items-center justify-end gap-2">
+          <IconButton
+            ariaLabel={theme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro'}
+            variant="default"
+            onClick={toggleTheme}
+            className="border border-transparent hover:border-ui-border"
+          >
+            {theme === 'dark' ? '☀' : '☾'}
+          </IconButton>
+
+          <UserMenu />
         </div>
-
-        {/* Tema */}
-        <IconButton
-          ariaLabel={theme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro'}
-          variant="default"
-          onClick={toggleTheme}
-          className="border border-transparent hover:border-ui-border"
-        >
-          {theme === 'dark' ? '☀' : '☾'}
-        </IconButton>
-
-        {/* UserMenu */}
-        <UserMenu />
       </div>
+
+      {/* Busca global sem botão visual na topbar — abre só com Ctrl/⌘+K ou "/" */}
+      <GlobalSearch showTrigger={false} />
     </header>
   );
 }

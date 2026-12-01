@@ -14,8 +14,13 @@ import {
 
 const CACHE_TTL_MS = 30_000;
 
-/** Busca global (Ctrl/⌘+K ou /). Dispara só ao pressionar Enter. */
-export function GlobalSearch() {
+/**
+ * Busca global (Ctrl/⌘+K ou /). Dispara só ao pressionar Enter.
+ *
+ * `showTrigger=false` remove o botão visual (🔍) — o modal continua abrindo
+ * pelo atalho de teclado global, posicionado fixo no centro da tela.
+ */
+export function GlobalSearch({ showTrigger = true }: { showTrigger?: boolean }) {
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
@@ -227,17 +232,25 @@ export function GlobalSearch() {
   }, [navigate, limparBusca]);
 
   return (
-    <div className="relative">
-      <button
-        onClick={() => setFocused((prev) => !prev)}
-        className="h-9 w-9 rounded-ui-md border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
-        aria-label={focused ? 'Fechar busca global' : 'Abrir busca global (Ctrl+K)'}
-      >
-        🔍
-      </button>
+    <div className={showTrigger ? 'relative' : undefined}>
+      {showTrigger && (
+        <button
+          onClick={() => setFocused((prev) => !prev)}
+          className="h-9 w-9 rounded-ui-md border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text hover:bg-ui-surface-2 focus-visible:ring-2 focus-visible:ring-ui-ring"
+          aria-label={focused ? 'Fechar busca global' : 'Abrir busca global (Ctrl+K)'}
+        >
+          🔍
+        </button>
+      )}
 
       {focused && (
-        <div className="absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50">
+        <div
+          className={
+            showTrigger
+              ? 'absolute top-full left-0 mt-2 w-80 bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50'
+              : 'fixed top-16 left-1/2 -translate-x-1/2 w-80 max-w-[calc(100vw-2rem)] bg-ui-surface border border-ui-border rounded-ui-lg shadow-ui-md z-50'
+          }
+        >
           <form onSubmit={handleSubmit} className="p-3">
             <Input
               ref={inputRef}
