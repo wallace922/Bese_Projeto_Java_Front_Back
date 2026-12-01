@@ -1,5 +1,6 @@
 package com.bese.tesouraria.controller;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.dto.EmpresaDto;
 import com.bese.tesouraria.dto.PageDto;
 import com.bese.tesouraria.entity.Empresa;
@@ -64,6 +65,20 @@ public class EmpresaController {
     public ResponseEntity<EmpresaDto> findByCnpj(@Valid @PathVariable String Cnpj) {
         Empresa empresa = empresaService.findyByCnpj(Cnpj);
         return ResponseEntity.status(200).body(mapper.toDto(empresa));
+    }
+
+    /**
+     * GET /API/Empresa/{id}/impacto — dry-run conservador: lista NPs da empresa
+     * (tomadora) e itens de NP com ela como beneficiária. A exclusão de Empresa
+     * NÃO tem cascata: continua bloqueada (400) se houver qualquer referência.
+     */
+    @GetMapping("/{id}/impacto")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<DeleteImpactDto> impacto(@NotNull @PathVariable Long id, HttpServletRequest request) {
+        DeleteImpactDto impacto = empresaService.impacto(id);
+        log.info("AUDIT_EMPRESA_IMPACTO | empresaId={} | dependencias={} | ip={}", id,
+                impacto.dependencias().size(), request.getRemoteAddr());
+        return ResponseEntity.ok(impacto);
     }
 
     @DeleteMapping("/{id}")

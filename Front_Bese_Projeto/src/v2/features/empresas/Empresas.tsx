@@ -8,10 +8,11 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
-import { ActionIcon, EditIcon } from '../../components/ActionIcon';
+import { ActionIcon, EditIcon, DeleteIcon } from '../../components/ActionIcon';
+import { DeleteImpactDialog } from '../../components/DeleteImpactDialog';
 import { EmpresaDrawer } from './EmpresaDrawer';
 import type { EmpresaDto } from '../../../types';
-import { getAllEmpresa, findEmpresaByCnpj } from '../../../services/api';
+import { getAllEmpresa, findEmpresaByCnpj, getImpactoEmpresa, deleteEmpresa, type DeleteImpact } from '../../../services/api';
 import { formatCNPJ } from '../../../lib/utils';
 
 /** Tela de Empresas — padrão lista+drawer (D-03, §8.5). */
@@ -100,6 +101,41 @@ export default function Empresas() {
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpresaDto) => openVer(item), [openVer]);
 
+  // ── Exclusão com dry-run de dependências (Empresa: conservador, sem cascata) ──
+  const [excluindo, setExcluindo] = useState<EmpresaDto | null>(null);
+  const [impacto, setImpacto] = useState<DeleteImpact | null>(null);
+  const [excluindoLoading, setExcluindoLoading] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState<string | null>(null);
+
+  const handleExcluir = useCallback(async (row: EmpresaDto) => {
+    if (row.id == null) return;
+    setExcluindo(row);
+    setImpacto(null);
+    setErroExclusao(null);
+    const result = await getImpactoEmpresa(row.id);
+    if (result.data) {
+      setImpacto(result.data);
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao verificar dependências.');
+    }
+  }, []);
+
+  const confirmarExclusao = useCallback(async () => {
+    if (!excluindo?.id) return;
+    setExcluindoLoading(true);
+    setErroExclusao(null);
+    const result = await deleteEmpresa(excluindo.id);
+    setExcluindoLoading(false);
+    if (result.status === 200 || result.status === 204) {
+      setExcluindo(null);
+      setImpacto(null);
+      void refresh();
+    } else {
+      // 400 = regra de negócio (empresa possui NPs/itens) — mantém o diálogo aberto com o erro
+      setErroExclusao(result.errorMessage ?? 'Erro ao excluir empresa.');
+    }
+  }, [excluindo, refresh]);
+
   const columns = [
     {
       key: 'cnpj',
@@ -113,13 +149,21 @@ export default function Empresas() {
       label: 'Ações',
       stickyRight: true,
       render: (row: EmpresaDto) => (
-        <ActionIcon
-          label={`Editar empresa ${row.nome ?? row.cnpj}`}
-          onClick={() => openEditar(row)}
-          svg={EditIcon}
-        />
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label={`Editar empresa ${row.nome ?? row.cnpj}`}
+            onClick={() => openEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label={`Excluir empresa ${row.nome ?? row.cnpj}`}
+            onClick={() => void handleExcluir(row)}
+            svg={DeleteIcon}
+            variant="danger"
+          />
+        </div>
       ),
-      className: 'w-[70px] shrink-0',
+      className: 'w-[110px] shrink-0',
     },
   ];
 
@@ -224,6 +268,18 @@ export default function Empresas() {
           onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
+
+      {/* Confirmação de exclusão com lista de dependências (dry-run) */}
+      <DeleteImpactDialog
+        isOpen={excluindo !== null}
+        onClose={() => { setExcluindo(null); setImpacto(null); setErroExclusao(null); }}
+        onConfirm={() => void confirmarExclusao()}
+        loading={excluindoLoading}
+        impacto={impacto}
+        titulo={`Excluir empresa ${excluindo?.nome ?? ''}`}
+        allowCascade={false}
+        erro={erroExclusao}
+      />
     </div>
   );
 }

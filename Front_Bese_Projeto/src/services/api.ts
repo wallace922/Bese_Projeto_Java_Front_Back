@@ -219,6 +219,78 @@ export async function deletePaymentEmpenho(id: number): Promise<ApiResult<void>>
   } catch (e) { return handleError(e); }
 }
 
+// ── Impacto de exclusão (dry-run) + DELETE com cascata controlada ─────────────
+
+/** Uma dependência listada no dry-run GET /API/{entidade}/{id}/impacto. */
+export interface DeleteImpactDependencia {
+  tipo: string;
+  descricao: string;
+  quantidade: number;
+  exemplos: string[];
+}
+
+/** Resposta de GET /API/{entidade}/{id}/impacto. */
+export interface DeleteImpact {
+  entidade: string;
+  id: number;
+  rotulo: string;
+  dependencias: DeleteImpactDependencia[];
+}
+
+async function getImpacto(path: string, id: number): Promise<ApiResult<DeleteImpact>> {
+  try {
+    const res = await api.get<DeleteImpact>(`${path}/${id}/impacto`);
+    return { data: res.data, status: res.status, errorMessage: null };
+  } catch (e) { return handleError(e); }
+}
+
+/** Dry-run: dependências de uma Empresa antes de excluir (exclusão sem cascata). */
+export function getImpactoEmpresa(id: number): Promise<ApiResult<DeleteImpact>> {
+  return getImpacto('/API/Empresa', id);
+}
+/** Dry-run: vínculos que dependem do Empenho. */
+export function getImpactoEmpenho(id: number): Promise<ApiResult<DeleteImpact>> {
+  return getImpacto('/API/Empenho', id);
+}
+/** Dry-run: vínculos, itens e impostos que dependem da NP. */
+export function getImpactoNp(id: number): Promise<ApiResult<DeleteImpact>> {
+  return getImpacto('/API/Np', id);
+}
+/** Dry-run: vínculos que dependem do Planejamento Financeiro. */
+export function getImpactoPlanejamento(id: number): Promise<ApiResult<DeleteImpact>> {
+  return getImpacto('/API/FinancialPlanning', id);
+}
+
+async function deleteCascade(path: string, id: number, cascade: boolean): Promise<ApiResult<void>> {
+  try {
+    const res = await api.delete<void>(`${path}/${id}`, { params: { cascade } });
+    return { data: res.data, status: res.status, errorMessage: null };
+  } catch (e) { return handleError(e); }
+}
+
+/**
+ * DELETE /API/Empresa/{id} — conservador: sem cascata, o back bloqueia (400)
+ * se a empresa tiver NPs (tomadora) ou itens como beneficiária. Requer ADMIN.
+ */
+export function deleteEmpresa(id: number): Promise<ApiResult<void>> {
+  return deleteCascade('/API/Empresa', id, false);
+}
+
+/** DELETE /API/Empenho/{id}?cascade=true — remove vínculos antes do empeho. Requer ADMIN. */
+export function deleteEmpenho(id: number, cascade = true): Promise<ApiResult<void>> {
+  return deleteCascade('/API/Empenho', id, cascade);
+}
+
+/** DELETE /API/Np/{id}?cascade=true — remove vínculos antes da NP (itens/impostos vão por cascade JPA). Requer ADMIN. */
+export function deleteNp(id: number, cascade = true): Promise<ApiResult<void>> {
+  return deleteCascade('/API/Np', id, cascade);
+}
+
+/** DELETE /API/FinancialPlanning/{id}?cascade=true — remove vínculos antes do PF. Requer ADMIN. */
+export function deleteFinancialPlanning(id: number, cascade = true): Promise<ApiResult<void>> {
+  return deleteCascade('/API/FinancialPlanning', id, cascade);
+}
+
 /**
  * GET /API/PaymentEmpenho/por-mes-ano
  * Relatório de PaymentNotes associadas a FinancialPlanning em um mês/ano.

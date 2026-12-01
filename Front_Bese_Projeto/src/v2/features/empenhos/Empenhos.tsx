@@ -8,10 +8,17 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
-import { ActionIcon, EditIcon } from '../../components/ActionIcon';
+import { ActionIcon, EditIcon, DeleteIcon } from '../../components/ActionIcon';
+import { DeleteImpactDialog } from '../../components/DeleteImpactDialog';
 import { EmpenhoDrawer } from './EmpenhoDrawer';
 import type { EmpenhoDto } from '../../../types';
-import { getAllEmpenho, findEmpenhoByNumeroEAno } from '../../../services/api';
+import {
+  getAllEmpenho,
+  findEmpenhoByNumeroEAno,
+  getImpactoEmpenho,
+  deleteEmpenho,
+  type DeleteImpact,
+} from '../../../services/api';
 import { useToast } from '../../../contexts/ToastContext';
 
 /** Tela de Empenhos — padrão lista+drawer (§8.6). */
@@ -71,6 +78,40 @@ export default function Empenhos() {
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: EmpenhoDto) => openVer(item), [openVer]);
+
+  // ── Exclusão com dry-run de dependências (cascata controlada: vínculos → empeho) ──
+  const [excluindo, setExcluindo] = useState<EmpenhoDto | null>(null);
+  const [impacto, setImpacto] = useState<DeleteImpact | null>(null);
+  const [excluindoLoading, setExcluindoLoading] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState<string | null>(null);
+
+  const handleExcluir = useCallback(async (row: EmpenhoDto) => {
+    if (row.id == null) return;
+    setExcluindo(row);
+    setImpacto(null);
+    setErroExclusao(null);
+    const result = await getImpactoEmpenho(row.id);
+    if (result.data) {
+      setImpacto(result.data);
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao verificar dependências.');
+    }
+  }, []);
+
+  const confirmarExclusao = useCallback(async () => {
+    if (!excluindo?.id) return;
+    setExcluindoLoading(true);
+    setErroExclusao(null);
+    const result = await deleteEmpenho(excluindo.id, true);
+    setExcluindoLoading(false);
+    if (result.status === 200 || result.status === 204) {
+      setExcluindo(null);
+      setImpacto(null);
+      void refresh();
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao excluir empeho.');
+    }
+  }, [excluindo, refresh]);
 
   // Busca no servidor por Nº + Ano (acha em qualquer página)
   const { error: toastError } = useToast();
@@ -143,13 +184,21 @@ export default function Empenhos() {
       label: 'Ações',
       stickyRight: true,
       render: (row: EmpenhoDto) => (
-        <ActionIcon
-          label={`Editar empenho ${row.numero ?? ''}/${row.ano ?? ''}`}
-          onClick={() => openEditar(row)}
-          svg={EditIcon}
-        />
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label={`Editar empenho ${row.numero ?? ''}/${row.ano ?? ''}`}
+            onClick={() => openEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label={`Excluir empenho ${row.numero ?? ''}/${row.ano ?? ''}`}
+            onClick={() => void handleExcluir(row)}
+            svg={DeleteIcon}
+            variant="danger"
+          />
+        </div>
       ),
-      className: 'w-[70px] shrink-0',
+      className: 'w-[110px] shrink-0',
     },
   ];
 
@@ -265,6 +314,17 @@ export default function Empenhos() {
           onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
+
+      <DeleteImpactDialog
+        isOpen={excluindo !== null}
+        onClose={() => { setExcluindo(null); setImpacto(null); setErroExclusao(null); }}
+        onConfirm={() => void confirmarExclusao()}
+        loading={excluindoLoading}
+        impacto={impacto}
+        titulo={`Excluir empenho ${excluindo?.numero ?? ''}/${excluindo?.ano ?? ''}`}
+        allowCascade
+        erro={erroExclusao}
+      />
     </div>
   );
 }

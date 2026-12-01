@@ -1,6 +1,8 @@
 package com.bese.tesouraria.service;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.Empenho;
+import com.bese.tesouraria.entity.PaymentNoteEmpenho;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.EmpenhoRepository;
@@ -11,6 +13,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class EmpenhoService {
@@ -62,13 +67,61 @@ public class EmpenhoService {
 		return empenho.getId();
 	}
 	
+	/**
+	 * Dry-run de exclusão: lista os vínculos que dependem do empeho.
+	 * Não altera nada no banco (usado pelo diálogo de confirmação do front).
+	 */
+	public DeleteImpactDto impacto(Long id) {
+		Empenho empeho = empRepository.findById(id)
+				.orElseThrow(() -> new EntityNotFoundException("Empenho não encontrado: ID " + id));
+
+		long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByEmpenhoId(id);
+		List<String> exemplos = paymentNoteEmpenhoRepository.findVinculosByEmpenhoId(id).stream()
+				.limit(5)
+				.map(EmpenhoService::rotuloVinculo)
+				.toList();
+
+		List<DeleteImpactDto.Dependencia> dependencias = new ArrayList<>();
+		if (qtdVinculos > 0) {
+			dependencias.add(new DeleteImpactDto.Dependencia(
+					"VINCULOS",
+					"Vínculos com Notas de Pagamento — serão removidos em cascata",
+					qtdVinculos, exemplos));
+		}
+		return new DeleteImpactDto("EMPENHO", id,
+				"Empenho " + empeho.getNumero() + "/" + empeho.getAno(), dependencias);
+	}
+
+	/** Rótulo legível de um vínculo para a lista de exemplos do impacto. */
+	private static String rotuloVinculo(PaymentNoteEmpenho v) {
+		if (v.getPaymentNote() == null) return "Vínculo " + v.getId();
+		var np = v.getPaymentNote();
+		String ano = np.getDataLiquidacao() != null ? String.valueOf(np.getDataLiquidacao().getYear()) : "—";
+		return "NP " + np.getNumeroNp() + "/" + ano;
+	}
+
 	@Transactional
 	public void delete(Long id) {
+		delete(id, false);
+	}
+
+	/**
+	 * Exclusão segura em transação: sem {@code cascade}, bloqueia (400) se houver
+	 * vínculos; com {@code cascade=true}, remove os vínculos primeiro (apenas a
+	 * linha de payment_note_empenho — nunca apaga NP/Empenho/PF) e depois o empeho.
+	 */
+	@Transactional
+	public void delete(Long id, boolean cascade) {
 		empRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Empenho não encontrado: ID " + id));
 
-		if (paymentNoteEmpenhoRepository.existsByEmpenhoId(id)) {
-			throw new BusinessRuleException("Empenho não pode ser excluído: possui vinculação(ões) com Nota(s) de Pagamento.");
+		long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByEmpenhoId(id);
+		if (qtdVinculos > 0) {
+			if (!cascade) {
+				throw new BusinessRuleException("Empenho não pode ser excluído: possui " + qtdVinculos
+						+ " vinculação(ões) com Nota(s) de Pagamento. Confirme a exclusão em cascata.");
+			}
+			paymentNoteEmpenhoRepository.deleteVinculosByEmpenhoId(id);
 		}
 
 		empRepository.deleteById(id);

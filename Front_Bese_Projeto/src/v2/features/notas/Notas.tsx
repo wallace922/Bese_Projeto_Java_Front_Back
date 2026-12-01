@@ -10,7 +10,16 @@ import { Pagination } from '../../components/Pagination';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
 import { useListPage } from '../../hooks/useListPage';
 import { useToast } from '../../../contexts/ToastContext';
-import { findNpByNumeroEAno, getAllNp, NP_STATUS_CHANGED_EVENT } from '../../../services/api';
+import { ActionIcon, EditIcon, DeleteIcon } from '../../components/ActionIcon';
+import { DeleteImpactDialog } from '../../components/DeleteImpactDialog';
+import {
+  findNpByNumeroEAno,
+  getAllNp,
+  NP_STATUS_CHANGED_EVENT,
+  getImpactoNp,
+  deleteNp,
+  type DeleteImpact,
+} from '../../../services/api';
 import { formatCurrency, formatDate } from '../../../lib/utils';
 import type { PaymentNoteDto } from '../../../types';
 import NotaViewDrawer from './NotaViewDrawer';
@@ -27,7 +36,7 @@ export function extractNpYear(data: string): number {
 
 /** Tela de Notas de Pagamento — lista e visualização (§8.4, T4.9). */
 export default function Notas() {
-  const { error: toastError } = useToast();
+  const { error: toastError, success: toastSuccess } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filtro, setFiltro] = useState('');
   const [numeroBusca, setNumeroBusca] = useState('');
@@ -76,6 +85,43 @@ export default function Notas() {
 
   const { mode, record, isOpen, openNovo, openEditar, openVer, fechar } =
     useDrawerRoute<PaymentNoteDto>();
+
+  // ── Exclusão com dry-run de dependências (cascata: vínculos → NP → itens/impostos) ──
+  const [excluindo, setExcluindo] = useState<PaymentNoteDto | null>(null);
+  const [impacto, setImpacto] = useState<DeleteImpact | null>(null);
+  const [excluindoLoading, setExcluindoLoading] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState<string | null>(null);
+
+  const handleExcluir = useCallback(async (row: PaymentNoteDto) => {
+    if (row.id == null) return;
+    setExcluindo(row);
+    setImpacto(null);
+    setErroExclusao(null);
+    const result = await getImpactoNp(row.id);
+    if (result.data) {
+      setImpacto(result.data);
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao verificar dependências.');
+    }
+  }, []);
+
+  const confirmarExclusao = useCallback(async () => {
+    if (!excluindo?.id) return;
+    setExcluindoLoading(true);
+    setErroExclusao(null);
+    const result = await deleteNp(excluindo.id, true);
+    setExcluindoLoading(false);
+    if (result.status === 200 || result.status === 204) {
+      toastSuccess(`Nota nº ${excluindo.numeroNp} excluída.`);
+      setExcluindo(null);
+      setImpacto(null);
+      // A contagem de A_PAGAR pode mudar → atualiza badge da sidebar e card do Início
+      window.dispatchEvent(new Event(NP_STATUS_CHANGED_EVENT));
+      void refresh();
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao excluir nota.');
+    }
+  }, [excluindo, refresh, toastSuccess]);
 
   const abrirNota = useCallback(
     async (numeroNp: number, ano: number) => {
@@ -143,6 +189,27 @@ export default function Notas() {
       key: 'itens',
       label: 'Itens',
       render: (row: PaymentNoteDto) => `${row.items?.length ?? 0} item(s)`,
+    },
+    {
+      key: 'acoes',
+      label: 'Ações',
+      stickyRight: true,
+      render: (row: PaymentNoteDto) => (
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label={`Editar nota ${row.numeroNp ?? ''}`}
+            onClick={() => openEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label={`Excluir nota ${row.numeroNp ?? ''}`}
+            onClick={() => void handleExcluir(row)}
+            svg={DeleteIcon}
+            variant="danger"
+          />
+        </div>
+      ),
+      className: 'w-[110px] shrink-0',
     },
   ];
 
@@ -302,6 +369,17 @@ export default function Notas() {
           }}
         />
       )}
+
+      <DeleteImpactDialog
+        isOpen={excluindo !== null}
+        onClose={() => { setExcluindo(null); setImpacto(null); setErroExclusao(null); }}
+        onConfirm={() => void confirmarExclusao()}
+        loading={excluindoLoading}
+        impacto={impacto}
+        titulo={`Excluir nota nº ${excluindo?.numeroNp ?? ''}`}
+        allowCascade
+        erro={erroExclusao}
+      />
     </div>
   );
 }

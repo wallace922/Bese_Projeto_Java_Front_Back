@@ -8,10 +8,17 @@ import { EmptyState } from '../../components/EmptyState';
 import { Alert } from '../../components/Alert';
 import { useListPage } from '../../hooks/useListPage';
 import { useDrawerRoute } from '../../hooks/useDrawerRoute';
-import { ActionIcon, EditIcon } from '../../components/ActionIcon';
+import { ActionIcon, EditIcon, DeleteIcon } from '../../components/ActionIcon';
+import { DeleteImpactDialog } from '../../components/DeleteImpactDialog';
 import { PlanejamentoDrawer } from './PlanejamentoDrawer';
 import type { FinancialPlanningDto } from '../../../types';
-import { getAllFinancialPlanning, findFinancialPlanningByNumber } from '../../../services/api';
+import {
+  getAllFinancialPlanning,
+  findFinancialPlanningByNumber,
+  getImpactoPlanejamento,
+  deleteFinancialPlanning,
+  type DeleteImpact,
+} from '../../../services/api';
 import { useToast } from '../../../contexts/ToastContext';
 
 /** Tela de Planejamento Financeiro — padrão lista+drawer (§8.7). */
@@ -71,6 +78,40 @@ export default function Planejamentos() {
 
   const handleNovo = useCallback(() => openNovo(), [openNovo]);
   const handleVer = useCallback((item: FinancialPlanningDto) => openVer(item), [openVer]);
+
+  // ── Exclusão com dry-run de dependências (cascata controlada: vínculos → PF) ──
+  const [excluindo, setExcluindo] = useState<FinancialPlanningDto | null>(null);
+  const [impacto, setImpacto] = useState<DeleteImpact | null>(null);
+  const [excluindoLoading, setExcluindoLoading] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState<string | null>(null);
+
+  const handleExcluir = useCallback(async (row: FinancialPlanningDto) => {
+    if (row.id == null) return;
+    setExcluindo(row);
+    setImpacto(null);
+    setErroExclusao(null);
+    const result = await getImpactoPlanejamento(row.id);
+    if (result.data) {
+      setImpacto(result.data);
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao verificar dependências.');
+    }
+  }, []);
+
+  const confirmarExclusao = useCallback(async () => {
+    if (!excluindo?.id) return;
+    setExcluindoLoading(true);
+    setErroExclusao(null);
+    const result = await deleteFinancialPlanning(excluindo.id, true);
+    setExcluindoLoading(false);
+    if (result.status === 200 || result.status === 204) {
+      setExcluindo(null);
+      setImpacto(null);
+      void refresh();
+    } else {
+      setErroExclusao(result.errorMessage ?? 'Erro ao excluir planejamento.');
+    }
+  }, [excluindo, refresh]);
 
   // Busca no servidor por Nº + Ano (acha em qualquer página)
   const { error: toastError } = useToast();
@@ -138,13 +179,21 @@ export default function Planejamentos() {
       label: 'Ações',
       stickyRight: true,
       render: (row: FinancialPlanningDto) => (
-        <ActionIcon
-          label={`Editar planejamento ${row.numero ?? ''}`}
-          onClick={() => openEditar(row)}
-          svg={EditIcon}
-        />
+        <div className="flex items-center gap-1">
+          <ActionIcon
+            label={`Editar planejamento ${row.numero ?? ''}`}
+            onClick={() => openEditar(row)}
+            svg={EditIcon}
+          />
+          <ActionIcon
+            label={`Excluir planejamento ${row.numero ?? ''}`}
+            onClick={() => void handleExcluir(row)}
+            svg={DeleteIcon}
+            variant="danger"
+          />
+        </div>
       ),
-      className: 'w-[70px] shrink-0',
+      className: 'w-[110px] shrink-0',
     },
   ];
 
@@ -260,6 +309,17 @@ export default function Planejamentos() {
           onEditar={record ? () => openEditar(record) : undefined}
         />
       )}
+
+      <DeleteImpactDialog
+        isOpen={excluindo !== null}
+        onClose={() => { setExcluindo(null); setImpacto(null); setErroExclusao(null); }}
+        onConfirm={() => void confirmarExclusao()}
+        loading={excluindoLoading}
+        impacto={impacto}
+        titulo={`Excluir planejamento nº ${excluindo?.numero ?? ''}`}
+        allowCascade
+        erro={erroExclusao}
+      />
     </div>
   );
 }

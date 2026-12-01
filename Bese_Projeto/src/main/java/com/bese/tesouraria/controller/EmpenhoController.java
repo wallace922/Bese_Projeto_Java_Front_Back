@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.dto.EmpenhoDto;
 import com.bese.tesouraria.service.EmpenhoService;
 
@@ -74,12 +75,32 @@ public class EmpenhoController {
 		}
 	}
 
+	/**
+	 * GET /API/Empenho/{id}/impacto — dry-run: lista os vínculos que dependem do
+	 * empeho antes da exclusão (front exibe no diálogo de confirmação).
+	 */
+	@GetMapping("/{id}/impacto")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	public ResponseEntity<DeleteImpactDto> impacto(@NotNull @PathVariable Long id, HttpServletRequest request) {
+		DeleteImpactDto impacto = empenhoService.impacto(id);
+		log.info("AUDIT_EMPENHO_IMPACTO | empehoId={} | dependencias={} | ip={}", id,
+				impacto.dependencias().size(), request.getRemoteAddr());
+		return ResponseEntity.ok(impacto);
+	}
+
+	/**
+	 * DELETE /API/Empenho/{id}?cascade=true — sem cascade, bloqueia (400) se houver
+	 * vínculos; com cascade, remove os vínculos primeiro e depois o empeho, tudo em
+	 * transação. Vínculo nunca apaga NP/Empenho/PF — apaga só a própria linha.
+	 */
 	@DeleteMapping("/{id}")
 	@ResponseStatus(code = HttpStatus.NO_CONTENT)
 	@PreAuthorize("hasAnyRole('ADMIN')")
-	public void deleteById(@NotNull @PathVariable Long id, HttpServletRequest request) {
-		empenhoService.delete(id);
-		log.warn("AUDIT_EMPENHO_DELETED | empenhoId={} | ip={}", id, request.getRemoteAddr());
+	public void deleteById(@NotNull @PathVariable Long id,
+			@RequestParam(defaultValue = "false") boolean cascade,
+			HttpServletRequest request) {
+		empenhoService.delete(id, cascade);
+		log.warn("AUDIT_EMPENHO_DELETED | empehoId={} | cascade={} | ip={}", id, cascade, request.getRemoteAddr());
 	}
 
 }

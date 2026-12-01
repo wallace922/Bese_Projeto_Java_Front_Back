@@ -14,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.web.bind.annotation.*;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.dto.PaymentNoteBasicDto;
 import com.bese.tesouraria.dto.PaymentNoteStatusCountDto;
 import com.bese.tesouraria.enun.StatusPaymentNote;
@@ -109,12 +110,33 @@ public class PaymentNoteController {
 		return ResponseEntity.ok(new PaymentNoteStatusCountDto(status.name(), total));
 	}
 
+	/**
+	 * GET /API/Np/{id}/impacto — dry-run: lista vínculos, itens e impostos que
+	 * dependem da NP antes da exclusão (front exibe no diálogo de confirmação).
+	 */
+	@GetMapping("/{id}/impacto")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	public ResponseEntity<DeleteImpactDto> impacto(@PathVariable Long id, HttpServletRequest request) {
+		DeleteImpactDto impacto = service.impacto(id);
+		log.info("AUDIT_NP_IMPACTO | npId={} | dependencias={} | ip={}", id, impacto.dependencias().size(),
+				request.getRemoteAddr());
+		return ResponseEntity.ok(impacto);
+	}
+
+	/**
+	 * DELETE /API/Np/{id}?cascade=true — sem cascade, bloqueia (400) se houver
+	 * vínculos; com cascade, remove os vínculos primeiro (apenas a linha de
+	 * payment_note_empenho — nunca apaga Empenho/PF) e depois a NP, e os itens e
+	 * impostos caem por cascade JPA, tudo em transação.
+	 */
 	@DeleteMapping("/{id}")
 	@ResponseStatus(code = HttpStatus.NO_CONTENT)
 	@PreAuthorize("hasAnyRole('ADMIN')")
-	public void deleteById(@PathVariable Long id, HttpServletRequest request) {
-		service.deleteNp(id);
-		log.warn("AUDIT_NP_DELETED | npId={} | ip={}", id, request.getRemoteAddr());
+	public void deleteById(@PathVariable Long id,
+			@RequestParam(defaultValue = "false") boolean cascade,
+			HttpServletRequest request) {
+		service.deleteNp(id, cascade);
+		log.warn("AUDIT_NP_DELETED | npId={} | cascade={} | ip={}", id, cascade, request.getRemoteAddr());
 	}
 
 }

@@ -1,5 +1,6 @@
 package com.bese.tesouraria.controller;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.dto.FinancialPlanningBasicDto;
 import com.bese.tesouraria.dto.PageDto;
 import com.bese.tesouraria.entity.FinancialPlanning;
@@ -78,11 +79,32 @@ public class FinancialPlanningController {
         return ResponseEntity.ok(mapper.toDto(financialPlanning));
     }
 
+    /**
+     * GET /API/FinancialPlanning/{id}/impacto — dry-run: lista os vínculos que
+     * dependem do planejamento antes da exclusão (front exibe no diálogo).
+     */
+    @GetMapping("/{id}/impacto")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<DeleteImpactDto> impacto(@NotNull @PathVariable Long id, HttpServletRequest request) {
+        DeleteImpactDto impacto = financialPlanningService.impacto(id);
+        log.info("AUDIT_FINANCIAL_PLANNING_IMPACTO | planningId={} | dependencias={} | ip={}", id,
+                impacto.dependencias().size(), request.getRemoteAddr());
+        return ResponseEntity.ok(impacto);
+    }
+
+    /**
+     * DELETE /API/FinancialPlanning/{id}?cascade=true — sem cascade, bloqueia (400)
+     * se houver vínculos; com cascade, remove os vínculos primeiro e depois o PF,
+     * em transação. Vínculo nunca apaga NP/Empenho/PF — apaga só a própria linha.
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN')")
-    public void deleteById(@NotNull @PathVariable Long id, HttpServletRequest request) {
-        financialPlanningService.delete(id);
-        log.warn("AUDIT_FINANCIAL_PLANNING_DELETED | planningId={} | ip={}", id, request.getRemoteAddr());
+    public void deleteById(@NotNull @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean cascade,
+            HttpServletRequest request) {
+        financialPlanningService.delete(id, cascade);
+        log.warn("AUDIT_FINANCIAL_PLANNING_DELETED | planningId={} | cascade={} | ip={}", id, cascade,
+                request.getRemoteAddr());
     }
 }

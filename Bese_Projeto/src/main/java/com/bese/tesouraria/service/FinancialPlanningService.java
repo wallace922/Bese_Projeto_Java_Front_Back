@@ -1,6 +1,8 @@
 package com.bese.tesouraria.service;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.FinancialPlanning;
+import com.bese.tesouraria.entity.PaymentNoteEmpenho;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.FinancialPlanningRepository;
@@ -11,6 +13,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class FinancialPlanningService {
@@ -66,14 +71,62 @@ public class FinancialPlanningService {
                 "Planejamento financeiro não encontrado: numero=" + numero + ", ano=" + ano) );
     }
 
+    /**
+     * Dry-run de exclusão: lista os vínculos que dependem do planejamento.
+     * Não altera nada no banco (usado pelo diálogo de confirmação do front).
+     */
+    public DeleteImpactDto impacto(Long id) {
+        FinancialPlanning pf = planningRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Planejamento financeiro não encontrado: ID " + id));
+
+        long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByFinancialPlanningId(id);
+        List<String> exemplos = paymentNoteEmpenhoRepository.findVinculosByFinancialPlanningId(id).stream()
+                .limit(5)
+                .map(FinancialPlanningService::rotuloVinculo)
+                .toList();
+
+        List<DeleteImpactDto.Dependencia> dependencias = new ArrayList<>();
+        if (qtdVinculos > 0) {
+            dependencias.add(new DeleteImpactDto.Dependencia(
+                    "VINCULOS",
+                    "Vínculos com Notas de Pagamento — serão removidos em cascata",
+                    qtdVinculos, exemplos));
+        }
+        String data = pf.getData() != null ? pf.getData().toString() : "—";
+        return new DeleteImpactDto("PLANEJAMENTO_FINANCEIRO", id,
+                "Planejamento nº " + pf.getNumero() + " (" + data + ")", dependencias);
+    }
+
+    /** Rótulo legível de um vínculo para a lista de exemplos do impacto. */
+    private static String rotuloVinculo(PaymentNoteEmpenho v) {
+        if (v.getPaymentNote() == null) return "Vínculo " + v.getId();
+        var np = v.getPaymentNote();
+        String ano = np.getDataLiquidacao() != null ? String.valueOf(np.getDataLiquidacao().getYear()) : "—";
+        return "NP " + np.getNumeroNp() + "/" + ano;
+    }
+
     @Transactional
     public void delete(Long id){
+        delete(id, false);
+    }
+
+    /**
+     * Exclusão segura em transação: sem {@code cascade}, bloqueia (400) se houver
+     * vínculos; com {@code cascade=true}, remove os vínculos primeiro (apenas a
+     * linha de payment_note_empenho — nunca apaga NP/Empenho/PF) e depois o PF.
+     */
+    @Transactional
+    public void delete(Long id, boolean cascade){
         planningRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Planejamento financeiro não encontrado: ID " + id));
 
-        if (paymentNoteEmpenhoRepository.existsByFinancialPlanningId(id)) {
-            throw new BusinessRuleException(
-                    "Planejamento financeiro não pode ser excluído: possui vinculação(ões) com Nota(s) de Pagamento.");
+        long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByFinancialPlanningId(id);
+        if (qtdVinculos > 0) {
+            if (!cascade) {
+                throw new BusinessRuleException("Planejamento financeiro não pode ser excluído: possui "
+                        + qtdVinculos + " vinculação(ões) com Nota(s) de Pagamento. Confirme a exclusão em cascata.");
+            }
+            paymentNoteEmpenhoRepository.deleteVinculosByFinancialPlanningId(id);
         }
 
         planningRepository.deleteById(id);

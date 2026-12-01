@@ -21,6 +21,8 @@ vi.mock('../../../services/api', () => ({
   updatePaymentEmpenho: vi.fn(),
   countNpByStatus: vi.fn(),
   NP_STATUS_CHANGED_EVENT: 'ui-v2:np-status-changed',
+  getImpactoNp: vi.fn(),
+  deleteNp: vi.fn(),
 }));
 
 vi.mock('../../../contexts/ToastContext', () => ({
@@ -155,7 +157,8 @@ describe('Notas (lista e visualização)', () => {
     await screen.findByText('Empresa Teste');
 
     fireEvent.click(screen.getByText('100'));
-    fireEvent.click(await screen.findByRole('button', { name: /editar nota/i }));
+    // Nome exato do botão "Editar nota" do drawer de visualização (a tabela tem "Editar nota 100")
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar nota' }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('Editar Nota de Pagamento');
     expect(screen.getByDisplayValue('DOC')).toBeInTheDocument();
   });
@@ -220,5 +223,73 @@ describe('Notas (lista e visualização)', () => {
       expect(api.findNpByNumeroEAno).toHaveBeenCalledWith(100, 2025);
       expect(screen.getByRole('dialog')).toHaveTextContent('Nota de Pagamento nº 100');
     });
+  });
+
+  it('exclui a nota em cascata após confirmar o diálogo de impacto (e dispara evento do badge)', async () => {
+    vi.mocked(api.getImpactoNp).mockResolvedValue({
+      data: {
+        entidade: 'NOTA_PAGAMENTO',
+        id: 1,
+        rotulo: 'NP 100/2025',
+        dependencias: [
+          {
+            tipo: 'VINCULOS',
+            descricao: 'Vínculos com Empenhos/Planejamentos — serão removidos em cascata',
+            quantidade: 1,
+            exemplos: ['Vínculo 9 → Empenho 10/2025'],
+          },
+          { tipo: 'ITENS', descricao: 'Itens da nota — removidos em cascata com a nota', quantidade: 1, exemplos: [] },
+        ],
+      },
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.deleteNp).mockResolvedValue({ data: undefined, status: 204, errorMessage: null });
+    const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
+
+    await act(async () => {
+      renderPage();
+    });
+    await screen.findByText('Empresa Teste');
+
+    // Clica em excluir → dry-run de impacto abre o diálogo com as dependências
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir nota 100' }));
+    });
+    expect(api.getImpactoNp).toHaveBeenCalledWith(1);
+    expect(await screen.findByText(/Vínculos com Empenhos\/Planejamentos/)).toBeInTheDocument();
+    expect(screen.getByText(/Vínculo 9 → Empenho 10\/2025/)).toBeInTheDocument();
+    expect(screen.getByText(/Itens da nota/)).toBeInTheDocument();
+
+    // Confirma → DELETE ?cascade=true + evento que atualiza o badge A_PAGAR
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /excluir mesmo assim/i }));
+    });
+    expect(api.deleteNp).toHaveBeenCalledWith(1, true);
+    await waitFor(() =>
+      expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'ui-v2:np-status-changed' }))
+    );
+  });
+
+  it('mostra o erro 400 no diálogo e não chama DELETE quando o impacto falha', async () => {
+    vi.mocked(api.getImpactoNp).mockResolvedValue({
+      data: null,
+      status: 500,
+      errorMessage: 'Erro ao verificar dependências.',
+    });
+
+    await act(async () => {
+      renderPage();
+    });
+    await screen.findByText('Empresa Teste');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir nota 100' }));
+    });
+    expect(api.getImpactoNp).toHaveBeenCalledWith(1);
+    expect(await screen.findByText('Erro ao verificar dependências.')).toBeInTheDocument();
+    // Sem impacto carregado, o botão de confirmar fica desabilitado
+    expect(screen.getByRole('button', { name: /excluir mesmo assim/i })).toBeDisabled();
+    expect(api.deleteNp).not.toHaveBeenCalled();
   });
 });

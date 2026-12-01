@@ -1,7 +1,9 @@
 package com.bese.tesouraria.service;
 
+import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.Empresa;
 import com.bese.tesouraria.entity.PaymentNote;
+import com.bese.tesouraria.entity.PaymentNoteEmpenho;
 import com.bese.tesouraria.entity.PaymentNoteItem;
 import com.bese.tesouraria.entity.Tax;
 import com.bese.tesouraria.enun.StatusPaymentNote;
@@ -116,15 +118,82 @@ public class PaymentNoteService {
                         "PaymentNote nº " + numeroNp + " não encontrada para o ano " + ano));
     }
 
+    /**
+     * Dry-run de exclusão da NP: vínculos que apontam para ela, itens e
+     * impostos (itens/impostos são removidos por cascade JPA ao apagar a NP).
+     * Não altera nada no banco (usado pelo diálogo de confirmação do front).
+     */
+    public DeleteImpactDto impacto(Long id) {
+        PaymentNote np = paymentNoteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("PaymentNote não encontrada: ID " + id));
+
+        long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByPaymentNoteId(id);
+        List<String> exemplosVinculos = paymentNoteEmpenhoRepository.findVinculosByPaymentNoteId(id).stream()
+                .limit(5)
+                .map(PaymentNoteService::rotuloVinculo)
+                .toList();
+        long qtdItens = paymentNoteRepository.countItensByPaymentNoteId(id);
+        long qtdImpostos = paymentNoteRepository.countTaxesByPaymentNoteId(id);
+
+        List<DeleteImpactDto.Dependencia> dependencias = new ArrayList<>();
+        if (qtdVinculos > 0) {
+            dependencias.add(new DeleteImpactDto.Dependencia(
+                    "VINCULOS",
+                    "Vínculos com Empenhos/Planejamentos — serão removidos em cascata",
+                    qtdVinculos, exemplosVinculos));
+        }
+        if (qtdItens > 0) {
+            dependencias.add(new DeleteImpactDto.Dependencia(
+                    "ITENS", "Itens da nota — removidos em cascata com a nota", qtdItens, List.of()));
+        }
+        if (qtdImpostos > 0) {
+            dependencias.add(new DeleteImpactDto.Dependencia(
+                    "IMPOSTOS", "Impostos calculados dos itens — removidos em cascata com a nota", qtdImpostos, List.of()));
+        }
+
+        String ano = np.getDataLiquidacao() != null ? String.valueOf(np.getDataLiquidacao().getYear()) : "—";
+        return new DeleteImpactDto("NOTA_PAGAMENTO", id, "NP " + np.getNumeroNp() + "/" + ano, dependencias);
+    }
+
+    /** Rótulo legível de um vínculo para a lista de exemplos do impacto. */
+    private static String rotuloVinculo(PaymentNoteEmpenho v) {
+        StringBuilder sb = new StringBuilder("Vínculo " + v.getId() + " → ");
+        if (v.getEmpenho() != null) {
+            sb.append("Empenho ").append(v.getEmpenho().getNumero()).append("/").append(v.getEmpenho().getAno());
+        }
+        if (v.getFinancialPlanning() != null) {
+            if (v.getEmpenho() != null) sb.append(" + ");
+            sb.append("PF nº ").append(v.getFinancialPlanning().getNumero());
+        }
+        return sb.toString();
+    }
+
     @Transactional
     public void deleteNp(@NonNull Long id) {
+        deleteNp(id, false);
+    }
+
+    /**
+     * Exclusão segura em transação: sem {@code cascade}, bloqueia (400) se houver
+     * vínculos; com {@code cascade=true}, remove os vínculos primeiro (apenas a
+     * linha de payment_note_empenho — nunca apaga Empenho/PF) e depois a NP,
+     * e os itens/impostos caem por cascade JPA (PaymentNote.items = ALL).
+     */
+    @Transactional
+    public void deleteNp(@NonNull Long id, boolean cascade) {
         paymentNoteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("PaymentNote não encontrada: ID " + id));
 
-        if (paymentNoteEmpenhoRepository.existsByPaymentNoteId(id)) {
-            throw new BusinessRuleException("PaymentNote não pode ser excluída: possui vinculação(ões) com Empenho(s).");
+        long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByPaymentNoteId(id);
+        if (qtdVinculos > 0) {
+            if (!cascade) {
+                throw new BusinessRuleException("PaymentNote não pode ser excluída: possui " + qtdVinculos
+                        + " vinculação(ões) com Empenho(s)/Planejamento(s). Confirme a exclusão em cascata.");
+            }
+            paymentNoteEmpenhoRepository.deleteVinculosByPaymentNoteId(id);
         }
 
+        // Cascade JPA (CascadeType.ALL em items, orphanRemoval) apaga itens e impostos
         paymentNoteRepository.deleteById(id);
     }
 
