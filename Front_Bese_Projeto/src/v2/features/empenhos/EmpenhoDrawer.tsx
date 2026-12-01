@@ -30,7 +30,9 @@ export function EmpenhoDrawer({
   const [ano, setAno] = useState(record?.ano?.toString() ?? '');
   const [planoInterno, setPlanoInterno] = useState(record?.internalPlan ?? '');
   const [natureza, setNatureza] = useState(record?.nature?.toString() ?? '');
-  const [fonteOrigem, setFonteOrigem] = useState(record?.fontDeOrigin?.toString() ?? '');
+  const [fonteOrigem, setFonteOrigem] = useState(
+    record?.fontDeOrigin != null ? String(record.fontDeOrigin) : ''
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,10 @@ export function EmpenhoDrawer({
       setError('Plano interno deve ter no máximo 11 caracteres.');
       return;
     }
+    if (fonteOrigem.trim().length > 11) {
+      setError('Fonte de origem deve ter no máximo 11 caracteres.');
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -71,7 +77,7 @@ export function EmpenhoDrawer({
       ano: anoNum,
       internalPlan: planoInterno.trim().toUpperCase(),
       nature: naturezaNum,
-      fontDeOrigin: fonteOrigem ? parseInt(fonteOrigem, 10) : undefined,
+      fontDeOrigin: fonteOrigem.trim() !== '' ? fonteOrigem.trim() : undefined,
     };
 
     const result = modoEdicao && record
@@ -133,9 +139,10 @@ export function EmpenhoDrawer({
               disabled={modoVisualizacao}
             />
           </Field>
-          <Field label="Fonte de Origem" hint="Opcional">
+          <Field label="Fonte de Origem" hint="Opcional — texto livre, máx. 11 caracteres">
             <Input
-              type="number"
+              type="text"
+              maxLength={11}
               value={fonteOrigem}
               onChange={(e) => setFonteOrigem(e.target.value)}
               disabled={modoVisualizacao}

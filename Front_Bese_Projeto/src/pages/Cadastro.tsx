@@ -168,17 +168,21 @@ function FormEmpenho() {
     setError(null); setSuccess(null);
     const num = parseInt(numero, 10);
     const anoNum = parseInt(ano, 10);
-    const fontNum = fontDeOrigin && fontDeOrigin.trim() !== '' ? parseInt(fontDeOrigin, 10) : undefined;
+    const fonteOrigem = fontDeOrigin.trim() !== '' ? fontDeOrigin.trim() : undefined;
     const natNum = parseInt(nature, 10);
     if (isNaN(num) || isNaN(anoNum) || isNaN(natNum) || !internalPlan.trim()) {
       setError('Verifique os campos obrigatórios. Número, Ano e Natureza devem ser válidos.');
+      return;
+    }
+    if (fonteOrigem && fonteOrigem.length > 11) {
+      setError('Fonte de Origem deve ter no máximo 11 caracteres.');
       return;
     }
     setLoading(true);
     const dto: EmpenhoDto = {
       numero: num,
       ano: anoNum,
-      ...(fontNum !== undefined && !isNaN(fontNum) ? { fontDeOrigin: fontNum } : {}),
+      ...(fonteOrigem !== undefined ? { fontDeOrigin: fonteOrigem } : {}),
       internalPlan: internalPlan.trim(),
       nature: natNum,
     };
@@ -198,7 +202,7 @@ function FormEmpenho() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-2xl">
           <Input label="Nº Empenho" type="number" placeholder="12345" value={numero} onChange={(e) => setNumero(e.target.value)} />
           <Input label="Ano" type="number" placeholder="2024" value={ano} onChange={(e) => setAno(e.target.value)} />
-          <Input label="Fonte de Origem" type="number" placeholder="100" value={fontDeOrigin} onChange={(e) => setFontDeOrigin(e.target.value)} />
+          <Input label="Fonte de Origem" type="text" maxLength={11} placeholder="100.01" value={fontDeOrigin} onChange={(e) => setFontDeOrigin(e.target.value)} />
           <Input label="Plano Interno" placeholder="PI-001" value={internalPlan} onChange={(e) => setInternalPlan(e.target.value)} />
           <Input label="Natureza" type="number" placeholder="339030" value={nature} onChange={(e) => setNature(e.target.value)} />
         </div>

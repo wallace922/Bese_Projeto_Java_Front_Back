@@ -58,12 +58,16 @@ export default function BuscaEmpenho() {
       toastError('Número, Ano e Natureza devem ser numéricos válidos.');
       return;
     }
-    const fontNum = fontDeOrigin && fontDeOrigin.trim() !== '' ? parseInt(fontDeOrigin, 10) : undefined;
+    const fonteOrigem = fontDeOrigin.trim() !== '' ? fontDeOrigin.trim() : undefined;
+    if (fonteOrigem && fonteOrigem.length > 11) {
+      toastError('Fonte de Origem deve ter no máximo 11 caracteres.');
+      return;
+    }
     const payload: EmpenhoDto = {
       ...found,
       numero: num,
       ano: anoNum,
-      ...(fontNum !== undefined && !isNaN(fontNum) ? { fontDeOrigin: fontNum } : {}),
+      ...(fonteOrigem !== undefined ? { fontDeOrigin: fonteOrigem } : {}),
       internalPlan: internalPlan.trim(),
       nature: natNum,
     };
@@ -121,7 +125,7 @@ export default function BuscaEmpenho() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             <Input label="Nº Empenho" type="number" value={numero} onChange={e => setNumero(e.target.value)} />
             <Input label="Ano" type="number" value={ano} onChange={e => setAno(e.target.value)} />
-            <Input label="Fonte de Origem" type="number" value={fontDeOrigin} onChange={e => setFontDeOrigin(e.target.value)} />
+            <Input label="Fonte de Origem" type="text" maxLength={11} value={fontDeOrigin} onChange={e => setFontDeOrigin(e.target.value)} />
             <Input label="Plano Interno" value={internalPlan} onChange={e => setInternalPlan(e.target.value)} />
             <Input label="Natureza" type="number" value={nature} onChange={e => setNature(e.target.value)} />
           </div>

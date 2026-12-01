@@ -20,8 +20,8 @@ public class Empenho {
 	@Column(name = "ano")
 	private Integer ano;
 
-	@Column(name = "FontDeOrigin")
-	private Long fontDeOrigin;
+	@Column(name = "FontDeOrigin", length = 11)
+	private String fontDeOrigin;
 
 	@Column(name = "InternalPlan", length = 11)
 	private String internalPlan;
@@ -38,7 +38,7 @@ public class Empenho {
 	public Empenho() {
 	}
 
-	public Empenho(Long id, Integer Numero, Integer ano, String internalPlan, Integer nature, Long fontDeOrigin) {
+	public Empenho(Long id, Integer Numero, Integer ano, String internalPlan, Integer nature, String fontDeOrigin) {
 		this.id = id;
 		this.numero = Numero;
 		this.ano = ano;
@@ -47,7 +47,7 @@ public class Empenho {
 		this.fontDeOrigin = fontDeOrigin;
 	}
 
-	public Empenho(Integer ano, String internalPlan, Integer nature, Integer numero, Long fontDeOrigin) {
+	public Empenho(Integer ano, String internalPlan, Integer nature, Integer numero, String fontDeOrigin) {
 		this.ano = ano;
 		this.internalPlan = internalPlan;
 		this.nature = nature;

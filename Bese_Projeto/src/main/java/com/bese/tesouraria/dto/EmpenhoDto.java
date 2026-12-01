@@ -20,8 +20,8 @@ public class EmpenhoDto {
     @NotNull(message = "ano do empenho = null")
     private Integer ano;
 
-    @Positive(message = "Fonte de Origem deve ser um número positivo")
-    private Long fontDeOrigin;
+    @Size(max = 11, message = "A Fonte de Origem deve ter no máximo 11 caracteres")
+    private String fontDeOrigin;
 
     @Size(max = 11, message = "O Plano Interno não pode ter mais de 11 caracteres")
 	private String internalPlan;

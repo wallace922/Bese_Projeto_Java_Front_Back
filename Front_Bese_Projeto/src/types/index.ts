@@ -12,8 +12,8 @@ export interface EmpenhoDto {
    * Na v2 trate sempre com null-safe (?? / String(x ?? '—')). */
   numero: number;
   ano: number;
-  /** Opcional no backend — pode ser null em registros antigos. */
-  fontDeOrigin?: number;
+  /** Texto livre (V12): sem mínimo, no máximo 11 caracteres. Opcional — pode ser null em registros antigos. */
+  fontDeOrigin?: string;
   internalPlan: string;
   nature: number;
 }
