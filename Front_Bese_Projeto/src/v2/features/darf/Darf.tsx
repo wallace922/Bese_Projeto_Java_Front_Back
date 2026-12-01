@@ -120,6 +120,7 @@ function Darf() {
   const totalGrupos = groups.length;
   const totalImpostos = groups.reduce((s, g) => s + g.totalImpostos, 0);
   const totalBruto = groups.reduce((s, g) => s + g.totalBruto, 0);
+  const totalBaseCalculo = groups.reduce((s, g) => s + g.totalBaseCalculo, 0);
 
   const mesNum = parseInt(mes, 10);
   const anoNum = parseInt(ano, 10);
@@ -212,7 +213,7 @@ function Darf() {
             </div>
           )}
           <div className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-5">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="text-center">
                 <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Total de Notas</p>
                 <p className="text-ui-primary font-black text-2xl">{totalNps}</p>
@@ -224,6 +225,10 @@ function Darf() {
               <div className="text-center">
                 <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Valor Bruto</p>
                 <p className="text-ui-primary font-black text-lg">{formatCurrency(totalBruto)}</p>
+              </div>
+              <div className="text-center">
+                <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Base de Cálculo</p>
+                <p className="text-ui-primary font-black text-lg">{formatCurrency(totalBaseCalculo)}</p>
               </div>
               <div className="text-center">
                 <p className="text-[11px] uppercase tracking-wider text-ui-muted mb-1">Soma dos Impostos</p>
@@ -277,7 +282,8 @@ function Darf() {
                           <th className="px-3 py-2 text-left text-[11px] uppercase tracking-wider font-bold text-ui-muted">Beneficiário</th>
                           <th className="px-3 py-2 text-left text-[11px] uppercase tracking-wider font-bold text-ui-muted">Nº NP</th>
                           <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Valor Bruto</th>
-                          <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Valor Item</th>
+                          {/* Base de cálculo do item (mesma coluna "Base Cálc." da v1) */}
+                          <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">Base Cálc.</th>
                           <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">IR</th>
                           {hasCsll && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">CSLL</th>}
                           {hasCofins && <th className="px-3 py-2 text-right text-[11px] uppercase tracking-wider font-bold text-ui-muted">COFINS</th>}

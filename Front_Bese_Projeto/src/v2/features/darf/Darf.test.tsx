@@ -94,6 +94,46 @@ describe('Darf', () => {
     });
   });
 
+  it('exibe a coluna "Base Cálc." por linha, no subtotal e no total (como a v1)', async () => {
+    vi.mocked(api.getPaymentEmpenhoByMesAno).mockResolvedValue({
+      data: {
+        content: [npDto], // NP value 1000 (bruto), item value 500 (base de cálculo)
+        pageNumber: 0,
+        pageSize: 200,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+        <Darf />
+      </MemoryRouter>
+    );
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2025' } });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /gerar relatório/i }));
+    });
+
+    // Cabeçalho da coluna de base de cálculo (igual ao da v1)
+    await waitFor(() => {
+      expect(screen.getByText(/base cálc\./i)).not.toBeNull();
+    });
+    // Painel resumo traz o total da base de cálculo (R$ 500,00 do item)
+    expect(screen.getByText(/base de cálculo/i)).not.toBeNull();
+    // Linha da NP, subtotal da empresa e total geral exibem a base R$ 500,00
+    await waitFor(() => {
+      expect(screen.getAllByText('R$ 500,00').length).toBeGreaterThanOrEqual(3);
+    });
+    // Valor bruto da NP (R$ 1.000,00) continua distinto da base
+    expect(screen.getAllByText('R$ 1.000,00').length).toBeGreaterThanOrEqual(1);
+  });
+
   it('exibe EmptyState quando não há resultados', async () => {
     vi.mocked(api.getPaymentEmpenhoByMesAno).mockResolvedValue({
       data: {
