@@ -6,6 +6,7 @@ import com.bese.tesouraria.entity.Empenho;
 import com.bese.tesouraria.entity.FinancialPlanning;
 import com.bese.tesouraria.entity.PaymentNote;
 import com.bese.tesouraria.entity.PaymentNoteEmpenho;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.PaymentNoteEmpenhoRepository;
@@ -27,15 +28,30 @@ public class PaymentNoteEmpenhoService {
     private final PaymentNoteService paymentNoteService;
     private final EmpenhoService empenhoService;
     private final FinancialPlanningService financialPlanningService;
+    private final AuditLogService auditLog;
 
     public PaymentNoteEmpenhoService(EmpenhoService empenhoService,
             PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository,
             PaymentNoteService paymentNoteService,
-            FinancialPlanningService financialPlanningService) {
+            FinancialPlanningService financialPlanningService,
+            AuditLogService auditLog) {
         this.empenhoService = empenhoService;
         this.paymentNoteEmpenhoRepository = paymentNoteEmpenhoRepository;
         this.paymentNoteService = paymentNoteService;
         this.financialPlanningService = financialPlanningService;
+        this.auditLog = auditLog;
+    }
+
+    /** Rótulo legível do vínculo para o log de auditoria. */
+    private static String rotuloVinculo(PaymentNoteEmpenho v) {
+        String np = v.getPaymentNote() != null ? "NP nº " + v.getPaymentNote().getNumeroNp() : "NP ?";
+        String emp = v.getEmpenho() != null
+                ? "Empenho nº " + v.getEmpenho().getNumero() + "/" + v.getEmpenho().getAno()
+                : "Empenho ?";
+        String pf = v.getFinancialPlanning() != null
+                ? ", planejamento nº " + v.getFinancialPlanning().getNumero()
+                : "";
+        return "Vínculo " + np + " ↔ " + emp + pf + ", valor " + v.getValue();
     }
 
     public Page<PaymentNoteEmpenho> findAllFull(int page, int size) {
@@ -68,7 +84,9 @@ public class PaymentNoteEmpenhoService {
 
         paymentNoteEmpenhoFromRequest.setCreatedBy(Audit.currentUserId());
         paymentNoteEmpenhoFromRequest.setUpdatedBy(Audit.currentUserId());
-        return paymentNoteEmpenhoRepository.save(paymentNoteEmpenhoFromRequest);
+        PaymentNoteEmpenho saved = paymentNoteEmpenhoRepository.save(paymentNoteEmpenhoFromRequest);
+        auditLog.registrar(AuditAction.CREATE, "VINCULO", saved.getId(), rotuloVinculo(saved));
+        return saved;
     }
 
     @Transactional
@@ -106,7 +124,9 @@ public class PaymentNoteEmpenhoService {
         }
 
         paymentNoteEmpenhoToUpdate.setUpdatedBy(Audit.currentUserId());
-        return paymentNoteEmpenhoRepository.save(paymentNoteEmpenhoToUpdate);
+        PaymentNoteEmpenho saved = paymentNoteEmpenhoRepository.save(paymentNoteEmpenhoToUpdate);
+        auditLog.registrar(AuditAction.UPDATE, "VINCULO", saved.getId(), rotuloVinculo(saved));
+        return saved;
     }
 
     public void validate(PaymentNoteEmpenho paymentNoteEmpenho) {
@@ -128,10 +148,11 @@ public class PaymentNoteEmpenhoService {
 
     @Transactional
     public void delete(Long id) {
-        if (!paymentNoteEmpenhoRepository.existsById(id)) {
-            throw new EntityNotFoundException("Associação entre Nota de Pagamento e Empenho não encontrada.");
-        }
+        PaymentNoteEmpenho alvo = paymentNoteEmpenhoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Associação entre Nota de Pagamento e Empenho não encontrada."));
         paymentNoteEmpenhoRepository.deleteById(id);
+        auditLog.registrar(AuditAction.DELETE, "VINCULO", id, rotuloVinculo(alvo) + " — excluído");
     }
 
     public Page<PaymentNoteVinculacaoDto> findByMesAndAno(Integer mes, Integer ano,

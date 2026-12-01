@@ -3,6 +3,7 @@ package com.bese.tesouraria.service;
 import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.FinancialPlanning;
 import com.bese.tesouraria.entity.PaymentNoteEmpenho;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.FinancialPlanningRepository;
@@ -22,11 +23,14 @@ public class FinancialPlanningService {
 
     private final FinancialPlanningRepository planningRepository;
     private final PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository;
+    private final AuditLogService auditLog;
 
     public FinancialPlanningService(FinancialPlanningRepository planningRepository,
-            PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository) {
+            PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository,
+            AuditLogService auditLog) {
         this.planningRepository = planningRepository;
         this.paymentNoteEmpenhoRepository = paymentNoteEmpenhoRepository;
+        this.auditLog = auditLog;
     }
 
     public Page<FinancialPlanning> findAll(int page, int size){
@@ -45,7 +49,10 @@ public class FinancialPlanningService {
 
         financialPlanning.setCreatedBy(Audit.currentUserId());
         financialPlanning.setUpdatedBy(Audit.currentUserId());
-        return planningRepository.save(financialPlanning);
+        FinancialPlanning saved = planningRepository.save(financialPlanning);
+        auditLog.registrar(AuditAction.CREATE, "PLANEJAMENTO_FINANCEIRO", saved.getId(),
+                "Planejamento nº " + saved.getNumero() + " (" + saved.getData() + ")");
+        return saved;
     }
 
     @Transactional
@@ -62,7 +69,10 @@ public class FinancialPlanningService {
         planningToUpdate.setVinculation(planningFromRequest.getVinculation());
         planningToUpdate.setUpdatedBy(Audit.currentUserId());
 
-        return planningRepository.save(planningToUpdate);
+        FinancialPlanning saved = planningRepository.save(planningToUpdate);
+        auditLog.registrar(AuditAction.UPDATE, "PLANEJAMENTO_FINANCEIRO", saved.getId(),
+                "Planejamento nº " + saved.getNumero() + " (" + saved.getData() + ") atualizado");
+        return saved;
     }
 
     public FinancialPlanning findByNumeroAndAno(Integer numero, Integer ano){
@@ -117,7 +127,7 @@ public class FinancialPlanningService {
      */
     @Transactional
     public void delete(Long id, boolean cascade){
-        planningRepository.findById(id)
+        FinancialPlanning alvo = planningRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Planejamento financeiro não encontrado: ID " + id));
 
         long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByFinancialPlanningId(id);
@@ -130,6 +140,9 @@ public class FinancialPlanningService {
         }
 
         planningRepository.deleteById(id);
+        auditLog.registrar(AuditAction.DELETE, "PLANEJAMENTO_FINANCEIRO", id,
+                "Planejamento nº " + alvo.getNumero() + " (" + alvo.getData() + ") excluído"
+                        + (qtdVinculos > 0 ? " (" + qtdVinculos + " vínculo(s) removido(s) em cascata)" : ""));
     }
 
 }

@@ -26,8 +26,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class SessionUserService {
 
-    /** Foto mínima para autorização (sem dados sensíveis). */
-    public record AuthSnapshot(Long id, Role role) {
+    /** Foto mínima para autorização + nome para o log de auditoria (sem dados sensíveis). */
+    public record AuthSnapshot(Long id, Role role, String name) {
     }
 
     private final UserRepository userRepository;
@@ -50,7 +50,7 @@ public class SessionUserService {
         }
         return userRepository.findById(userId)
                 .map(user -> {
-                    AuthSnapshot snapshot = new AuthSnapshot(user.getId(), user.getRole());
+                    AuthSnapshot snapshot = new AuthSnapshot(user.getId(), user.getRole(), user.getName());
                     cache.put(userId, snapshot);
                     return snapshot;
                 });

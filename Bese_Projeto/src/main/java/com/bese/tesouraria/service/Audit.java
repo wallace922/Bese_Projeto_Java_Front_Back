@@ -13,6 +13,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * <li>{@link #currentUserId()} — id do usuário autenticado (subject do JWT),
  * usado para preencher {@code createdBy}/{@code updatedBy}. Retorna
  * {@code null} fora de um contexto autenticado (ex: jobs, testes).</li>
+ * <li>{@link #currentUserName()} — nome do usuário autenticado, lido do
+ * {@code details} da autenticação (preenchido pelo SecurityFilter a partir
+ * do banco). Usado pelo log de auditoria para gravar sempre nome + id.</li>
  * <li>{@link #requireIdMatch(Long, Long, String)} — garante que o registro
  * resolvido pela chave natural (número+ano, CNPJ...) é o mesmo da URL do
  * PUT, impedindo atualização cruzada por troca de chave no corpo.</li>
@@ -31,6 +34,23 @@ public final class Audit {
             }
         } catch (RuntimeException e) {
             // Sem usuário autenticado ou subject não numérico: sem autoria.
+        }
+        return null;
+    }
+
+    /**
+     * Nome do usuário autenticado (vindo do {@code details} da autenticação,
+     * preenchido pelo SecurityFilter com o nome atual do banco).
+     * Retorna {@code null} fora de um contexto autenticado.
+     */
+    public static String currentUserName() {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getDetails() instanceof String name && !name.isBlank()) {
+                return name;
+            }
+        } catch (RuntimeException e) {
+            // Sem contexto autenticado: sem nome.
         }
         return null;
     }

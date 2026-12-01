@@ -1,6 +1,7 @@
 package com.bese.tesouraria.service;
 
 import com.bese.tesouraria.entity.User;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.enun.Role;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
@@ -24,12 +25,20 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final CryptoService crypto;
     private final SessionUserService sessions;
+    private final AuditLogService auditLog;
 
-    public UserService(UserRepository userRepository, CryptoService crypto, SessionUserService sessions) {
+    public UserService(UserRepository userRepository, CryptoService crypto, SessionUserService sessions,
+            AuditLogService auditLog) {
         this.userRepository = userRepository;
         this.crypto = crypto;
         this.sessions = sessions;
+        this.auditLog = auditLog;
         this.passwordEncoder = new BCryptPasswordEncoder();
+    }
+
+    /** Rótulo do usuário para o log — nunca incluye CPF (dado cifrado/PII). */
+    private static String rotuloUsuario(User u) {
+        return "Usuário '" + u.getName() + "' (ID " + u.getId() + "), role " + u.getRole();
     }
 
     public Page<User> findAll(int page, int size) {
@@ -73,7 +82,9 @@ public class UserService {
         user.setCpfHash(hash);
         String encodedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encodedPassword);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        auditLog.registrar(AuditAction.CREATE, "USUARIO", saved.getId(), rotuloUsuario(saved) + " — cadastrado");
+        return saved;
     }
 
     public User update(Long id, User user) {
@@ -98,6 +109,7 @@ public class UserService {
 
         User saved = userRepository.save(existingUser);
         sessions.invalidate(id);
+        auditLog.registrar(AuditAction.UPDATE, "USUARIO", saved.getId(), rotuloUsuario(saved) + " — atualizado");
         return saved;
     }
 
@@ -112,13 +124,13 @@ public class UserService {
             throw new BusinessRuleException("Você não pode excluir o próprio usuário.");
         }
         // Impede apagar o último ADMIN (travaria a administração).
-        userRepository.findById(id).ifPresent(target -> {
-            if (target.getRole() == Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
-                throw new BusinessRuleException("Não é possível excluir o último administrador do sistema.");
-            }
-        });
+        User alvo = userRepository.findById(id).orElseThrow();
+        if (alvo.getRole() == Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
+            throw new BusinessRuleException("Não é possível excluir o último administrador do sistema.");
+        }
         userRepository.deleteById(id);
         sessions.invalidate(id);
+        auditLog.registrar(AuditAction.DELETE, "USUARIO", id, rotuloUsuario(alvo) + " — excluído");
     }
 
     public User autenticar(String cpf, String rawPassword) {

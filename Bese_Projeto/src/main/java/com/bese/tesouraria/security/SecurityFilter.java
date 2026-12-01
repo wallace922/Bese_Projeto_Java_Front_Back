@@ -74,11 +74,17 @@ public class SecurityFilter extends OncePerRequestFilter {
         }
         var resolved = sessionUserService.resolve(userId);
         return resolved
-                .map(snapshot -> (Authentication) new UsernamePasswordAuthenticationToken(
-                        snapshot.id().toString(),
-                        null,
-                        Collections.singletonList(
-                                new SimpleGrantedAuthority("ROLE_" + snapshot.role().name()))))
+                .map(snapshot -> {
+                    // details carrega o nome atual do usuário: o log de auditoria
+                    // (Audit.currentUserName) grava nome + id em toda ação.
+                    UsernamePasswordAuthenticationToken fresh = new UsernamePasswordAuthenticationToken(
+                            snapshot.id().toString(),
+                            null,
+                            Collections.singletonList(
+                                    new SimpleGrantedAuthority("ROLE_" + snapshot.role().name())));
+                    fresh.setDetails(snapshot.name());
+                    return (Authentication) fresh;
+                })
                 .orElse(null);
     }
 

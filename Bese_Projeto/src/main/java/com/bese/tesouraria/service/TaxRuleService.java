@@ -2,6 +2,7 @@ package com.bese.tesouraria.service;
 
 import com.bese.tesouraria.dto.TaxRuleUpdateDto;
 import com.bese.tesouraria.entity.TaxRule;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.TaxRuleRepository;
@@ -15,9 +16,17 @@ import java.util.List;
 public class TaxRuleService {
 
     private final TaxRuleRepository taxRuleRepository;
+    private final AuditLogService auditLog;
 
-    public TaxRuleService(TaxRuleRepository taxRuleRepository) {
+    public TaxRuleService(TaxRuleRepository taxRuleRepository, AuditLogService auditLog) {
         this.taxRuleRepository = taxRuleRepository;
+        this.auditLog = auditLog;
+    }
+
+    /** Rótulo legível da regra para o log de auditoria. */
+    private static String rotuloRegra(TaxRule r) {
+        return "Regra de imposto EFD " + r.getCodEfd() + ", código de receita " + r.getCodigoReceita()
+                + ", vigente desde " + r.getDataInicioVigencia();
     }
 
     public List<TaxRule> findAll() {
@@ -66,7 +75,9 @@ public class TaxRuleService {
 
         newRule.setCreatedBy(Audit.currentUserId());
         newRule.setUpdatedBy(Audit.currentUserId());
-        return taxRuleRepository.save(newRule);
+        TaxRule saved = taxRuleRepository.save(newRule);
+        auditLog.registrar(AuditAction.CREATE, "REGRA_IMPOSTO", saved.getId(), rotuloRegra(saved));
+        return saved;
     }
 
     /**
@@ -122,6 +133,9 @@ public class TaxRuleService {
         existing.setCodigoReceita(update.getCodigoReceita());
         existing.setDataFimVigencia(update.getDataFimVigencia());
         existing.setUpdatedBy(Audit.currentUserId());
-        return taxRuleRepository.save(existing);
+        TaxRule saved = taxRuleRepository.save(existing);
+        auditLog.registrar(AuditAction.UPDATE, "REGRA_IMPOSTO", saved.getId(),
+                rotuloRegra(saved) + " — atualizada");
+        return saved;
     }
 }

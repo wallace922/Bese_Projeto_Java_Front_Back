@@ -3,6 +3,7 @@ package com.bese.tesouraria.service;
 import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.Empenho;
 import com.bese.tesouraria.entity.PaymentNoteEmpenho;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.EmpenhoRepository;
@@ -22,11 +23,14 @@ public class EmpenhoService {
 	
 	private final EmpenhoRepository empRepository;
 	private final PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository;
+	private final AuditLogService auditLog;
 
 	public EmpenhoService(EmpenhoRepository empRepository,
-			PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository) {
+			PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository,
+			AuditLogService auditLog) {
 		this.empRepository = empRepository;
 		this.paymentNoteEmpenhoRepository = paymentNoteEmpenhoRepository;
+		this.auditLog = auditLog;
 	}
 	
 	public Page<Empenho> findAll(int page, int size){
@@ -40,7 +44,10 @@ public class EmpenhoService {
 		}
         emp.setCreatedBy(Audit.currentUserId());
         emp.setUpdatedBy(Audit.currentUserId());
-        return empRepository.save(emp);
+        Empenho saved = empRepository.save(emp);
+        auditLog.registrar(AuditAction.CREATE, "EMPENHO", saved.getId(),
+                "Empenho nº " + saved.getNumero() + "/" + saved.getAno());
+        return saved;
 	}
 
     @Transactional
@@ -53,7 +60,11 @@ public class EmpenhoService {
         empenhoToUpdate.setFontDeOrigin(empenhoFromRequest.getFontDeOrigin());
         empenhoToUpdate.setUpdatedBy(Audit.currentUserId());
 
-		return empRepository.save(empenhoToUpdate);
+		Empenho saved = empRepository.save(empenhoToUpdate);
+		auditLog.registrar(AuditAction.UPDATE, "EMPENHO", saved.getId(),
+				"Empenho nº " + saved.getNumero() + "/" + saved.getAno()
+						+ " — plano interno, natureza e fonte de origem atualizados");
+		return saved;
     }
 
 	public Empenho findByNumeroAndAno(Integer numeroEmpenho, Integer ano) {
@@ -112,7 +123,7 @@ public class EmpenhoService {
 	 */
 	@Transactional
 	public void delete(Long id, boolean cascade) {
-		empRepository.findById(id)
+		Empenho alvo = empRepository.findById(id)
 				.orElseThrow(() -> new EntityNotFoundException("Empenho não encontrado: ID " + id));
 
 		long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByEmpenhoId(id);
@@ -125,6 +136,9 @@ public class EmpenhoService {
 		}
 
 		empRepository.deleteById(id);
+		auditLog.registrar(AuditAction.DELETE, "EMPENHO", id,
+				"Empenho nº " + alvo.getNumero() + "/" + alvo.getAno() + " excluído"
+						+ (qtdVinculos > 0 ? " (" + qtdVinculos + " vínculo(s) removido(s) em cascata)" : ""));
 	}
 
 }

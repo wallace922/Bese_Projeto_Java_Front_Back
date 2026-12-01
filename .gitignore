@@ -54,3 +54,6 @@ Front_Bese_Projeto/yarn-debug.log*
 Front_Bese_Projeto/yarn-error.log*
 Front_Bese_Projeto/playwright-report/
 Front_Bese_Projeto/test-results/
+
+# logs da aplicação
+Bese_Projeto/logs/

@@ -6,6 +6,7 @@ import com.bese.tesouraria.entity.PaymentNote;
 import com.bese.tesouraria.entity.PaymentNoteEmpenho;
 import com.bese.tesouraria.entity.PaymentNoteItem;
 import com.bese.tesouraria.entity.Tax;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.enun.StatusPaymentNote;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
@@ -32,16 +33,19 @@ public class PaymentNoteService {
     private final PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository;
     private final TaxCalculator taxCalculator;
     private final EmpresaService empresaService;
+    private final AuditLogService auditLog;
 
     public PaymentNoteService(
             PaymentNoteRepository paymentNoteRepository,
             PaymentNoteEmpenhoRepository paymentNoteEmpenhoRepository,
             TaxCalculator taxCalculator,
-            EmpresaService empresaService) {
+            EmpresaService empresaService,
+            AuditLogService auditLog) {
         this.paymentNoteRepository = paymentNoteRepository;
         this.paymentNoteEmpenhoRepository = paymentNoteEmpenhoRepository;
         this.taxCalculator = taxCalculator;
         this.empresaService = empresaService;
+        this.auditLog = auditLog;
     }
 
     public Page<PaymentNote> findAll(int page, int size) {
@@ -71,7 +75,17 @@ public class PaymentNoteService {
         paymentNote.setCreatedBy(Audit.currentUserId());
         paymentNote.setUpdatedBy(Audit.currentUserId());
 
-        return paymentNoteRepository.save(paymentNote);
+        PaymentNote saved = paymentNoteRepository.save(paymentNote);
+        auditLog.registrar(AuditAction.CREATE, "NOTA_PAGAMENTO", saved.getId(), rotuloNota(saved));
+        return saved;
+    }
+
+    /** Rótulo legível da NP para o log (sem CNPJ da empresa, que é cifrado). */
+    private static String rotuloNota(PaymentNote np) {
+        String ano = np.getDataLiquidacao() != null ? String.valueOf(np.getDataLiquidacao().getYear()) : "—";
+        String empresa = np.getEmpresa() != null ? np.getEmpresa().getNome() : "—";
+        return "NP nº " + np.getNumeroNp() + "/" + ano + " — empresa '" + empresa + "', status "
+                + np.getStatus() + ", valor " + np.getValue();
     }
 
     @Transactional
@@ -93,7 +107,9 @@ public class PaymentNoteService {
 
         existing.setUpdatedBy(Audit.currentUserId());
 
-        return paymentNoteRepository.save(existing);
+        PaymentNote saved = paymentNoteRepository.save(existing);
+        auditLog.registrar(AuditAction.UPDATE, "NOTA_PAGAMENTO", saved.getId(), rotuloNota(saved));
+        return saved;
     }
 
     /**
@@ -181,7 +197,7 @@ public class PaymentNoteService {
      */
     @Transactional
     public void deleteNp(@NonNull Long id, boolean cascade) {
-        paymentNoteRepository.findById(id)
+        PaymentNote alvo = paymentNoteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("PaymentNote não encontrada: ID " + id));
 
         long qtdVinculos = paymentNoteEmpenhoRepository.countVinculosByPaymentNoteId(id);
@@ -195,6 +211,9 @@ public class PaymentNoteService {
 
         // Cascade JPA (CascadeType.ALL em items, orphanRemoval) apaga itens e impostos
         paymentNoteRepository.deleteById(id);
+        auditLog.registrar(AuditAction.DELETE, "NOTA_PAGAMENTO", id,
+                rotuloNota(alvo) + " — excluída"
+                        + (qtdVinculos > 0 ? " (" + qtdVinculos + " vínculo(s) removido(s) em cascata)" : ""));
     }
 
     // ── Métodos privados ───────────────────────────────────────────────────────

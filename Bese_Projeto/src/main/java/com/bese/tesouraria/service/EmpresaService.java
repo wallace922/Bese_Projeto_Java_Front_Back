@@ -4,6 +4,7 @@ import com.bese.tesouraria.dto.DeleteImpactDto;
 import com.bese.tesouraria.entity.Empresa;
 import com.bese.tesouraria.entity.PaymentNote;
 import com.bese.tesouraria.entity.PaymentNoteItem;
+import com.bese.tesouraria.enun.AuditAction;
 import com.bese.tesouraria.exception.BusinessRuleException;
 import com.bese.tesouraria.exception.EntityNotFoundException;
 import com.bese.tesouraria.repository.EmpresaRepository;
@@ -25,12 +26,14 @@ public class EmpresaService {
     private final EmpresaRepository empresaRepository;
     private final PaymentNoteRepository paymentNoteRepository;
     private final CryptoService crypto;
+    private final AuditLogService auditLog;
 
     public EmpresaService(EmpresaRepository empresaRepository, PaymentNoteRepository paymentNoteRepository,
-            CryptoService crypto) {
+            CryptoService crypto, AuditLogService auditLog) {
         this.empresaRepository = empresaRepository;
         this.paymentNoteRepository = paymentNoteRepository;
         this.crypto = crypto;
+        this.auditLog = auditLog;
     }
 
     public Page<Empresa> findAll(int page, int size){
@@ -50,7 +53,11 @@ public class EmpresaService {
         empresa.setCnpjHash(hash);
         empresa.setCreatedBy(Audit.currentUserId());
         empresa.setUpdatedBy(Audit.currentUserId());
-        return empresaRepository.save(empresa);
+        Empresa saved = empresaRepository.save(empresa);
+        // Sem CNPJ na descrição: a coluna é cifrada (CnpjConverter) — só nome + id.
+        auditLog.registrar(AuditAction.CREATE, "EMPRESA", saved.getId(),
+                "Empresa '" + saved.getNome() + "' cadastrada");
+        return saved;
     }
 
     public Empresa update(Empresa empresa, Long pathId){
@@ -67,7 +74,10 @@ public class EmpresaService {
         empresa.setId(resolvedId);
         empresa.setCnpjHash(crypto.hmacHex(CryptoService.digits(empresa.getCnpj())));
         empresa.setUpdatedBy(Audit.currentUserId());
-        return empresaRepository.save(empresa);
+        Empresa saved = empresaRepository.save(empresa);
+        auditLog.registrar(AuditAction.UPDATE, "EMPRESA", saved.getId(),
+                "Empresa '" + saved.getNome() + "' atualizada");
+        return saved;
     }
 
     public Long findyByCnpjId(String cnpj){
@@ -161,7 +171,7 @@ public class EmpresaService {
 
     @Transactional
     public void delete(Long id){
-        empresaRepository.findById(id)
+        Empresa alvo = empresaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Empresa não encontrada: ID " + id));
 
         if (paymentNoteRepository.existsByEmpresaId(id)) {
@@ -172,5 +182,7 @@ public class EmpresaService {
         }
 
         empresaRepository.deleteById(id);
+        auditLog.registrar(AuditAction.DELETE, "EMPRESA", id,
+                "Empresa '" + alvo.getNome() + "' excluída");
     }
 }
