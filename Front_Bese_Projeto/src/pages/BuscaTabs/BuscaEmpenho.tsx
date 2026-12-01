@@ -45,7 +45,7 @@ export default function BuscaEmpenho() {
     setAno(String(e.ano));
     setFontDeOrigin(e.fontDeOrigin != null ? String(e.fontDeOrigin) : '');
     setInternalPlan(e.internalPlan ?? '');
-    setNature(String(e.nature));
+    setNature(e.nature != null ? String(e.nature) : '');
     setEditing(true);
   };
 
@@ -53,9 +53,14 @@ export default function BuscaEmpenho() {
     if (!found) return;
     const num = parseInt(numero, 10);
     const anoNum = parseInt(ano, 10);
-    const natNum = parseInt(nature, 10);
-    if (isNaN(num) || isNaN(anoNum) || isNaN(natNum)) {
-      toastError('Número, Ano e Natureza devem ser numéricos válidos.');
+    // Só Número e Ano são obrigatórios — os demais campos são opcionais
+    const natNum = nature.trim() !== '' ? parseInt(nature, 10) : undefined;
+    if (isNaN(num) || isNaN(anoNum)) {
+      toastError('Número e Ano devem ser numéricos válidos.');
+      return;
+    }
+    if (nature.trim() !== '' && (natNum === undefined || isNaN(natNum))) {
+      toastError('Natureza, se informada, deve ser um número válido.');
       return;
     }
     const fonteOrigem = fontDeOrigin.trim() !== '' ? fontDeOrigin.trim() : undefined;
@@ -68,8 +73,8 @@ export default function BuscaEmpenho() {
       numero: num,
       ano: anoNum,
       ...(fonteOrigem !== undefined ? { fontDeOrigin: fonteOrigem } : {}),
-      internalPlan: internalPlan.trim(),
-      nature: natNum,
+      ...(internalPlan.trim() !== '' ? { internalPlan: internalPlan.trim() } : {}),
+      ...(natNum !== undefined ? { nature: natNum } : {}),
     };
     handleSaveRequest(
       () => updateEmpenho(payload),

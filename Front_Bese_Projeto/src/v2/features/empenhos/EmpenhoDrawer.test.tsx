@@ -153,6 +153,42 @@ describe('EmpenhoDrawer', () => {
     expect(api.saveEmpenho).not.toHaveBeenCalled();
   });
 
+  it('permite salvar só com Número e Ano (Plano Interno, Natureza e Fonte de Origem opcionais)', async () => {
+    vi.mocked(api.saveEmpenho).mockResolvedValue({
+      data: { ...empenhoMock, internalPlan: undefined, nature: undefined, fontDeOrigin: undefined },
+      status: 201,
+      errorMessage: null,
+    } as any);
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/v2/empenhos']}>
+          <EmpenhoDrawer isOpen={true} mode="novo" record={null} onClose={vi.fn()} onSuccess={vi.fn()} />
+        </MemoryRouter>
+      );
+    });
+
+    fireEvent.change(screen.getAllByLabelText(/número/i)[0], { target: { value: '45' } });
+    fireEvent.change(screen.getAllByLabelText(/ano/i)[0], { target: { value: '2025' } });
+    // deixa Plano Interno, Natureza e Fonte de Origem vazios
+
+    act(() => {
+      fireEvent.click(screen.getByText(/criar empenho/i));
+    });
+
+    await waitFor(() => {
+      expect(vi.mocked(api.saveEmpenho)).toHaveBeenCalledWith(
+        expect.objectContaining({
+          numero: 45,
+          ano: 2025,
+          internalPlan: undefined,
+          nature: undefined,
+          fontDeOrigin: undefined,
+        })
+      );
+    });
+  });
+
   it('edita empenho existente', async () => {
     vi.mocked(api.updateEmpenho).mockResolvedValue({
       data: { ...empenhoMock, internalPlan: 'PLANO02' },

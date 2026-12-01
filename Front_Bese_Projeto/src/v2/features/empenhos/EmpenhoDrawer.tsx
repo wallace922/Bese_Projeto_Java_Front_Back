@@ -42,7 +42,8 @@ export function EmpenhoDrawer({
   const handleSalvar = useCallback(async () => {
     const numeroNum = parseInt(numero, 10);
     const anoNum = parseInt(ano, 10);
-    const naturezaNum = parseInt(natureza, 10);
+    // Só Número e Ano são obrigatórios — Plano Interno, Natureza e Fonte de Origem são opcionais
+    const naturezaNum = natureza.trim() !== '' ? parseInt(natureza, 10) : undefined;
 
     if (!numeroNum || numeroNum <= 0) {
       setError('Número do empenho deve ser maior que zero.');
@@ -52,12 +53,8 @@ export function EmpenhoDrawer({
       setError('Ano deve estar entre 1900 e 2050.');
       return;
     }
-    if (!naturezaNum) {
-      setError('Natureza é obrigatória.');
-      return;
-    }
-    if (!planoInterno.trim()) {
-      setError('Plano interno é obrigatório.');
+    if (natureza.trim() !== '' && (naturezaNum == null || isNaN(naturezaNum))) {
+      setError('Natureza deve ser um número válido.');
       return;
     }
     if (planoInterno.trim().length > 11) {
@@ -75,7 +72,7 @@ export function EmpenhoDrawer({
     const dto: EmpenhoDto = {
       numero: numeroNum,
       ano: anoNum,
-      internalPlan: planoInterno.trim().toUpperCase(),
+      internalPlan: planoInterno.trim() !== '' ? planoInterno.trim().toUpperCase() : undefined,
       nature: naturezaNum,
       fontDeOrigin: fonteOrigem.trim() !== '' ? fonteOrigem.trim() : undefined,
     };
@@ -123,7 +120,7 @@ export function EmpenhoDrawer({
               disabled={modoEdicao && !!record}
             />
           </Field>
-          <Field label="Plano Interno" required hint="≤ 11 caracteres, convertido para maiúsculas">
+          <Field label="Plano Interno" hint="Opcional — ≤ 11 caracteres, convertido para maiúsculas">
             <Input
               value={planoInterno}
               onChange={(e) => setPlanoInterno(e.target.value)}
@@ -131,7 +128,7 @@ export function EmpenhoDrawer({
               disabled={modoVisualizacao}
             />
           </Field>
-          <Field label="Natureza" required hint="Código numérico da natureza">
+          <Field label="Natureza" hint="Opcional — código numérico da natureza">
             <Input
               type="number"
               value={natureza}

@@ -169,9 +169,14 @@ function FormEmpenho() {
     const num = parseInt(numero, 10);
     const anoNum = parseInt(ano, 10);
     const fonteOrigem = fontDeOrigin.trim() !== '' ? fontDeOrigin.trim() : undefined;
-    const natNum = parseInt(nature, 10);
-    if (isNaN(num) || isNaN(anoNum) || isNaN(natNum) || !internalPlan.trim()) {
-      setError('Verifique os campos obrigatórios. Número, Ano e Natureza devem ser válidos.');
+    // Só Número e Ano são obrigatórios — Plano Interno, Natureza e Fonte de Origem são opcionais
+    const natNum = nature.trim() !== '' ? parseInt(nature, 10) : undefined;
+    if (isNaN(num) || isNaN(anoNum)) {
+      setError('Verifique os campos obrigatórios. Número e Ano devem ser válidos.');
+      return;
+    }
+    if (nature.trim() !== '' && (natNum === undefined || isNaN(natNum))) {
+      setError('Natureza, se informada, deve ser um número válido.');
       return;
     }
     if (fonteOrigem && fonteOrigem.length > 11) {
@@ -183,8 +188,8 @@ function FormEmpenho() {
       numero: num,
       ano: anoNum,
       ...(fonteOrigem !== undefined ? { fontDeOrigin: fonteOrigem } : {}),
-      internalPlan: internalPlan.trim(),
-      nature: natNum,
+      ...(internalPlan.trim() !== '' ? { internalPlan: internalPlan.trim() } : {}),
+      ...(natNum !== undefined ? { nature: natNum } : {}),
     };
     const result = await saveEmpenho(dto);
     if (result.data) {
@@ -218,8 +223,8 @@ function FormEmpenho() {
             <Field label="Nº Empenho" value={d.numero} />
             <Field label="Ano" value={d.ano} />
             <Field label="Fonte de Origem" value={d.fontDeOrigin ?? '—'} />
-            <Field label="Plano Interno" value={d.internalPlan} />
-            <Field label="Natureza" value={d.nature} />
+            <Field label="Plano Interno" value={d.internalPlan ?? '—'} />
+            <Field label="Natureza" value={d.nature ?? '—'} />
           </>
         )} />
       )}

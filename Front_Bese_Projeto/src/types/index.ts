@@ -14,8 +14,9 @@ export interface EmpenhoDto {
   ano: number;
   /** Texto livre (V12): sem mínimo, no máximo 11 caracteres. Opcional — pode ser null em registros antigos. */
   fontDeOrigin?: string;
-  internalPlan: string;
-  nature: number;
+  /** Opcionais no back-end (sem @NotNull no DTO) — só Número e Ano são obrigatórios. */
+  internalPlan?: string;
+  nature?: number;
 }
 
 // ── Empresa ───────────────────────────────────────────────────────────────────
