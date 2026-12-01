@@ -87,9 +87,9 @@ export default function InicioV2() {
   }, []);
 
   const atalhos = [
-    { label: 'Nova Nota de Pagamento', path: '/v2/notas', icon: '+' },
-    { label: 'Novo Vínculo', path: '/v2/vinculos', icon: '+' },
-    { label: 'DARF Mensal', path: '/v2/relatorios/darf', icon: '+' },
+    { label: 'Nova Nota de Pagamento', path: '/notas', icon: '+' },
+    { label: 'Novo Vínculo', path: '/vinculos', icon: '+' },
+    { label: 'DARF Mensal', path: '/relatorios/darf', icon: '+' },
   ];
 
   return (
@@ -116,7 +116,7 @@ export default function InicioV2() {
         {/* Card destaque: notas A_PAGAR — clicável leva às Notas de Pagamento */}
         <button
           type="button"
-          onClick={() => navigate('/v2/notas')}
+          onClick={() => navigate('/notas')}
           title="Ver Notas de Pagamento"
           className="rounded-ui-lg border border-ui-border bg-ui-surface shadow-ui-sm p-5 text-center transition-colors hover:border-ui-warning hover:bg-ui-warning-soft/60 focus-visible:ring-2 focus-visible:ring-ui-ring"
         >
@@ -182,7 +182,7 @@ export default function InicioV2() {
                   <button
                     onClick={() =>
                       navigate(
-                        `/v2/notas?abrir=${v.paymentNoteBasicDto?.numeroNp ?? 0}-${extractAno(v.paymentNoteBasicDto?.dataLiquidacao)}`,
+                        `/notas?abrir=${v.paymentNoteBasicDto?.numeroNp ?? 0}-${extractAno(v.paymentNoteBasicDto?.dataLiquidacao)}`,
                         { replace: true }
                       )
                     }

@@ -64,7 +64,7 @@ export default function Planejamentos() {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Deep link da busca global: /v2/planejamentos?abrir=numero-ano
+  // Deep link da busca global: /planejamentos?abrir=numero-ano
   useEffect(() => {
     const abrir = searchParams.get('abrir');
     if (!abrir) return;

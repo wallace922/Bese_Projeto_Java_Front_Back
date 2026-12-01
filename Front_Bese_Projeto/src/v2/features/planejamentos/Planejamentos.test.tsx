@@ -57,7 +57,7 @@ describe('Planejamentos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <Planejamentos />
         </MemoryRouter>
       );
@@ -87,7 +87,7 @@ describe('Planejamentos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <Planejamentos />
         </MemoryRouter>
       );
@@ -114,7 +114,7 @@ describe('Planejamentos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <Planejamentos />
         </MemoryRouter>
       );

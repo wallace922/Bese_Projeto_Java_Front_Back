@@ -376,7 +376,7 @@ export function Sidebar() {
                         <NavLink
                           key={child.path}
                           to={child.path}
-                          end={child.path === '/v2'}
+                          end={child.path === '/'}
                           title={child.label}
                           className={({ isActive }: { isActive: boolean }) => {
                             const base =

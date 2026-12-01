@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import AdminRoute from '../components/AdminRoute';
 import './styles/ui-v2.css';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { AppShell } from './layout/AppShell';
@@ -20,8 +21,8 @@ const V2Placeholder = lazy(() =>
   import('./pages/_placeholder').then((mod) => ({ default: mod.V2Placeholder }))
 );
 
-/** Roteador da Interface v2. Carregado via React.lazy pelo App.tsx apenas
- * quando VITE_UI_V2=true, para que a v1 não pague custo de bundle. */
+/** Roteador da aplicação (v2 na raiz). O App.tsx monta este componente em `*`,
+ * então as rotas internas são relativas à raiz (`/`, `/notas`, ...). */
 export default function V2App() {
   return (
     <ThemeProvider>
@@ -36,7 +37,7 @@ export default function V2App() {
             <Route path="vinculos" element={<Vinculos />} />
             <Route path="pendencias" element={<Pendencias />} />
             <Route path="notas" element={<Notas />} />
-            {/* D-13: deep links da busca global (/v2/busca?abrir=nº-ano) */}
+            {/* D-13: deep links da busca global (/busca?abrir=nº-ano) */}
             <Route path="busca" element={<Notas />} />
 
             {/* RELATÓRIOS */}
@@ -48,8 +49,15 @@ export default function V2App() {
             <Route path="planejamentos" element={<Planejamentos />} />
             <Route path="regras-imposto" element={<RegrasImpostos />} />
 
-            {/* ADMINISTRAÇÃO (role ADMIN) */}
-            <Route path="usuarios" element={<Usuarios />} />
+            {/* ADMINISTRAÇÃO (role ADMIN — mesma proteção da antiga rota /admin) */}
+            <Route
+              path="usuarios"
+              element={
+                <AdminRoute>
+                  <Usuarios />
+                </AdminRoute>
+              }
+            />
 
             {/* Catálogo de componentes (dev only) */}
             <Route path="_catalogo" element={<V2Placeholder title="Catálogo" />} />

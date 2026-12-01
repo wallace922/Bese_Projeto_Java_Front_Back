@@ -81,7 +81,7 @@ export default function Empresas() {
     }
   }, []);
 
-  // Deep link da busca global: /v2/empresas?busca=cnpj → busca no servidor
+  // Deep link da busca global: /empresas?busca=cnpj → busca no servidor
   useEffect(() => {
     const busca = searchParams.get('busca');
     if (!busca) return;

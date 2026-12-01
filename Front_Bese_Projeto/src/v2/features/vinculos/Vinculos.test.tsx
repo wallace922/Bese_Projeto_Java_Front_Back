@@ -72,7 +72,7 @@ describe('Vinculos', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/vinculos']}>
+      <MemoryRouter initialEntries={['/vinculos']}>
         <Vinculos />
       </MemoryRouter>
     );
@@ -102,7 +102,7 @@ describe('Vinculos', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/vinculos']}>
+      <MemoryRouter initialEntries={['/vinculos']}>
         <Vinculos />
       </MemoryRouter>
     );
@@ -134,7 +134,7 @@ describe('Vinculos', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/vinculos']}>
+      <MemoryRouter initialEntries={['/vinculos']}>
         <Vinculos />
       </MemoryRouter>
     );
@@ -159,7 +159,7 @@ describe('Vinculos', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/vinculos']}>
+      <MemoryRouter initialEntries={['/vinculos']}>
         <Vinculos />
       </MemoryRouter>
     );

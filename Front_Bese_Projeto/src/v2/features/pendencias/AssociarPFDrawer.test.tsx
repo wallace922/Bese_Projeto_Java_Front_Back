@@ -15,7 +15,7 @@ vi.mock('../../../services/api', () => ({
 
 function renderWithProviders(component: React.ReactNode) {
   return render(
-    <MemoryRouter initialEntries={['/v2/pendencias']}>
+    <MemoryRouter initialEntries={['/pendencias']}>
       <ToastProvider>
         {component}
       </ToastProvider>

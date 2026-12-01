@@ -78,7 +78,7 @@ export default function Usuarios() {
     setErroBusca(null);
   }, []);
 
-  // Deep link da busca global: /v2/usuarios?cpf=xxxxxxxxxxx → busca automática
+  // Deep link da busca global: /usuarios?cpf=xxxxxxxxxxx → busca automática
   const [searchParams, setSearchParams] = useSearchParams();
   useEffect(() => {
     const cpf = searchParams.get('cpf');

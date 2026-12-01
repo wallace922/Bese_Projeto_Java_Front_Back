@@ -37,7 +37,7 @@ describe('PlanejamentoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <PlanejamentoDrawer
             isOpen={true}
             mode="novo"
@@ -74,7 +74,7 @@ describe('PlanejamentoDrawer', () => {
   it('exibe erro quando número é inválido', async () => {
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <PlanejamentoDrawer
             isOpen={true}
             mode="novo"
@@ -104,7 +104,7 @@ describe('PlanejamentoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/planejamentos']}>
+        <MemoryRouter initialEntries={['/planejamentos']}>
           <PlanejamentoDrawer
             isOpen={true}
             mode="editar"

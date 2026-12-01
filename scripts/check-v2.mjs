@@ -6,9 +6,9 @@
  *    (ex.: text-white, text-white/50, bg-white, etc.)
  * 2. Uso de localStorage com chaves contendo cpf/cnpj (D-12, §11)
  * 3. Imports relativos de src/pages/** ou src/components/**
- *    (exceto PrivateRoute/AdminRoute e os helpers fiscais congelados de NpItemEditor,
- *    explicitamente importados pela v2 conforme PLANO_UI_V2.md §5.4)
- * 4. Raiz da v2: V2App deve importar ui-v2.css e renderizar dentro de .ui-v2
+ *    (exceto PrivateRoute/AdminRoute, usados pelas rotas do App/V2App;
+ *    os helpers fiscais ficam em src/v2/lib/npItemEditor.ts)
+ * 4. Raiz da app: V2App deve importar ui-v2.css e renderizar dentro de .ui-v2
  *    (sem isso os tokens --ui-* e o ThemeProvider não funcionam)
  *
  * Execução: node scripts/check-v2.mjs
@@ -98,18 +98,16 @@ function checkLocalStoragePII(content, filePath) {
 // ── Imports proibidos ───────────────────────────────────────────────────────
 
 // Detecta imports relativos de src/pages/** ou src/components/**
-// Permitidos: PrivateRoute, AdminRoute, helpers fiscais congelados (§5.4)
+// Permitidos: PrivateRoute, AdminRoute (guards de rota usados pelo App/V2App)
 // e qualquer arquivo que não esteja nessas pastas
 const IMPORT_REGEX = /import\s+(?:[^"';\n]*\s+from\s+)?["'](\.\.\/|\.\/)[^"']*["']/g;
 
 function isAllowedImport(importPath) {
   // Normaliza o caminho
   const normalized = importPath.replace(/^\.\.\//, '').replace(/^\.\//, '');
-  // Permitido: PrivateRoute, AdminRoute (arquivos específicos) e os helpers
-  // fiscais congelados que a v2 deve importar sem copiar (PLANO §5.4).
+  // Permitido: PrivateRoute, AdminRoute (guards de rota) e módulos compartilhados
   if (normalized.includes('components/PrivateRoute') ||
       normalized.includes('components/AdminRoute') ||
-      normalized.includes('components/NpItemEditor') ||
       normalized.includes('contexts/AuthContext') ||
       normalized.includes('contexts/ToastContext') ||
       normalized.includes('services/api') ||

@@ -36,7 +36,7 @@ describe('EmpresaDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <EmpresaDrawer
             isOpen={true}
             mode="novo"
@@ -70,7 +70,7 @@ describe('EmpresaDrawer', () => {
   it('exibe erro quando CNPJ tem menos de 14 dígitos', async () => {
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <EmpresaDrawer
             isOpen={true}
             mode="novo"
@@ -97,7 +97,7 @@ describe('EmpresaDrawer', () => {
   it('exibe erro quando nome está vazio (após CNPJ válido)', async () => {
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <EmpresaDrawer
             isOpen={true}
             mode="novo"
@@ -132,7 +132,7 @@ describe('EmpresaDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <EmpresaDrawer
             isOpen={true}
             mode="editar"

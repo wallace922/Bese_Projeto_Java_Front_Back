@@ -45,7 +45,7 @@ export default function RegrasImpostos() {
     loadData();
   }, [loadData]);
 
-  // Deep link da busca global: /v2/regras-imposto?efd=17019 → filtra por Cód. EFD
+  // Deep link da busca global: /regras-imposto?efd=17019 → filtra por Cód. EFD
   const [searchParams, setSearchParams] = useSearchParams();
   useEffect(() => {
     const efd = searchParams.get('efd');

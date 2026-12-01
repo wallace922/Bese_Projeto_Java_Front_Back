@@ -69,7 +69,7 @@ describe('Pendencias', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/pendencias']}>
+      <MemoryRouter initialEntries={['/pendencias']}>
         <Pendencias />
       </MemoryRouter>
     );
@@ -97,7 +97,7 @@ describe('Pendencias', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/pendencias']}>
+      <MemoryRouter initialEntries={['/pendencias']}>
         <Pendencias />
       </MemoryRouter>
     );
@@ -122,7 +122,7 @@ describe('Pendencias', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/pendencias']}>
+      <MemoryRouter initialEntries={['/pendencias']}>
         <Pendencias />
       </MemoryRouter>
     );

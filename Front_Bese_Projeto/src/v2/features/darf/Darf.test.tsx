@@ -50,7 +50,7 @@ describe('Darf', () => {
 
   it('renderiza formulário de filtros quando não há pesquisa', () => {
     render(
-      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+      <MemoryRouter initialEntries={['/relatorios/darf']}>
         <Darf />
       </MemoryRouter>
     );
@@ -75,7 +75,7 @@ describe('Darf', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+      <MemoryRouter initialEntries={['/relatorios/darf']}>
         <Darf />
       </MemoryRouter>
     );
@@ -109,7 +109,7 @@ describe('Darf', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+      <MemoryRouter initialEntries={['/relatorios/darf']}>
         <Darf />
       </MemoryRouter>
     );
@@ -149,7 +149,7 @@ describe('Darf', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+      <MemoryRouter initialEntries={['/relatorios/darf']}>
         <Darf />
       </MemoryRouter>
     );
@@ -181,7 +181,7 @@ describe('Darf', () => {
     } as any);
 
     render(
-      <MemoryRouter initialEntries={['/v2/relatorios/darf']}>
+      <MemoryRouter initialEntries={['/relatorios/darf']}>
         <Darf />
       </MemoryRouter>
     );

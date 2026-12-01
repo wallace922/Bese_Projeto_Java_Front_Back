@@ -58,7 +58,7 @@ describe('Empenhos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <Empenhos />
         </MemoryRouter>
       );
@@ -88,7 +88,7 @@ describe('Empenhos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <Empenhos />
         </MemoryRouter>
       );
@@ -115,7 +115,7 @@ describe('Empenhos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <Empenhos />
         </MemoryRouter>
       );
@@ -161,7 +161,7 @@ describe('Empenhos', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <Empenhos />
         </MemoryRouter>
       );

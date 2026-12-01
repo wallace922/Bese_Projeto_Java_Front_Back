@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, waitFor } from '@testing-library/react';
 import * as api from '../../../services/api';
-import * as v1 from '../../../components/NpItemEditor';
+import * as fiscal from '../../lib/npItemEditor';
 import NpItemEditorV2, {
   applyPreviewToItems,
   DEFAULT_ITEM,
@@ -21,11 +21,11 @@ describe('NpItemEditorV2 (porte 1:1)', () => {
     vi.clearAllMocks();
   });
 
-  it('reexporta os helpers congelados da v1 sem copiar a lógica', () => {
-    expect(itemToEditState).toBe(v1.itemToEditState);
-    expect(editStateToItem).toBe(v1.editStateToItem);
-    expect(applyPreviewToItems).toBe(v1.applyPreviewToItems);
-    expect(DEFAULT_ITEM).toBe(v1.DEFAULT_ITEM);
+  it('reexporta os helpers congelados do lib fiscal sem copiar a lógica', () => {
+    expect(itemToEditState).toBe(fiscal.itemToEditState);
+    expect(editStateToItem).toBe(fiscal.editStateToItem);
+    expect(applyPreviewToItems).toBe(fiscal.applyPreviewToItems);
+    expect(DEFAULT_ITEM).toBe(fiscal.DEFAULT_ITEM);
   });
 
   it('busca opções de EFD e seleciona automaticamente quando há uma única regra', async () => {

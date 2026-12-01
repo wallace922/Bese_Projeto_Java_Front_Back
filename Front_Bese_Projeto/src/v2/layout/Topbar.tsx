@@ -8,7 +8,7 @@ import { NAVIGATION } from '../navigation';
 
 /** Resolve o rótulo da rota atual a partir do menu declarativo. */
 function useCurrentLabel(pathname: string): string {
-  const clean = pathname.replace(/\/$/, '') || '/v2';
+  const clean = pathname.replace(/\/$/, '') || '/';
   for (const group of NAVIGATION) {
     if (group.path && group.path.replace(/\/$/, '') === clean) return group.label;
     for (const child of group.children ?? []) {
@@ -27,10 +27,8 @@ export function Topbar() {
 
   const currentLabel = useCurrentLabel(location.pathname);
   const breadcrumbItems = [
-    { label: 'Início', href: '/v2' },
-    ...(location.pathname !== '/v2' && location.pathname !== '/v2/'
-      ? [{ label: currentLabel }]
-      : []),
+    { label: 'Início', href: '/' },
+    ...(location.pathname !== '/' ? [{ label: currentLabel }] : []),
   ];
 
   return (

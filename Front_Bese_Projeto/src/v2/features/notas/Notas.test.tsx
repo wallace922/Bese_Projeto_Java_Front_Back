@@ -64,7 +64,7 @@ const nota: PaymentNoteDto = {
   ],
 };
 
-function renderPage(entry = '/v2/notas') {
+function renderPage(entry = '/notas') {
   return render(
     <MemoryRouter initialEntries={[entry]}>
       <div className="ui-v2">
@@ -216,7 +216,7 @@ describe('Notas (lista e visualização)', () => {
     });
 
     await act(async () => {
-      renderPage('/v2/notas?abrir=100-2025');
+      renderPage('/notas?abrir=100-2025');
     });
 
     await waitFor(() => {

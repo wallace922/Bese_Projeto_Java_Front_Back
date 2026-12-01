@@ -43,7 +43,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );
@@ -71,7 +71,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );
@@ -98,7 +98,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );
@@ -136,7 +136,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );
@@ -180,7 +180,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );
@@ -221,7 +221,7 @@ describe('Empresas', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empresas']}>
+        <MemoryRouter initialEntries={['/empresas']}>
           <Empresas />
         </MemoryRouter>
       );

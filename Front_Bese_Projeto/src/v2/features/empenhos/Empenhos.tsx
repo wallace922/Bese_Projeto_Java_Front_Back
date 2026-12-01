@@ -64,7 +64,7 @@ export default function Empenhos() {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Deep link da busca global: /v2/empenhos?abrir=numero-ano
+  // Deep link da busca global: /empenhos?abrir=numero-ano
   useEffect(() => {
     const abrir = searchParams.get('abrir');
     if (!abrir) return;

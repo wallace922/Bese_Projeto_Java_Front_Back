@@ -207,25 +207,25 @@ export function GlobalSearch({ showTrigger = true }: { showTrigger?: boolean }) 
 
     switch (cand.type) {
       case 'np':
-        navigate(`/v2/notas?abrir=${numero}-${ano}`, { replace: true });
+        navigate(`/notas?abrir=${numero}-${ano}`, { replace: true });
         break;
       case 'empenho':
-        navigate(`/v2/empenhos?abrir=${numero}-${ano}`, { replace: true });
+        navigate(`/empenhos?abrir=${numero}-${ano}`, { replace: true });
         break;
       case 'planejamento':
-        navigate(`/v2/planejamentos?abrir=${numero}-${ano}`, { replace: true });
+        navigate(`/planejamentos?abrir=${numero}-${ano}`, { replace: true });
         break;
       case 'empresa':
-        navigate(`/v2/empresas?busca=${encodeURIComponent(cnpj ?? '')}`, { replace: true });
+        navigate(`/empresas?busca=${encodeURIComponent(cnpj ?? '')}`, { replace: true });
         break;
       case 'usuario':
-        navigate(`/v2/usuarios?cpf=${encodeURIComponent(cpf ?? '')}`, { replace: true });
+        navigate(`/usuarios?cpf=${encodeURIComponent(cpf ?? '')}`, { replace: true });
         break;
       case 'taxrule':
-        navigate(`/v2/regras-imposto?efd=${codEfd}`, { replace: true });
+        navigate(`/regras-imposto?efd=${codEfd}`, { replace: true });
         break;
       case 'ambiguo':
-        navigate(`/v2/notas?abrir=${numero}-${ano}`, { replace: true });
+        navigate(`/notas?abrir=${numero}-${ano}`, { replace: true });
         break;
     }
     setFocused(false);

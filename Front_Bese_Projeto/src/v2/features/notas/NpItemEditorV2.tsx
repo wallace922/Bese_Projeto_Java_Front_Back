@@ -3,7 +3,7 @@ import {
   DEFAULT_TAX_GROUP,
   type ItemEditState,
   type TaxGroupState,
-} from '../../../components/NpItemEditor';
+} from '../../lib/npItemEditor';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
@@ -23,8 +23,8 @@ export {
   DEFAULT_ITEM,
   editStateToItem,
   itemToEditState,
-} from '../../../components/NpItemEditor';
-export type { ItemEditState, TaxGroupState } from '../../../components/NpItemEditor';
+} from '../../lib/npItemEditor';
+export type { ItemEditState, TaxGroupState } from '../../lib/npItemEditor';
 
 /** Cópia do helper privado da v1 (não exportado). */
 function semPrevia(group: TaxGroupState): TaxGroupState {

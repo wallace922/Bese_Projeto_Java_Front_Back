@@ -6,8 +6,8 @@ import {
   DEFAULT_TAX_GROUP,
   type ItemEditState,
   type TaxGroupState,
-} from './NpItemEditor';
-import type { PaymentNoteItemDto, TaxDto, TaxCalculatedItem } from '../types';
+} from './npItemEditor';
+import type { PaymentNoteItemDto, TaxDto, TaxCalculatedItem } from '../../types';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

@@ -12,7 +12,7 @@ export interface NavItem {
 export const NAVIGATION: NavItem[] = [
   {
     label: 'Início',
-    path: '/v2',
+    path: '/',
     icon: 'Home',
     group: undefined,
   },
@@ -21,9 +21,9 @@ export const NAVIGATION: NavItem[] = [
     path: '',
     group: 'OPERAÇÃO',
     children: [
-      { label: 'Vínculos', path: '/v2/vinculos', icon: 'Link' },
-      { label: 'Pendências de PF (PFNR)', path: '/v2/pendencias', icon: 'AlertCircle', badge: 'pfnr' },
-      { label: 'Notas de Pagamento', path: '/v2/notas', icon: 'FileText', badge: 'a_pagar' },
+      { label: 'Vínculos', path: '/vinculos', icon: 'Link' },
+      { label: 'Pendências de PF (PFNR)', path: '/pendencias', icon: 'AlertCircle', badge: 'pfnr' },
+      { label: 'Notas de Pagamento', path: '/notas', icon: 'FileText', badge: 'a_pagar' },
     ],
   },
   {
@@ -31,7 +31,7 @@ export const NAVIGATION: NavItem[] = [
     path: '',
     group: 'RELATÓRIOS',
     children: [
-      { label: 'DARF mensal', path: '/v2/relatorios/darf', icon: 'FileText' },
+      { label: 'DARF mensal', path: '/relatorios/darf', icon: 'FileText' },
     ],
   },
   {
@@ -39,10 +39,10 @@ export const NAVIGATION: NavItem[] = [
     path: '',
     group: 'CADASTROS',
     children: [
-      { label: 'Empresas', path: '/v2/empresas', icon: 'Building' },
-      { label: 'Empenhos', path: '/v2/empenhos', icon: 'Briefcase' },
-      { label: 'Planejamento Financeiro', path: '/v2/planejamentos', icon: 'Calendar' },
-      { label: 'Regras de Imposto', path: '/v2/regras-imposto', icon: 'Percent' },
+      { label: 'Empresas', path: '/empresas', icon: 'Building' },
+      { label: 'Empenhos', path: '/empenhos', icon: 'Briefcase' },
+      { label: 'Planejamento Financeiro', path: '/planejamentos', icon: 'Calendar' },
+      { label: 'Regras de Imposto', path: '/regras-imposto', icon: 'Percent' },
     ],
   },
   {
@@ -51,7 +51,7 @@ export const NAVIGATION: NavItem[] = [
     group: 'ADMINISTRAÇÃO',
     role: 'ADMIN',
     children: [
-      { label: 'Usuários', path: '/v2/usuarios', icon: 'Users', role: 'ADMIN' },
+      { label: 'Usuários', path: '/usuarios', icon: 'Users', role: 'ADMIN' },
     ],
   },
 ];

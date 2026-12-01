@@ -137,7 +137,7 @@ export default function Notas() {
     [openVer, toastError]
   );
 
-  // Deep link (D-13): /v2/notas?abrir=nº-ano
+  // Deep link (D-13): /notas?abrir=nº-ano
   useEffect(() => {
     const abrir = searchParams.get('abrir');
     if (!abrir) return;

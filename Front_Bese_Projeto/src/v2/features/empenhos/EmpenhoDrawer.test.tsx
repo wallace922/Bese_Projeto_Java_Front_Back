@@ -38,7 +38,7 @@ describe('EmpenhoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer
             isOpen={true}
             mode="novo"
@@ -75,7 +75,7 @@ describe('EmpenhoDrawer', () => {
   it('exibe erro quando número é inválido', async () => {
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer
             isOpen={true}
             mode="novo"
@@ -105,7 +105,7 @@ describe('EmpenhoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer isOpen={true} mode="novo" record={null} onClose={vi.fn()} onSuccess={vi.fn()} />
         </MemoryRouter>
       );
@@ -131,7 +131,7 @@ describe('EmpenhoDrawer', () => {
   it('bloqueia fonte de origem com mais de 11 caracteres', async () => {
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer isOpen={true} mode="novo" record={null} onClose={vi.fn()} onSuccess={vi.fn()} />
         </MemoryRouter>
       );
@@ -162,7 +162,7 @@ describe('EmpenhoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer isOpen={true} mode="novo" record={null} onClose={vi.fn()} onSuccess={vi.fn()} />
         </MemoryRouter>
       );
@@ -198,7 +198,7 @@ describe('EmpenhoDrawer', () => {
 
     await act(async () => {
       render(
-        <MemoryRouter initialEntries={['/v2/empenhos']}>
+        <MemoryRouter initialEntries={['/empenhos']}>
           <EmpenhoDrawer
             isOpen={true}
             mode="editar"
