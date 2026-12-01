@@ -42,6 +42,7 @@ const vinculoMock: PaymentNoteEmpenhoBasicDto = {
     ano: 2025,
     internalPlan: 'PLANO01',
     nature: 1,
+    fontDeOrigin: '100.01',
   },
   financialPlanningBasicDto: null,
   value: 1500.00,
@@ -101,13 +102,8 @@ describe('VinculoDrawer', () => {
     });
   });
 
-  it('pré-preenche Nº/Ano da NP e cria empenho rápido sem sair do vínculo', async () => {
-    vi.mocked(api.saveEmpenho).mockResolvedValue({
-      data: { numero: 42, ano: 2025 } as any,
-      status: 201,
-      errorMessage: null,
-    });
-
+  it('não oferece mais cadastro rápido de empeho dentro do vínculo', async () => {
+    // Se o empeho mudar depois de vinculado, o usuário exclui e cria outro vínculo.
     await act(async () => {
       renderWithProviders(
         <VinculoDrawer
@@ -123,21 +119,45 @@ describe('VinculoDrawer', () => {
 
     expect(screen.getAllByLabelText(/número np/i)[0]).toHaveValue(100);
     expect(screen.getAllByLabelText(/ano np/i)[0]).toHaveValue(2025);
+    expect(screen.queryByRole('button', { name: /cadastrar empeho rápido/i })).toBeNull();
+    expect(screen.queryByText(/cadastrar empeho/i)).toBeNull();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /cadastrar empenho rápido/i }));
+  it('modo "ver" exibe todos os dados do vínculo (NP, vínculo, empeho, natureza)', async () => {
+    const onEditar = vi.fn();
     await act(async () => {
-      fireEvent.change(document.getElementById('quick-empenho-numero')!, { target: { value: '42' } });
-      fireEvent.change(document.getElementById('quick-empenho-ano')!, { target: { value: '2025' } });
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cadastrar empenho' }));
+      renderWithProviders(
+        <VinculoDrawer
+          isOpen={true}
+          mode="ver"
+          record={vinculoMock}
+          onClose={vi.fn()}
+          onSuccess={vi.fn()}
+          onEditar={onEditar}
+        />
+      );
     });
 
-    await waitFor(() => {
-      expect(api.saveEmpenho).toHaveBeenCalledWith(expect.objectContaining({ numero: 42, ano: 2025 }));
+    expect(screen.getByText('Visualizar Vínculo')).not.toBeNull();
+    expect(screen.getByText(/nº 100\/2025/)).not.toBeNull();
+    expect(screen.getByText('15/01/2025')).not.toBeNull();
+    expect(screen.getByText('Empresa Teste')).not.toBeNull();
+    expect(screen.getByText('DOC')).not.toBeNull();
+    expect(screen.getByText('A_PAGAR')).not.toBeNull();
+    expect(screen.getAllByText('R$ 1.500,00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('10/2025')).not.toBeNull();
+    expect(screen.getByText('PLANO01')).not.toBeNull();
+    expect(screen.getByText('Natureza da despesa')).not.toBeNull();
+    expect(screen.getByText('100.01')).not.toBeNull();
+    // Sem formulário de salvamento no modo ver
+    expect(screen.queryByText(/criar vínculo/i)).toBeNull();
+    expect(screen.queryByText(/salvar alterações/i)).toBeNull();
+
+    // Botão Editar chama onEditar
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
     });
-    expect(screen.getAllByLabelText(/número empenho/i)[0]).toHaveValue(42);
-    expect(screen.getAllByLabelText(/ano empenho/i)[0]).toHaveValue(2025);
+    expect(onEditar).toHaveBeenCalledTimes(1);
   });
 
   it('exibe erro quando NP não é encontrada', async () => {

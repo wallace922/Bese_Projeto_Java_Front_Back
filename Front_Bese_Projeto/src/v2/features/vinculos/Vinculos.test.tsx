@@ -78,11 +78,57 @@ describe('Vinculos', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('100')).not.toBeNull();
+      // NP agora aparece com o ano (extraído da data de liquidação)
+      expect(screen.getByText(/NP nº 100\/2025/)).not.toBeNull();
     });
     expect(screen.getByText('15/01/2025')).not.toBeNull();
     expect(screen.getByText('Empresa Teste')).not.toBeNull();
     expect(screen.getByText('10/2025')).not.toBeNull();
+    // Natureza da despesa aparece como coluna na linha do vínculo
+    expect(screen.getByText('Natureza')).not.toBeNull();
+    expect(screen.getByText('1', { selector: 'td' })).not.toBeNull();
+  });
+
+  it('clicar na linha abre o drawer de visualização com todos os dados do vínculo', async () => {
+    vi.mocked(api.getAllPaymentEmpenhos).mockResolvedValue({
+      data: {
+        content: [vinculoMock],
+        pageNumber: 0,
+        pageSize: 50,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      },
+      status: 200,
+      errorMessage: null,
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={['/vinculos']}>
+        <Vinculos />
+      </MemoryRouter>
+    );
+
+    const btnVer = await screen.findByRole('button', { name: /ver vínculo/i });
+    act(() => {
+      fireEvent.click(btnVer);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Visualizar Vínculo')).not.toBeNull();
+    });
+    // Todos os dados do vínculo aparecem no modo "ver"
+    // (NP, empresa, data e empeho também estão na linha da tabela → getAllByText)
+    expect(screen.getAllByText(/nº 100\/2025/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Empresa Teste').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('15/01/2025').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('DOC')).not.toBeNull();
+    expect(screen.getByText('Natureza da despesa')).not.toBeNull();
+    expect(screen.getByText('PLANO01')).not.toBeNull();
+    expect(screen.getAllByText('10/2025').length).toBeGreaterThanOrEqual(2);
+    // Rodapé de visualização tem "Editar", não o botão de salvar
+    expect(screen.getByRole('button', { name: 'Editar' })).not.toBeNull();
+    expect(screen.queryByText(/criar vínculo/i)).toBeNull();
   });
 
   it('coluna AÇÕES renderiza botões com ícone visível (svg com tamanho)', async () => {

@@ -44,6 +44,24 @@ export function toInputDate(dateStr: string): string {
   return dateStr;
 }
 
+/**
+ * Extrai o ano de uma data no formato da API ('dd/MM/yyyy') ou de input
+ * ('yyyy-MM-dd'). Retorna null se não for possível determinar.
+ */
+export function extractAno(dateStr: string | null | undefined): number | null {
+  if (!dateStr) return null;
+  if (dateStr.includes('/')) {
+    const parts = dateStr.split('/');
+    if (parts.length === 3) {
+      const ano = parseInt(parts[2], 10);
+      return isNaN(ano) ? null : ano;
+    }
+    return null;
+  }
+  const ano = parseInt(dateStr.split('-')[0], 10);
+  return isNaN(ano) ? null : ano;
+}
+
 export function toApiDate(dateStr: string): string {
   if (!dateStr) return '';
   if (dateStr.includes('-')) return dateStr;

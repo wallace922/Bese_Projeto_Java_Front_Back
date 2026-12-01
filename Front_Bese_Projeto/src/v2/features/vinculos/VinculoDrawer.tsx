@@ -4,8 +4,8 @@ import { Field } from '../../components/Field';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
 import { Alert } from '../../components/Alert';
+import { Badge } from '../../components/Badge';
 import { useToast } from '../../../contexts/ToastContext';
-import QuickFormEmpenhoV2 from '../notas/QuickFormEmpenhoV2';
 import {
   updatePaymentEmpenho,
   savePaymentEmpenho,
@@ -14,13 +14,16 @@ import {
   findFinancialPlanningByNumber,
 } from '../../../services/api';
 import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
+import { formatCurrency, extractAno } from '../../../lib/utils';
 
 export interface VinculoDrawerProps {
   isOpen: boolean;
-  mode: 'novo' | 'editar';
+  mode: 'novo' | 'editar' | 'ver';
   record: PaymentNoteEmpenhoBasicDto | null;
   onClose: () => void;
   onSuccess: () => void;
+  /** Modo 'ver': botão "Editar" no rodapé (troca para edição). */
+  onEditar?: () => void;
   /** Pós-criação de NP (§8.4): pré-preenche o vínculo (NP, Empenho, PF e valor). */
   prefill?: {
     numeroNp: number;
@@ -33,13 +36,14 @@ export interface VinculoDrawerProps {
   } | null;
 }
 
-/** Drawer de Vínculo — novo/editar (§8.5). */
+/** Drawer de Vínculo — novo/editar/ver (§8.5). */
 export function VinculoDrawer({
   isOpen,
   mode,
   record,
   onClose,
   onSuccess,
+  onEditar,
   prefill,
 }: VinculoDrawerProps) {
   const { success, error: toastError } = useToast();
@@ -61,9 +65,9 @@ export function VinculoDrawer({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [encontrados, setEncontrados] = useState<{ np?: boolean; empenho?: boolean; pf?: boolean }>({});
-  const [quickEmpenhoOpen, setQuickEmpenhoOpen] = useState(false);
 
   const modoEdicao = mode === 'editar';
+  const modoVisualizacao = mode === 'ver';
 
   const handleSalvar = useCallback(async () => {
     const numeroNpNum = parseInt(numeroNp, 10);
@@ -174,11 +178,75 @@ export function VinculoDrawer({
     <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      title={modoEdicao ? 'Editar Vínculo' : 'Novo Vínculo'}
+      title={
+        modoEdicao ? 'Editar Vínculo' : modoVisualizacao ? 'Visualizar Vínculo' : 'Novo Vínculo'
+      }
       size="md"
     >
       {error && <Alert variant="danger">{error}</Alert>}
 
+      {modoVisualizacao && !!record && (
+        <div className="space-y-3">
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted border-b border-ui-border pb-1">
+            Nota de Pagamento
+          </p>
+          <Linha label="NP" valor={`nº ${record.paymentNoteBasicDto?.numeroNp ?? '—'}/${extractAno(record.paymentNoteBasicDto?.dataLiquidacao) ?? '—'}`} />
+          <Linha label="Data liquidação" valor={record.paymentNoteBasicDto?.dataLiquidacao ?? '—'} />
+          <Linha label="Empresa" valor={record.paymentNoteBasicDto?.empresa?.nome ?? '—'} />
+          <Linha label="Doc. origem" valor={record.paymentNoteBasicDto?.docOrigin ?? '—'} />
+          <Linha label="Valor NP" valor={record.paymentNoteBasicDto?.value != null ? formatCurrency(record.paymentNoteBasicDto.value) : '—'} />
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-ui-muted">Status</span>
+            <Badge variant={record.paymentNoteBasicDto?.status === 'PAGA' ? 'success' : record.paymentNoteBasicDto?.status === 'CANCELADA' ? 'danger' : 'warning'}>
+              {record.paymentNoteBasicDto?.status ?? '—'}
+            </Badge>
+          </div>
+
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted border-b border-ui-border pb-1 pt-2">
+            Vínculo
+          </p>
+          <Linha label="Valor do vínculo" valor={record.value != null ? formatCurrency(record.value) : '—'} />
+
+          <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted border-b border-ui-border pb-1 pt-2">
+            Empenho
+          </p>
+          <Linha label="Empenho" valor={`${record.empenhoDto?.numero ?? '—'}/${record.empenhoDto?.ano ?? '—'}`} />
+          <Linha label="Plano interno" valor={record.empenhoDto?.internalPlan ?? '—'} />
+          <Linha label="Natureza da despesa" valor={record.empenhoDto?.nature != null ? String(record.empenhoDto.nature) : '—'} />
+          <Linha label="Fonte de origem" valor={record.empenhoDto?.fontDeOrigin ?? '—'} />
+
+          {record.financialPlanningBasicDto && (
+            <>
+              <p className="text-[11px] uppercase tracking-wider font-bold text-ui-muted border-b border-ui-border pb-1 pt-2">
+                Planejamento Financeiro
+              </p>
+              <Linha
+                label="Planejamento"
+                valor={`nº ${record.financialPlanningBasicDto.numero}/${extractAno(record.financialPlanningBasicDto.data) ?? '—'}`}
+              />
+              <Linha label="Data" valor={record.financialPlanningBasicDto.data ?? '—'} />
+              <Linha label="Origem" valor={record.financialPlanningBasicDto.origin != null ? String(record.financialPlanningBasicDto.origin) : '—'} />
+              <Linha label="Vinculação" valor={record.financialPlanningBasicDto.vinculation != null ? String(record.financialPlanningBasicDto.vinculation) : '—'} />
+            </>
+          )}
+        </div>
+      )}
+
+      {modoVisualizacao && (
+        <div className="flex justify-end gap-2 mt-4">
+          <Button variant="ghost" onClick={onClose}>
+            Fechar
+          </Button>
+          {onEditar && (
+            <Button variant="primary" onClick={onEditar}>
+              Editar
+            </Button>
+          )}
+        </div>
+      )}
+
+      {!modoVisualizacao && (
+        <>
       <Field label="Número NP" required hint="Número da Nota de Pagamento">
         <Input
           type="number"
@@ -211,14 +279,6 @@ export function VinculoDrawer({
           disabled={modoEdicao && !!record}
         />
       </Field>
-      <button
-        type="button"
-        onClick={() => setQuickEmpenhoOpen(true)}
-        className="mb-3 text-xs text-ui-link hover:text-ui-text"
-      >
-        + Cadastrar empenho rápido
-      </button>
-
       <Field label="Número PF" hint="Número do Planejamento (opcional)">
         <Input
           type="number"
@@ -283,17 +343,19 @@ export function VinculoDrawer({
           {modoEdicao ? 'Salvar alterações' : 'Criar vínculo'}
         </Button>
       </div>
-
-      <QuickFormEmpenhoV2
-        isOpen={quickEmpenhoOpen}
-        onClose={() => setQuickEmpenhoOpen(false)}
-        onCreated={(numero, ano) => {
-          setNumeroEmpenho(String(numero));
-          setAnoEmpenho(String(ano));
-          setQuickEmpenhoOpen(false);
-        }}
-      />
+        </>
+      )}
     </Drawer>
+  );
+}
+
+/** Linha de dado somente leitura no modo de visualização. */
+function Linha({ label, valor }: { label: string; valor: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[11px] uppercase tracking-wider text-ui-muted">{label}</span>
+      <span className="font-mono text-ui-text">{valor}</span>
+    </div>
   );
 }
 

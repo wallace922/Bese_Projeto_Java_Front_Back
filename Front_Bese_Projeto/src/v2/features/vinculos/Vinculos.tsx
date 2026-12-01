@@ -4,14 +4,14 @@ import { DataTable } from '../../components/DataTable';
 import { Pagination } from '../../components/Pagination';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
-import { ActionIcon, EditIcon, DeleteIcon } from '../../components/ActionIcon';
+import { ActionIcon, EditIcon, DeleteIcon, ViewIcon } from '../../components/ActionIcon';
 import { Badge } from '../../components/Badge';
 import { Alert } from '../../components/Alert';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { VinculoDrawer } from './VinculoDrawer';
 import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
 import { getAllPaymentEmpenhos, deletePaymentEmpenho } from '../../../services/api';
-import { formatCurrency } from '../../../lib/utils';
+import { formatCurrency, extractAno } from '../../../lib/utils';
 
 /** Status badge com cor semântica. */
 function StatusBadge({ status }: { status: string }) {
@@ -33,7 +33,7 @@ export default function Vinculos() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerMode, setDrawerMode] = useState<'novo' | 'editar'>('novo');
+  const [drawerMode, setDrawerMode] = useState<'novo' | 'editar' | 'ver'>('novo');
   const [drawerRecord, setDrawerRecord] = useState<PaymentNoteEmpenhoBasicDto | null>(null);
   const [termoBusca, setTermoBusca] = useState('');
 
@@ -84,6 +84,13 @@ export default function Vinculos() {
     setDrawerOpen(true);
   };
 
+  /** Clicar na linha (ou no ícone de olho) abre o drawer com TODOS os dados do vínculo. */
+  const handleVer = (row: PaymentNoteEmpenhoBasicDto) => {
+    setDrawerMode('ver');
+    setDrawerRecord(row);
+    setDrawerOpen(true);
+  };
+
   const [excluindo, setExcluindo] = useState<PaymentNoteEmpenhoBasicDto | null>(null);
   const [excluindoLoading, setExcluindoLoading] = useState(false);
 
@@ -114,8 +121,11 @@ export default function Vinculos() {
     {
       key: 'np',
       label: 'NP',
-      render: (row: PaymentNoteEmpenhoBasicDto) =>
-        `${row.paymentNoteBasicDto?.numeroNp ?? '—'}`,
+      render: (row: PaymentNoteEmpenhoBasicDto) => {
+        const np = row.paymentNoteBasicDto;
+        const ano = extractAno(np?.dataLiquidacao);
+        return `NP nº ${np?.numeroNp ?? '—'}${ano != null ? `/${ano}` : ''}`;
+      },
     },
     {
       key: 'dataLiq',
@@ -152,6 +162,22 @@ export default function Vinculos() {
         `${row.empenhoDto?.numero ?? '—'}/${row.empenhoDto?.ano ?? '—'}`,
     },
     {
+      key: 'natureza',
+      label: 'Natureza',
+      render: (row: PaymentNoteEmpenhoBasicDto) =>
+        row.empenhoDto?.nature != null ? String(row.empenhoDto.nature) : '—',
+    },
+    {
+      key: 'pf',
+      label: 'Planejamento',
+      render: (row: PaymentNoteEmpenhoBasicDto) => {
+        const pf = row.financialPlanningBasicDto;
+        if (!pf) return '—';
+        const ano = extractAno(pf.data);
+        return `PF nº ${pf.numero}${ano != null ? `/${ano}` : ''}`;
+      },
+    },
+    {
       key: 'status',
       label: 'Status NP',
       render: (row: PaymentNoteEmpenhoBasicDto) => (
@@ -165,6 +191,12 @@ export default function Vinculos() {
       render: (row: PaymentNoteEmpenhoBasicDto) => (
         <div className="flex items-center gap-1">
           <ActionIcon
+            label="Ver vínculo"
+            onClick={() => handleVer(row)}
+            svg={ViewIcon}
+            title="Ver todos os dados"
+          />
+          <ActionIcon
             label="Editar vínculo"
             onClick={() => handleEditar(row)}
             svg={EditIcon}
@@ -177,7 +209,7 @@ export default function Vinculos() {
           />
         </div>
       ),
-      className: 'w-[110px] shrink-0',
+      className: 'w-[150px] shrink-0',
     },
   ];
 
@@ -228,6 +260,7 @@ export default function Vinculos() {
             columns={columns}
             data={vinculos}
             density="comfortable"
+            onRowClick={handleVer}
           />
           <Pagination
             pageNumber={pageNumber}
@@ -249,6 +282,11 @@ export default function Vinculos() {
             setDrawerRecord(null);
           }}
           onSuccess={handleSucesso}
+          onEditar={
+            drawerMode === 'ver' && drawerRecord
+              ? () => setDrawerMode('editar')
+              : undefined
+          }
         />
       )}
 
