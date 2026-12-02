@@ -217,6 +217,36 @@ describe('NotaForm (novo/editar)', () => {
     });
   });
 
+  it('seção de vínculo rápido fica por último no form (depois de Itens), só no modo novo', () => {
+    renderForm({ mode: 'novo' });
+    const itens = screen.getByText('Itens e Tributação');
+    const vinculo = screen.getByText(/passo à parte/i);
+    // Vínculo aparece DEPOIS de "Itens e Tributação" no documento (não no meio do form)
+    expect(itens.compareDocumentPosition(vinculo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Empresa também fica antes do vínculo
+    const empresa = screen.getByText('Empresa');
+    expect(empresa.compareDocumentPosition(vinculo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('não exibe a seção de vínculo no modo editar', () => {
+    renderForm({ mode: 'editar', record: nota });
+    expect(screen.queryByText(/vínculo \(opcional —/i)).toBeNull();
+  });
+
+  it('cadastra a NP sem vínculo quando os campos de vínculo ficam vazios', async () => {
+    const { props } = renderForm();
+    await preencherCamposObrigatorios();
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+    // Sem dados de vínculo preenchidos, onSuccess vai SEM o 3º argumento (vínculo)
+    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'novo');
+    expect(vi.mocked(props.onSuccess).mock.calls[0]).toHaveLength(2);
+  });
+
   it('preserva o id no modo editar', async () => {
     const { props } = renderForm({ mode: 'editar', record: nota });
     fireEvent.change(screen.getByLabelText(/doc\. origem/i), { target: { value: 'DOC-002' } });

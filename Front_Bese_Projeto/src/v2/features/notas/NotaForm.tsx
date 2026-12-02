@@ -363,10 +363,36 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
               )}
             </Card>
 
+            <Card className="p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-ui-text">Itens e Tributação</h3>
+                <span className="text-xs text-ui-muted font-mono">{formatCurrency(totalItens)}</span>
+              </div>
+
+              {npItems.map((item, idx) => (
+                <NpItemEditorV2
+                  key={idx}
+                  idx={idx}
+                  item={item}
+                  total={npItems.length}
+                  dataLiquidacao={dataLiquidacao || undefined}
+                  nomeEmpresaNp={empresaNome || undefined}
+                  onChange={updateItem}
+                  onRemove={removeItem}
+                  onPreview={handlePreview}
+                  previewLoading={previewLoading}
+                />
+              ))}
+
+              <Button type="button" variant="secondary" onClick={addItem} className="w-full">
+                + Adicionar Item
+              </Button>
+            </Card>
+
             {mode === 'novo' && (
               <Card className="p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-ui-text">Vínculo (opcional)</h3>
+                  <h3 className="text-sm font-bold text-ui-text">Vínculo (opcional — passo à parte)</h3>
                   <button
                     type="button"
                     onClick={() => setQuickEmpenhoOpen(true)}
@@ -376,7 +402,8 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                   </button>
                 </div>
                 <p className="text-xs text-ui-muted">
-                  Após cadastrar a NP, abra o vínculo já preenchido com estes dados.
+                  A NP é cadastrada <strong>sem vínculo</strong>. Estes dados só pré-preenchem
+                  o vínculo depois (tela de Vínculos), se você quiser.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
                   <Input
@@ -422,32 +449,6 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                 </div>
               </Card>
             )}
-
-            <Card className="p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-ui-text">Itens e Tributação</h3>
-                <span className="text-xs text-ui-muted font-mono">{formatCurrency(totalItens)}</span>
-              </div>
-
-              {npItems.map((item, idx) => (
-                <NpItemEditorV2
-                  key={idx}
-                  idx={idx}
-                  item={item}
-                  total={npItems.length}
-                  dataLiquidacao={dataLiquidacao || undefined}
-                  nomeEmpresaNp={empresaNome || undefined}
-                  onChange={updateItem}
-                  onRemove={removeItem}
-                  onPreview={handlePreview}
-                  previewLoading={previewLoading}
-                />
-              ))}
-
-              <Button type="button" variant="secondary" onClick={addItem} className="w-full">
-                + Adicionar Item
-              </Button>
-            </Card>
           </div>
 
           <Card className="p-4 space-y-2.5 lg:sticky lg:top-4">

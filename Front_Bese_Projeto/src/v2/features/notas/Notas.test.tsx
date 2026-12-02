@@ -202,7 +202,7 @@ describe('Notas (lista e visualização)', () => {
     await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
     expect(await screen.findByText(/cadastrada com sucesso/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /criar vínculo desta np/i }));
+    fireEvent.click(screen.getByRole('button', { name: /vincular esta np agora/i }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('Novo Vínculo');
     expect(screen.getAllByLabelText(/número np/i)[0]).toHaveValue(100);
     expect(screen.getAllByLabelText(/ano np/i)[0]).toHaveValue(2025);

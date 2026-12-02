@@ -232,10 +232,10 @@ export default function Notas() {
         <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-ui-success">
-              ✔ Nota de Pagamento nº {successNote.numeroNp} cadastrada com sucesso!
+              ✔ Nota de Pagamento nº {successNote.numeroNp} cadastrada com sucesso (sem vínculo)!
             </p>
             <p className="text-xs text-ui-muted">
-              Deseja vincular esta nota a um empenho?
+              O vínculo é um passo à parte: vincule esta nota a um empeho depois, na tela de Vínculos.
             </p>
           </div>
           <div className="flex gap-2">
@@ -253,7 +253,7 @@ export default function Notas() {
                 })
               }
             >
-              Criar vínculo desta NP
+              Vincular esta NP agora
             </Button>
             <Button
               variant="ghost"
@@ -262,7 +262,7 @@ export default function Notas() {
                 setPendingVinculo(null);
               }}
             >
-              Dispensar
+              Depois
             </Button>
           </div>
         </Card>
