@@ -11,7 +11,7 @@ import { useToast } from '../../../contexts/ToastContext';
 import {
   findEmpresaByCnpj,
   findEmpenhoByNumeroEAno,
-  findFinancialPlanningByNumber,
+  findNpByNumeroEAno,
   previewPaymentNote,
   savePaymentEmpenho,
   savePaymentNote,
@@ -74,12 +74,13 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
   const [quickEmpresaOpen, setQuickEmpresaOpen] = useState(false);
 
   // Vínculo (seção separada, só no modo novo, com botão de salvar próprio — estilo v1).
-  // Só fica habilitado depois que a NP foi salva (npSalva).
+  // TUDO manual: o usuário preenche Nº/Ano da NP, Nº/Ano do Empenho e o valor.
+  // Sem campos de PF — o vínculo é criado sem planejamento (financialPlanningBasicDto: null).
   const [npSalva, setNpSalva] = useState<PaymentNoteDto | null>(null);
+  const [numeroNpVinculo, setNumeroNpVinculo] = useState('');
+  const [anoNpVinculo, setAnoNpVinculo] = useState('');
   const [numeroEmpenho, setNumeroEmpenho] = useState('');
   const [anoEmpenho, setAnoEmpenho] = useState('');
-  const [numeroPF, setNumeroPF] = useState('');
-  const [anoPF, setAnoPF] = useState('');
   const [valorVinculo, setValorVinculo] = useState('');
   const [quickEmpenhoOpen, setQuickEmpenhoOpen] = useState(false);
   const [vinculoLoading, setVinculoLoading] = useState(false);
@@ -241,7 +242,9 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
     }
   }
 
-  /** Salva o vínculo da NP recém-cadastrada (botão próprio da seção de vínculo).
+  /** Salva o vínculo (botão próprio da seção de vínculo, só no modo novo).
+   *  TUDO manual: o usuário informa Nº/Ano da NP, Nº/Ano do Empenho e o valor.
+   *  Sem PF — financialPlanningBasicDto vai null.
    *  Envia os DTOs completos retornados pelos find* — os nomes dos campos DEVEM
    *  bater com o PaymentNoteEmpenhoBasicDto do back-end (paymentNoteBasicDto,
    *  empehoDto, financialPlanningBasicDto, value). */
@@ -249,16 +252,16 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
     setVinculoError(null);
     setVinculoSuccess(null);
 
-    if (!npSalva) {
-      setVinculoError('Salve a Nota de Pagamento antes de criar o vínculo.');
-      return;
-    }
+    const npNum = parseInt(numeroNpVinculo, 10);
+    const npAno = parseInt(anoNpVinculo, 10);
     const empNum = parseInt(numeroEmpenho, 10);
     const empAno = parseInt(anoEmpenho, 10);
-    const pfNum = parseInt(numeroPF, 10);
-    const pfAno = parseInt(anoPF, 10);
     const valorNum = parseBRCurrency(valorVinculo) || parseFloat(valorVinculo);
 
+    if (!npNum || !npAno) {
+      setVinculoError('Informe o Nº e o Ano da NP para o vínculo.');
+      return;
+    }
     if (!empNum || !empAno) {
       setVinculoError('Informe o Nº e o Ano do Empenho para o vínculo.');
       return;
@@ -269,28 +272,26 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
     }
 
     setVinculoLoading(true);
-    const [empRes, pfRes] = await Promise.all([
+    const [npRes, empRes] = await Promise.all([
+      findNpByNumeroEAno(npNum, npAno),
       findEmpenhoByNumeroEAno(empNum, empAno),
-      numeroPF && anoPF && !isNaN(pfNum) && !isNaN(pfAno)
-        ? findFinancialPlanningByNumber(pfNum, pfAno)
-        : Promise.resolve({ data: null, status: 200, errorMessage: null } as any),
     ]);
 
+    if (!npRes.data) {
+      setVinculoError(`NP nº ${numeroNpVinculo}/${anoNpVinculo} não encontrada: ${npRes.errorMessage ?? ''}`);
+      setVinculoLoading(false);
+      return;
+    }
     if (!empRes.data) {
       setVinculoError(`Empenho nº ${numeroEmpenho}/${anoEmpenho} não encontrado: ${empRes.errorMessage ?? ''}`);
       setVinculoLoading(false);
       return;
     }
-    if (numeroPF && anoPF && !pfRes.data) {
-      setVinculoError(`Planejamento nº ${numeroPF}/${anoPF} não encontrado: ${pfRes.errorMessage ?? ''}`);
-      setVinculoLoading(false);
-      return;
-    }
 
     const dto: PaymentNoteEmpenhoDto = {
-      paymentNoteBasicDto: npSalva,
+      paymentNoteBasicDto: npRes.data,
       empenhoDto: empRes.data,
-      financialPlanningBasicDto: pfRes.data ?? null,
+      financialPlanningBasicDto: null,
       value: valorNum,
     };
 
@@ -299,15 +300,14 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
 
     if (result.data) {
       setVinculoSuccess(
-        `Vínculo criado: NP nº ${npSalva.numeroNp} ↔ Empenho nº ${empNum}/${empAno}` +
-        (pfRes.data ? `, planejamento nº ${pfRes.data.numero}` : '') +
-        ` — valor ${formatCurrency(valorNum)}.`
+        `Vínculo criado: NP nº ${npRes.data.numeroNp}/${npAno} ↔ Empenho nº ${empNum}/${empAno}` +
+        ` — valor ${formatCurrency(valorNum)} (sem planejamento).`
       );
       toastSuccess('Vínculo criado com sucesso!');
+      setNumeroNpVinculo('');
+      setAnoNpVinculo('');
       setNumeroEmpenho('');
       setAnoEmpenho('');
-      setNumeroPF('');
-      setAnoPF('');
       setValorVinculo('');
     } else {
       setVinculoError(result.errorMessage ?? 'Erro ao salvar o vínculo.');
@@ -476,16 +476,29 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                   </button>
                 </div>
                 <p className="text-xs text-ui-muted">
-                  A NP é cadastrada <strong>sem vínculo</strong>. Depois de salvar a NP,
-                  use esta seção separada (com seu próprio botão) para vincular a um empeho —
-                  ou vá depois na tela de Vínculos.
+                  Preencha <strong>manualmente</strong> os dados do vínculo: Nº/Ano da NP,
+                  Nº/Ano do Empenho e o valor. <strong>Sem planejamento (PF)</strong> —
+                  nada é preenchido automaticamente.
                 </p>
                 {vinculoError && <Alert variant="danger">{vinculoError}</Alert>}
                 {vinculoSuccess && <Alert variant="success">{vinculoSuccess}</Alert>}
-                {!npSalva && (
-                  <p className="text-xs text-ui-muted italic">Salve a NP primeiro para liberar o vínculo.</p>
-                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
+                  <Input
+                    id="vinculo-np-numero"
+                    label="Nº da NP"
+                    type="number"
+                    placeholder="100"
+                    value={numeroNpVinculo}
+                    onChange={e => setNumeroNpVinculo(e.target.value.replace(/\D/g, ''))}
+                  />
+                  <Input
+                    id="vinculo-np-ano"
+                    label="Ano da NP"
+                    type="number"
+                    placeholder="2025"
+                    value={anoNpVinculo}
+                    onChange={e => setAnoNpVinculo(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  />
                   <Input
                     id="vinculo-empenho-numero"
                     label="Nº Empenho"
@@ -493,7 +506,6 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                     placeholder="45"
                     value={numeroEmpenho}
                     onChange={e => setNumeroEmpenho(e.target.value.replace(/\D/g, ''))}
-                    disabled={!npSalva}
                   />
                   <Input
                     id="vinculo-empenho-ano"
@@ -502,25 +514,6 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                     placeholder="2026"
                     value={anoEmpenho}
                     onChange={e => setAnoEmpenho(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    disabled={!npSalva}
-                  />
-                  <Input
-                    id="vinculo-pf-numero"
-                    label="Nº PF (opcional)"
-                    type="number"
-                    placeholder="10"
-                    value={numeroPF}
-                    onChange={e => setNumeroPF(e.target.value.replace(/\D/g, ''))}
-                    disabled={!npSalva}
-                  />
-                  <Input
-                    id="vinculo-pf-ano"
-                    label="Ano PF (opcional)"
-                    type="number"
-                    placeholder="2026"
-                    value={anoPF}
-                    onChange={e => setAnoPF(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    disabled={!npSalva}
                   />
                   <Input
                     id="vinculo-valor"
@@ -529,7 +522,6 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                     placeholder="0,00"
                     value={valorVinculo}
                     onChange={e => setValorVinculo(e.target.value)}
-                    disabled={!npSalva}
                   />
                 </div>
                 <Button
@@ -537,7 +529,7 @@ export default function NotaForm({ isOpen, mode, record, onClose, onSuccess }: N
                   variant="primary"
                   onClick={handleSalvarVinculo}
                   loading={vinculoLoading}
-                  disabled={!npSalva || !!vinculoSuccess}
+                  disabled={!!vinculoSuccess}
                   className="w-full sm:w-auto"
                 >
                   {vinculoSuccess ? 'Vínculo salvo ✓' : 'Salvar vínculo'}

@@ -205,11 +205,15 @@ describe('Notas (lista e visualização)', () => {
     // Não existe mais botão "Vincular esta NP agora" nem segundo drawer
     expect(screen.queryByRole('button', { name: /vincular esta np agora/i })).toBeNull();
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
-    // A seção de vínculo está na MESMA tela e já fica habilitada após salvar a NP
+    // A seção de vínculo está na MESMA tela, toda manual (NP nº/ano + Empenho + valor, sem PF)
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Vínculo (opcional — passo à parte)');
     expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
+    expect(document.getElementById('vinculo-np-numero')).not.toBeNull();
+    expect(document.getElementById('vinculo-np-ano')).not.toBeNull();
     expect(document.getElementById('vinculo-empenho-numero')!).toBeEnabled();
+    expect(document.getElementById('vinculo-pf-numero')).toBeNull();
+    expect(document.getElementById('vinculo-pf-ano')).toBeNull();
     // Vínculo é opcional: nada foi enviado para /API/PaymentEmpenho
     expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
   });

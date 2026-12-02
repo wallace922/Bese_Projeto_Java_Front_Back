@@ -13,7 +13,7 @@ vi.mock('../../../services/api', () => ({
   savePaymentNote: vi.fn(),
   updatePaymentNote: vi.fn(),
   findEmpenhoByNumeroEAno: vi.fn(),
-  findFinancialPlanningByNumber: vi.fn(),
+  findNpByNumeroEAno: vi.fn(),
   savePaymentEmpenho: vi.fn(),
 }));
 
@@ -110,8 +110,8 @@ describe('NotaForm (novo/editar)', () => {
       status: 200,
       errorMessage: null,
     });
-    vi.mocked(api.findFinancialPlanningByNumber).mockResolvedValue({
-      data: { id: 2, numero: 10, data: '10/01/2026' } as any,
+    vi.mocked(api.findNpByNumeroEAno).mockResolvedValue({
+      data: nota,
       status: 200,
       errorMessage: null,
     });
@@ -205,13 +205,17 @@ describe('NotaForm (novo/editar)', () => {
     expect(screen.getAllByText(/empresa nova/i).length).toBeGreaterThan(0);
   });
 
-  it('salva o vínculo com o botão próprio da seção, só depois de cadastrar a NP', async () => {
+  it('salva o vínculo com o botão próprio, NP nº/ano digitados manualmente e SEM campos de PF', async () => {
     const { props } = renderForm();
-    await preencherCamposObrigatorios();
 
-    // Antes de salvar a NP, a seção de vínculo está bloqueada
-    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeDisabled();
-    expect(document.getElementById('vinculo-empenho-numero')!).toBeDisabled();
+    // A seção de vínculo é toda manual: habilitada desde o início, sem campos de PF
+    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
+    expect(document.getElementById('vinculo-np-numero')).not.toBeNull();
+    expect(document.getElementById('vinculo-np-ano')).not.toBeNull();
+    expect(document.getElementById('vinculo-pf-numero')).toBeNull();
+    expect(document.getElementById('vinculo-pf-ano')).toBeNull();
+
+    await preencherCamposObrigatorios();
 
     fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
     await act(async () => {
@@ -224,28 +228,29 @@ describe('NotaForm (novo/editar)', () => {
     // Nenhum vínculo foi criado junto
     expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
 
-    // Após salvar a NP, a seção de vínculo libera os campos
     expect(await screen.findByText(/cadastrada com sucesso \(sem vínculo\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
-    expect(document.getElementById('vinculo-empenho-numero')!).toBeEnabled();
 
+    // Usuário preenche o vínculo manualmente: NP nº/ano + Empenho nº/ano + valor
+    fireEvent.change(document.getElementById('vinculo-np-numero')!, { target: { value: '100' } });
+    fireEvent.change(document.getElementById('vinculo-np-ano')!, { target: { value: '2025' } });
     fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
     fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
-    fireEvent.change(document.getElementById('vinculo-pf-numero')!, { target: { value: '10' } });
-    fireEvent.change(document.getElementById('vinculo-pf-ano')!, { target: { value: '2026' } });
     fireEvent.change(document.getElementById('vinculo-valor')!, { target: { value: '1500' } });
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
     });
     await waitFor(() => expect(api.savePaymentEmpenho).toHaveBeenCalledTimes(1));
+    // NP e Empenho resolvidos pelos lookups manuais
+    expect(api.findNpByNumeroEAno).toHaveBeenCalledWith(100, 2025);
+    expect(api.findEmpenhoByNumeroEAno).toHaveBeenCalledWith(45, 2026);
 
-    // Payload no formato do PaymentNoteEmpenhoBasicDto do back-end
+    // Payload no formato do PaymentNoteEmpenhoBasicDto do back-end, SEM planejamento
     const payload = vi.mocked(api.savePaymentEmpenho).mock.calls[0][0] as any;
     expect(payload).toHaveProperty('paymentNoteBasicDto.numeroNp', 100);
     expect(payload).toHaveProperty('empenhoDto.numero', 45);
     expect(payload).toHaveProperty('empenhoDto.ano', 2026);
-    expect(payload).toHaveProperty('financialPlanningBasicDto.numero', 10);
+    expect(payload).toHaveProperty('financialPlanningBasicDto', null);
     expect(payload).toHaveProperty('value', 1500);
     expect(payload).not.toHaveProperty('paymentNote');
     expect(payload).not.toHaveProperty('empenho');
@@ -269,6 +274,8 @@ describe('NotaForm (novo/editar)', () => {
     });
     await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
 
+    fireEvent.change(document.getElementById('vinculo-np-numero')!, { target: { value: '100' } });
+    fireEvent.change(document.getElementById('vinculo-np-ano')!, { target: { value: '2025' } });
     fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
     fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
     fireEvent.change(document.getElementById('vinculo-valor')!, { target: { value: '1500' } });
@@ -282,7 +289,7 @@ describe('NotaForm (novo/editar)', () => {
     expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
   });
 
-  it('exige empeho e valor antes de chamar o back-end', async () => {
+  it('exige NP, empeho e valor (nessa ordem) antes de chamar o back-end', async () => {
     renderForm();
     await preencherCamposObrigatorios();
     fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
@@ -291,10 +298,29 @@ describe('NotaForm (novo/editar)', () => {
     });
     await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
 
+    // Sem nada preenchido → exige NP
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
+    });
+    expect(await screen.findByText(/informe o nº e o ano da np/i)).toBeInTheDocument();
+    expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
+
+    // Com NP preenchida → exige Empenho
+    fireEvent.change(document.getElementById('vinculo-np-numero')!, { target: { value: '100' } });
+    fireEvent.change(document.getElementById('vinculo-np-ano')!, { target: { value: '2025' } });
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
     });
     expect(await screen.findByText(/informe o nº e o ano do empenho/i)).toBeInTheDocument();
+    expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
+
+    // Com NP + Empenho → exige valor
+    fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
+    fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
+    });
+    expect(await screen.findByText(/informe o valor do vínculo/i)).toBeInTheDocument();
     expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
   });
 
