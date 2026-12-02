@@ -13,7 +13,7 @@ import {
   findEmpenhoByNumeroEAno,
   findFinancialPlanningByNumber,
 } from '../../../services/api';
-import type { PaymentNoteEmpenhoBasicDto } from '../../../types';
+import type { PaymentNoteEmpenhoBasicDto, PaymentNoteEmpenhoDto } from '../../../types';
 import { formatCurrency, extractAno } from '../../../lib/utils';
 
 export interface VinculoDrawerProps {
@@ -131,37 +131,37 @@ export function VinculoDrawer({
 
       setEncontrados({ np: true, empenho: true, pf: numeroPFNum && anoPFNum ? true : undefined });
 
-      const payload = {
-        paymentNote: {
-          numeroNp: numeroNpNum,
-          dataLiquidacao: npRes.data?.dataLiquidacao ?? '',
-          empresa: { cnpj: '00000000000000', nome: 'Temp' },
-          docOrigin: 'DOC',
-          status: 'A_PAGAR' as const,
-          items: [],
-        },
-        empenho: {
-          numero: numeroEmpNum,
-          ano: anoEmpNum,
-        },
-        financialPlanning: numeroPFNum && anoPFNum
-          ? {
-              numero: numeroPFNum,
-              data: pfRes.data?.data ?? '',
-            }
-          : null,
+      // ATENÇÃO: os nomes dos campos DEVEM bater com o PaymentNoteEmpenhoBasicDto
+      // do back-end (paymentNoteBasicDto/empenhoDto/financialPlanningBasicDto/value).
+      // Enviamos os DTOs completos retornados pelos find* — o service resolve as
+      // entidades persistentes a partir de numeroNp+ano e numero+ano.
+      const payload: PaymentNoteEmpenhoDto = {
+        paymentNoteBasicDto: npRes.data!,
+        empenhoDto: empenhoRes.data!,
+        financialPlanningBasicDto: pfRes.data ?? null,
         value: valorNum,
-      } as any;
+      };
 
-      if (modoEdicao && record) {
-        await updatePaymentEmpenho(record.id, payload);
+      const result = modoEdicao && record
+        ? await updatePaymentEmpenho(record.id, {
+            paymentNote: { numeroNp: numeroNpNum, dataLiquidacao: npRes.data?.dataLiquidacao ?? '' },
+            empenho: { numero: numeroEmpNum, ano: anoEmpNum },
+            financialPlanning:
+              numeroPFNum && anoPFNum && pfRes.data
+                ? { numero: numeroPFNum, data: pfRes.data?.data ?? '' }
+                : null,
+            value: valorNum,
+          })
+        : await savePaymentEmpenho(payload);
+
+      // Só confirma sucesso se o back-end realmente persistiu (result.data).
+      if (result.data) {
+        success('Vínculo salvo com sucesso!');
+        onSuccess();
+        onClose();
       } else {
-        await savePaymentEmpenho(payload);
+        setError(result.errorMessage ?? 'Erro ao salvar vínculo.');
       }
-
-      success('Vínculo salvo com sucesso!');
-      onSuccess();
-      onClose();
     } catch (e: any) {
       setError(e?.response?.status === 429
         ? 'Muitas tentativas. Aguarde um minuto.'

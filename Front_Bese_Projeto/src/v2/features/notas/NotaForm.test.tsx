@@ -12,6 +12,9 @@ vi.mock('../../../services/api', () => ({
   previewPaymentNote: vi.fn(),
   savePaymentNote: vi.fn(),
   updatePaymentNote: vi.fn(),
+  findEmpenhoByNumeroEAno: vi.fn(),
+  findFinancialPlanningByNumber: vi.fn(),
+  savePaymentEmpenho: vi.fn(),
 }));
 
 vi.mock('../../../contexts/ToastContext', () => ({
@@ -102,6 +105,21 @@ describe('NotaForm (novo/editar)', () => {
     });
     vi.mocked(api.savePaymentNote).mockResolvedValue({ data: nota, status: 201, errorMessage: null });
     vi.mocked(api.updatePaymentNote).mockResolvedValue({ data: nota, status: 200, errorMessage: null });
+    vi.mocked(api.findEmpenhoByNumeroEAno).mockResolvedValue({
+      data: { id: 1, numero: 45, ano: 2026 } as any,
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.findFinancialPlanningByNumber).mockResolvedValue({
+      data: { id: 2, numero: 10, data: '10/01/2026' } as any,
+      status: 200,
+      errorMessage: null,
+    });
+    vi.mocked(api.savePaymentEmpenho).mockResolvedValue({
+      data: { id: 9 } as any,
+      status: 201,
+      errorMessage: null,
+    });
   });
 
   it('bloqueia salvamento sem campos obrigatórios', async () => {
@@ -187,11 +205,30 @@ describe('NotaForm (novo/editar)', () => {
     expect(screen.getAllByText(/empresa nova/i).length).toBeGreaterThan(0);
   });
 
-  it('envia vínculo rápido (empenho/PF) junto ao cadastro da NP', async () => {
+  it('salva o vínculo com o botão próprio da seção, só depois de cadastrar a NP', async () => {
     const { props } = renderForm();
     await preencherCamposObrigatorios();
 
-    // Seção "Vínculo (opcional)" — presente só no modo novo
+    // Antes de salvar a NP, a seção de vínculo está bloqueada
+    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeDisabled();
+    expect(document.getElementById('vinculo-empenho-numero')!).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+    // A NP foi salva SOZINHA: onSuccess vai sem dados de vínculo (2 argumentos)
+    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'novo');
+    expect(vi.mocked(props.onSuccess).mock.calls[0]).toHaveLength(2);
+    // Nenhum vínculo foi criado junto
+    expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
+
+    // Após salvar a NP, a seção de vínculo libera os campos
+    expect(await screen.findByText(/cadastrada com sucesso \(sem vínculo\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
+    expect(document.getElementById('vinculo-empenho-numero')!).toBeEnabled();
+
     fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
     fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
     fireEvent.change(document.getElementById('vinculo-pf-numero')!, { target: { value: '10' } });
@@ -199,22 +236,66 @@ describe('NotaForm (novo/editar)', () => {
     fireEvent.change(document.getElementById('vinculo-valor')!, { target: { value: '1500' } });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /calcular prévia/i }));
+      fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
     });
-    await waitFor(() => expect(api.previewPaymentNote).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.savePaymentEmpenho).toHaveBeenCalledTimes(1));
+
+    // Payload no formato do PaymentNoteEmpenhoBasicDto do back-end
+    const payload = vi.mocked(api.savePaymentEmpenho).mock.calls[0][0] as any;
+    expect(payload).toHaveProperty('paymentNoteBasicDto.numeroNp', 100);
+    expect(payload).toHaveProperty('empenhoDto.numero', 45);
+    expect(payload).toHaveProperty('empenhoDto.ano', 2026);
+    expect(payload).toHaveProperty('financialPlanningBasicDto.numero', 10);
+    expect(payload).toHaveProperty('value', 1500);
+    expect(payload).not.toHaveProperty('paymentNote');
+    expect(payload).not.toHaveProperty('empenho');
+
+    expect(await screen.findByText(/vínculo criado/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /vínculo salvo/i })).toBeDisabled();
+  });
+
+  it('mostra o erro e não confirma sucesso quando o back-end recusa o vínculo', async () => {
+    vi.mocked(api.savePaymentEmpenho).mockResolvedValue({
+      data: null,
+      status: 400,
+      errorMessage: 'Vínculo duplicado para esta NP/Empenho.',
+    } as any);
+    renderForm();
+    await preencherCamposObrigatorios();
 
     fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
     });
     await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
-    expect(props.onSuccess).toHaveBeenCalledWith(nota, 'novo', {
-      numeroEmpenho: 45,
-      anoEmpenho: 2026,
-      numeroPF: 10,
-      anoPF: 2026,
-      valor: 1500,
+
+    fireEvent.change(document.getElementById('vinculo-empenho-numero')!, { target: { value: '45' } });
+    fireEvent.change(document.getElementById('vinculo-empenho-ano')!, { target: { value: '2026' } });
+    fireEvent.change(document.getElementById('vinculo-valor')!, { target: { value: '1500' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
     });
+
+    // Erro do back-end aparece; NÃO mostra mensagem de sucesso nem desabilita o botão
+    expect(await screen.findByText(/vínculo duplicado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/vínculo criado/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
+  });
+
+  it('exige empeho e valor antes de chamar o back-end', async () => {
+    renderForm();
+    await preencherCamposObrigatorios();
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar nota de pagamento/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /sim, salvar/i }));
+    });
+    await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /salvar vínculo/i }));
+    });
+    expect(await screen.findByText(/informe o nº e o ano do empenho/i)).toBeInTheDocument();
+    expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
   });
 
   it('seção de vínculo rápido fica por último no form (depois de Itens), só no modo novo', () => {

@@ -100,6 +100,65 @@ describe('VinculoDrawer', () => {
     await waitFor(() => {
       expect(vi.mocked(api.savePaymentEmpenho)).toHaveBeenCalledTimes(1);
     });
+    // Payload no formato do PaymentNoteEmpenhoBasicDto do back-end
+    // (paymentNoteBasicDto/empenhoDto/financialPlanningBasicDto/value —
+    //  NÃO paymentNote/empenho/financialPlanning, que o back-end não entende)
+    const payload = vi.mocked(api.savePaymentEmpenho).mock.calls[0][0] as any;
+    expect(payload).toHaveProperty('paymentNoteBasicDto.numeroNp', 100);
+    expect(payload).toHaveProperty('empenhoDto.numero', 10);
+    expect(payload).toHaveProperty('empenhoDto.ano', 2025);
+    expect(payload).toHaveProperty('financialPlanningBasicDto', null);
+    expect(payload).toHaveProperty('value', 1500);
+    expect(payload).not.toHaveProperty('paymentNote');
+    expect(payload).not.toHaveProperty('empenho');
+    expect(payload).not.toHaveProperty('financialPlanning');
+  });
+
+  it('mostra o erro e NÃO fecha quando o back-end recusa o vínculo (result sem data)', async () => {
+    vi.mocked(api.findNpByNumeroEAno).mockResolvedValue({
+      data: { id: 1, numeroNp: 100, dataLiquidacao: '15/01/2025', docOrigin: 'DOC', status: 'PAGA', empresa: { cnpj: '11222333000145', nome: 'Empresa' }, value: 1500 },
+      status: 200,
+      errorMessage: null,
+    } as any);
+    vi.mocked(api.findEmpenhoByNumeroEAno).mockResolvedValue({
+      data: { id: 1, numero: 10, ano: 2025, internalPlan: 'PLANO01', nature: 1, fontDeOrigin: null },
+      status: 200,
+      errorMessage: null,
+    } as any);
+    // Back-end recusa (ex.: 400) → ApiResult sem data
+    vi.mocked(api.savePaymentEmpenho).mockResolvedValue({
+      data: null,
+      status: 400,
+      errorMessage: 'Já existe vínculo desta NP com este Empenho.',
+    } as any);
+    const onSuccess = vi.fn();
+    const onClose = vi.fn();
+
+    await act(async () => {
+      renderWithProviders(
+        <VinculoDrawer
+          isOpen={true}
+          mode="novo"
+          record={null}
+          onClose={onClose}
+          onSuccess={onSuccess}
+        />
+      );
+    });
+
+    fireEvent.change(screen.getAllByLabelText(/número np/i)[0], { target: { value: '100' } });
+    fireEvent.change(screen.getAllByLabelText(/ano np/i)[0], { target: { value: '2025' } });
+    fireEvent.change(screen.getAllByLabelText(/número empenho/i)[0], { target: { value: '10' } });
+    fireEvent.change(screen.getAllByLabelText(/ano empenho/i)[0], { target: { value: '2025' } });
+    fireEvent.change(screen.getAllByLabelText(/valor/i)[0], { target: { value: '1500.00' } });
+
+    act(() => {
+      fireEvent.click(screen.getByText(/criar vínculo/i));
+    });
+
+    expect(await screen.findByText(/já existe vínculo desta np/i)).toBeInTheDocument();
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('não oferece mais cadastro rápido de empeho dentro do vínculo', async () => {

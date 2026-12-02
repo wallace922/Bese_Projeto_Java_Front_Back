@@ -163,7 +163,7 @@ describe('Notas (lista e visualização)', () => {
     expect(screen.getByDisplayValue('DOC')).toBeInTheDocument();
   });
 
-  it('após criar nota, abre vínculo pré-preenchido com Nº/Ano', async () => {
+  it('após criar a NP, o MESMO drawer fica aberto com a seção de vínculo (botão próprio) — sem fluxo separado', async () => {
     vi.mocked(api.savePaymentNote).mockResolvedValue({
       data: { ...nota, status: 'A_PAGAR', datePayment: null },
       status: 201,
@@ -200,12 +200,18 @@ describe('Notas (lista e visualização)', () => {
     });
 
     await waitFor(() => expect(api.savePaymentNote).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText(/cadastrada com sucesso/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /vincular esta np agora/i }));
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Novo Vínculo');
-    expect(screen.getAllByLabelText(/número np/i)[0]).toHaveValue(100);
-    expect(screen.getAllByLabelText(/ano np/i)[0]).toHaveValue(2025);
+    // NP salva sem vínculo; aviso na própria tela
+    expect(await screen.findByText(/cadastrada com sucesso \(sem vínculo\)/i)).toBeInTheDocument();
+    // Não existe mais botão "Vincular esta NP agora" nem segundo drawer
+    expect(screen.queryByRole('button', { name: /vincular esta np agora/i })).toBeNull();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    // A seção de vínculo está na MESMA tela e já fica habilitada após salvar a NP
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Vínculo (opcional — passo à parte)');
+    expect(screen.getByRole('button', { name: /salvar vínculo/i })).toBeEnabled();
+    expect(document.getElementById('vinculo-empenho-numero')!).toBeEnabled();
+    // Vínculo é opcional: nada foi enviado para /API/PaymentEmpenho
+    expect(api.savePaymentEmpenho).not.toHaveBeenCalled();
   });
 
   it('abre o drawer via deep link ?abrir=nº-ano', async () => {

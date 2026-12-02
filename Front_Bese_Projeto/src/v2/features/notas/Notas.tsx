@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
 import { PageHeader } from '../../components/PageHeader';
@@ -25,14 +24,6 @@ import type { PaymentNoteDto } from '../../../types';
 import NotaViewDrawer from './NotaViewDrawer';
 import NotaForm from './NotaForm';
 import PaymentStatusBadgeV2 from './PaymentStatusBadgeV2';
-import { VinculoDrawer } from '../vinculos/VinculoDrawer';
-
-/** Extrai o ano da data da NP (dd/MM/yyyy ou yyyy-MM-dd). */
-export function extractNpYear(data: string): number {
-  const partes = data.includes('/') ? data.split('/') : data.split('-');
-  const ano = data.includes('/') ? partes[partes.length - 1] : partes[0];
-  return parseInt(ano, 10);
-}
 
 /** Tela de Notas de Pagamento — lista e visualização (§8.4, T4.9). */
 export default function Notas() {
@@ -42,18 +33,6 @@ export default function Notas() {
   const [numeroBusca, setNumeroBusca] = useState('');
   const [anoBusca, setAnoBusca] = useState('');
   const [buscando, setBuscando] = useState(false);
-  const [successNote, setSuccessNote] = useState<PaymentNoteDto | null>(null);
-  /** Vínculo rápido preenchido no cadastro da NP (empenho/PF/valor). */
-  const [pendingVinculo, setPendingVinculo] = useState<import('./NotaForm').VinculoRapido | null>(null);
-  const [vinculoPrefill, setVinculoPrefill] = useState<{
-    numeroNp: number;
-    anoNp: number;
-    numeroEmpenho?: number;
-    anoEmpenho?: number;
-    numeroPF?: number;
-    anoPF?: number;
-    valor?: number;
-  } | null>(null);
 
   const fetchPage = useCallback(
     async (page: number, size: number) => {
@@ -220,53 +199,13 @@ export default function Notas() {
         description="Consulta de notas, itens e tributação"
         actions={
           <div className="flex gap-2">
-            <Button variant="primary" onClick={() => { setSuccessNote(null); setPendingVinculo(null); openNovo(); }}>
+            <Button variant="primary" onClick={openNovo}>
               + Nova Nota
             </Button>
             <Button variant="secondary" onClick={refresh} disabled={loading}>Atualizar</Button>
           </div>
         }
       />
-
-      {successNote && (
-        <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-bold text-ui-success">
-              ✔ Nota de Pagamento nº {successNote.numeroNp} cadastrada com sucesso (sem vínculo)!
-            </p>
-            <p className="text-xs text-ui-muted">
-              O vínculo é um passo à parte: vincule esta nota a um empeho depois, na tela de Vínculos.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="primary"
-              onClick={() =>
-                setVinculoPrefill({
-                  numeroNp: successNote.numeroNp,
-                  anoNp: extractNpYear(successNote.dataLiquidacao),
-                  numeroEmpenho: pendingVinculo?.numeroEmpenho,
-                  anoEmpenho: pendingVinculo?.anoEmpenho,
-                  numeroPF: pendingVinculo?.numeroPF,
-                  anoPF: pendingVinculo?.anoPF,
-                  valor: pendingVinculo?.valor,
-                })
-              }
-            >
-              Vincular esta NP agora
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSuccessNote(null);
-                setPendingVinculo(null);
-              }}
-            >
-              Depois
-            </Button>
-          </div>
-        </Card>
-      )}
 
       <form onSubmit={handleBuscar} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-ui-muted">
@@ -342,30 +281,17 @@ export default function Notas() {
           mode={mode}
           record={mode === 'editar' ? record : null}
           onClose={fechar}
-          onSuccess={(saved, savedMode, vinculo) => {
-            fechar();
+          onSuccess={(_saved, savedMode) => {
             // NP criada/atualizada pode mudar o status → atualiza badge A_PAGAR da sidebar
             window.dispatchEvent(new Event(NP_STATUS_CHANGED_EVENT));
-            if (savedMode === 'novo') {
-              setSuccessNote(saved);
-              setPendingVinculo(vinculo ?? null);
+            if (savedMode === 'editar') {
+              fechar();
+              void refresh();
             } else {
+              // Modo novo: o drawer continua aberto — a seção de vínculo
+              // (botão próprio no fim do form) fica disponível na mesma tela.
               void refresh();
             }
-          }}
-        />
-      )}
-
-      {vinculoPrefill && (
-        <VinculoDrawer
-          isOpen
-          mode="novo"
-          record={null}
-          prefill={vinculoPrefill}
-          onClose={() => setVinculoPrefill(null)}
-          onSuccess={() => {
-            setVinculoPrefill(null);
-            void refresh();
           }}
         />
       )}
